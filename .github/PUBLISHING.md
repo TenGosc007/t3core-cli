@@ -102,3 +102,7 @@ git push origin release/v1.0.4 --tags
 3. Copy release notes from `.github/releases/v1.0.4.md`
 4. **Publish release**
 5. The GitHub Actions workflow (`.github/workflows/publish.yml`) fires automatically and publishes to npm
+
+The workflow tests the packed CLI before publishing that archive. It uses the
+npm tag `latest` for stable versions, `canary` for versions such as
+`1.6.3-canary.1`, and `next` for other prereleases such as `1.6.3-rc.1`.

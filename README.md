@@ -67,7 +67,11 @@ t3core-cli --mobile
 
 ## Requirements
 
-- Node.js >= 20.0.0
+- Node.js >= 22.22.0
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for local setup and verification.
 
 ## Related
 
