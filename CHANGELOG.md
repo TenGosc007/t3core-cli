@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.0.0-canary.1](https://github.com/TenGosc007/t3core-cli/compare/v1.5.0...v2.0.0-canary.1) (2026-12-07)
+
+### Features
+
+* add game mode selection screen with PvP and AI options ([e419fdc](https://github.com/TenGosc007/t3core-cli/commit/e419fdcd1e777d0a50556a9baa7d716b52b4ab33))
+* add Player vs AI game mode and history previews ([adc9b46](https://github.com/TenGosc007/t3core-cli/commit/adc9b46d7026cde82d8ea57f5ebd27b12bf46f2c))
+
+### Bug Fixes
+
+* linter ([#14](https://github.com/TenGosc007/t3core-cli/issues/14)) ([73dee1b](https://github.com/TenGosc007/t3core-cli/commit/73dee1bfec2edbfbbc52b4eae0971425741019fc))
+* preserve game engine across StrictMode remounts and load production React in packages ([02490d4](https://github.com/TenGosc007/t3core-cli/commit/02490d43d3ccb2a56934c6342f4b17182f3b4fca))
+
 ## [1.6.4](https://github.com/TenGosc007/t3core-cli/compare/v1.5.0...v1.6.4) (2026-12-07)
 
 ### Bug Fixes

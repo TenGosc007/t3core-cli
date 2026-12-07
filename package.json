@@ -1,6 +1,6 @@
 {
   "name": "t3core-cli",
-  "version": "1.6.4",
+  "version": "2.0.0-canary.1",
   "description": "Interactive Tic Tac Toe CLI — play in your terminal via npx t3core-cli",
   "main": "dist/index.js",
   "preferGlobal": true,
