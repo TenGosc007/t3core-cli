@@ -17,7 +17,7 @@ import type {
 import { TicTacToe } from "t3core";
 
 import { getHistoryEntries, recordPosition } from "./history";
-import { PLAYER_SYMBOLS } from "./types";
+import { GAME_MODE, PLAYER_SYMBOLS } from "./types";
 
 export * from "./types";
 
@@ -36,12 +36,13 @@ export type GameEngine = {
 type HumanSession = PvPInstance | SinglePlayerInstance;
 
 export const createGameConfig = (mode: GameMode): GameConfig =>
-  mode === "ai"
+  mode === GAME_MODE.ai
     ? { mode, humanSymbol: PLAYER_SYMBOLS[0], difficulty: "normal" }
     : { mode };
 
+// t3core exports no runtime mode constants, so its modes stay literals here.
 const createSession = (config: GameConfig): HumanSession => {
-  if (config.mode === "pvp") return new TicTacToe({ mode: "pvp" });
+  if (config.mode === GAME_MODE.pvp) return new TicTacToe({ mode: "pvp" });
 
   return new TicTacToe({
     mode: "singleplayer",

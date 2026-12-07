@@ -24,19 +24,22 @@ export const PLAYER_SYMBOLS = ["O", "X"] as const satisfies readonly [
   PlayerSymbol,
 ];
 
-/** Game modes offered by the CLI. */
-export const GAME_MODES = ["pvp", "ai"] as const;
+/** Game modes offered by the CLI; the adapter maps them to t3core modes. */
+export const GAME_MODE = {
+  pvp: "pvp",
+  ai: "ai",
+} as const;
 
-export type GameMode = (typeof GAME_MODES)[number];
+export type GameMode = (typeof GAME_MODE)[keyof typeof GAME_MODE];
 
-export const DEFAULT_GAME_MODE: GameMode = "pvp";
+export const DEFAULT_GAME_MODE: GameMode = GAME_MODE.pvp;
 
 export type AIDifficulty = "normal" | "hard";
 
 export type GameConfig =
-  | { mode: "pvp" }
+  | { mode: typeof GAME_MODE.pvp }
   | {
-      mode: "ai";
+      mode: typeof GAME_MODE.ai;
       humanSymbol: PlayerSymbol;
       difficulty: AIDifficulty;
       /** Finite seed for reproducible AI moves; omitted means random. */
@@ -44,6 +47,18 @@ export type GameConfig =
     };
 
 export type GamePhase = SessionSnapshot["phase"];
+
+/** Session lifecycle phases reported by t3core. */
+export const GAME_PHASE = {
+  idle: "idle",
+  humanTurn: "human-turn",
+  aiReady: "ai-ready",
+  aiThinking: "ai-thinking",
+  paused: "paused",
+  finished: "finished",
+  error: "error",
+  disposed: "disposed",
+} as const satisfies Record<string, GamePhase>;
 
 /** Board position recorded after a given number of moves (ply). */
 export type HistoryEntry = {

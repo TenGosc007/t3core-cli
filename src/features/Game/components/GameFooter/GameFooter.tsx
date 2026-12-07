@@ -1,7 +1,6 @@
-import type { GamePhase } from "../../engine/gameEngine";
-
 import { Footer } from "@/components/Footer";
 
+import { GAME_PHASE, type GamePhase } from "../../engine/gameEngine";
 import { gameInputSchema } from "../../validation/gameInputSchema";
 import { historyInputSchema } from "../../validation/historyInputSchema";
 import { GameEndFooter } from "./GameEndFooter";
@@ -9,8 +8,8 @@ import { getGameFooterHints } from "./getGameFooterHints";
 
 // Phases that end play until the game is restarted.
 const END_MESSAGES: Partial<Record<GamePhase, string>> = {
-  finished: "Enter: play again · q: back to game mode",
-  error: "Enter: restart · q: back to game mode",
+  [GAME_PHASE.finished]: "Enter: play again · q: back to game mode",
+  [GAME_PHASE.error]: "Enter: restart · q: back to game mode",
 };
 
 type GameFooterProps = {

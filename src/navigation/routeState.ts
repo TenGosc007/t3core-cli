@@ -1,8 +1,8 @@
 import { z } from "zod";
 
-import { DEFAULT_GAME_MODE, GAME_MODES } from "@/features/Game/engine/types";
+import { DEFAULT_GAME_MODE, GAME_MODE } from "@/features/Game/engine/types";
 
-const gameRouteStateSchema = z.object({ mode: z.enum(GAME_MODES) });
+const gameRouteStateSchema = z.object({ mode: z.enum(GAME_MODE) });
 
 export type GameRouteState = z.infer<typeof gameRouteStateSchema>;
 

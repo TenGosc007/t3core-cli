@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 
-import { createGameConfig } from "@/features/Game/engine";
+import { createGameConfig, GAME_PHASE } from "@/features/Game/engine";
 import { useArrowNavInput } from "@/features/Game/hooks/useArrowNavInput";
 import { useGameEngine } from "@/features/Game/hooks/useGameEngine";
 import { useGameViewModel } from "@/features/Game/hooks/useGameViewModel";
@@ -18,7 +18,8 @@ export const Game = () => {
   const showHistory = useSettingsShowHistory();
   const { gameState, ui, commands, makeInteraction } = useGameViewModel(engine);
   const isGameOver =
-    gameState.phase === "finished" || gameState.phase === "error";
+    gameState.phase === GAME_PHASE.finished ||
+    gameState.phase === GAME_PHASE.error;
   useArrowNavInput({ ui, commands, isBoardActive: !isGameOver });
 
   const handleOptionSelect = useCallback(

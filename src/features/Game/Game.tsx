@@ -1,4 +1,3 @@
-import type { GameSnapshot } from "./engine/gameEngine";
 import type { UIState } from "./reducers/gameReducer";
 
 import { Box } from "ink";
@@ -11,6 +10,7 @@ import { getDisplayedBoard } from "./components/Board/boardAdapter";
 import { GameInfo } from "./components/GameInfo";
 import { GameMessages } from "./components/GameMessages";
 import { PlayerPrompt } from "./components/PlayerPrompt";
+import { GAME_PHASE, type GameSnapshot } from "./engine/gameEngine";
 
 type GameProps = {
   gameState: GameSnapshot;
@@ -33,7 +33,7 @@ export const Game = ({ gameState, ui }: GameProps) => {
         <PlayerPrompt
           currentPlayer={gameState.currentPlayer}
           humanSymbol={gameState.humanSymbol}
-          isAIThinking={gameState.phase === "ai-thinking"}
+          isAIThinking={gameState.phase === GAME_PHASE.aiThinking}
         />
         <Board
           board={board}
