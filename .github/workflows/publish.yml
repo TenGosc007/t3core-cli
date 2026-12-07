@@ -26,44 +26,62 @@ jobs:
         with:
           registry-url: 'https://registry.npmjs.org'
 
-      - name: Set version from release tag
-        id: version
+      - name: Check release tag and select npm dist-tag
+        id: release
         env:
           RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
-          VERSION="${RELEASE_TAG#v}"
-          release_version="${VERSION%%+*}"
-          case "${release_version#*-}" in
-            "$release_version") dist_tag=latest ;;
-            canary|canary.*) dist_tag=canary ;;
-            *) dist_tag=next ;;
-          esac
-          if [ "$dist_tag" = latest ]; then
-            package_version=$(node -p 'require("./package.json").version')
-            if [ "$VERSION" != "$package_version" ]; then
-              echo "::error::Release tag $RELEASE_TAG does not match package.json version $package_version"
-              exit 1
-            fi
-          else
-            npm version "$VERSION" --no-git-tag-version --allow-same-version
-          fi
-          echo "Publishing version: $VERSION"
-          echo "dist-tag=$dist_tag" >> "$GITHUB_OUTPUT"
+          node <<'NODE'
+          const fs = require('node:fs');
+          const { version } = require('./package.json');
+          const expectedTag = `v${version}`;
+
+          if (process.env.RELEASE_TAG !== expectedTag) {
+            console.error(`::error::Release tag ${process.env.RELEASE_TAG} does not match package.json version ${expectedTag}`);
+            process.exit(1);
+          }
+
+          const prerelease = version.split('+')[0].split('-').slice(1).join('-');
+          const distTag = !prerelease ? 'latest' : /^canary(\.|$)/.test(prerelease) ? 'canary' : 'next';
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `dist-tag=${distTag}\n`);
+          console.log(`Validated ${expectedTag}; npm dist-tag: ${distTag}`);
+          NODE
+
+      # Trusted publishing requires npm >= 11.5.1 and Node.js >= 22.14.0.
+      - name: Setup npm for trusted publishing
+        run: npm install --global npm@11
 
       - name: Check whether version is already published
         id: check
         run: |
-          spec="$(node -p 'const { name, version } = require("./package.json"); `${name}@${version}`')"
-          if output=$(npm view "$spec" version --json 2>&1); then
-            echo "::notice::$spec is already on npm. Nothing to publish."
-            echo "published=true" >> "$GITHUB_OUTPUT"
-          elif printf '%s' "$output" | grep -q E404; then
-            echo "$spec is not published yet."
-            echo "published=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "::error::Cannot check npm version for $spec: $output"
-            exit 1
-          fi
+          node <<'NODE'
+          const fs = require('node:fs');
+          const { spawnSync } = require('node:child_process');
+          const { name, version } = require('./package.json');
+          const spec = `${name}@${version}`;
+          const result = spawnSync('npm', ['view', spec, 'version', '--json'], {
+            encoding: 'utf8',
+          });
+
+          if (result.error) throw result.error;
+
+          let response;
+          try {
+            response = JSON.parse(result.stdout);
+          } catch {
+            throw new Error(`Cannot read npm registry response for ${spec}: ${result.stderr}`);
+          }
+
+          if (result.status === 0 && response === version) {
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, 'published=true\n');
+            console.log(`::notice::${spec} is already on npm. Nothing to publish.`);
+          } else if (result.status !== 0 && response.error?.code === 'E404') {
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, 'published=false\n');
+            console.log(`${spec} is not published yet.`);
+          } else {
+            throw new Error(`Cannot check npm version for ${spec}: ${result.stderr || JSON.stringify(response)}`);
+          }
+          NODE
 
       - name: Install dependencies
         if: steps.check.outputs.published != 'true'
@@ -93,8 +111,7 @@ jobs:
 
       - name: Publish
         if: steps.check.outputs.published != 'true'
-        run: npm publish "$ARCHIVE" --ignore-scripts --provenance --access public --tag "$DIST_TAG"
+        run: npm publish "$ARCHIVE" --provenance --access public --ignore-scripts --tag "$DIST_TAG"
         env:
           ARCHIVE: ${{ steps.package.outputs.archive }}
-          DIST_TAG: ${{ steps.version.outputs.dist-tag }}
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          DIST_TAG: ${{ steps.release.outputs.dist-tag }}

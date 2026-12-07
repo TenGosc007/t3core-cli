@@ -11,6 +11,7 @@ nvm install
 nvm use
 corepack enable
 yarn install --frozen-lockfile
+yarn hooks:install
 yarn start
 ```
 
@@ -29,7 +30,15 @@ yarn package:check
 
 Use `yarn test` for watch mode or `yarn test:run <path>` for a specific
 suite. To refresh the coverage that Fallow uses, run `yarn test:coverage`
-before `yarn fallow`.
+before `yarn fallow`. `yarn release:check` runs lint, TypeScript checks,
+tests with coverage, Fallow, and the package check in order, stopping on
+the first failure.
+
+The release and hook integration tests in `scripts/*.test.mjs` use
+temporary Git repositories and require Git. Hook tests install Lefthook
+there and create commits to check accepted and rejected messages and
+staged-file handling. Their commits and release tags stay in those
+temporary repositories.
 
 `yarn package:check` runs on macOS and Linux. It builds the bundle via
 `npm pack` and the `prepack` hook, installs the archive in a temporary
@@ -43,8 +52,52 @@ screen and key sequence in the PR.
 Use the [PR template](.github/PULL_REQUEST_TEMPLATE.md) to report
 user-visible changes and checks. Report problems with the
 [bug report form](.github/ISSUE_TEMPLATE/bug_report.yml) and propose changes
-with the [feature request form](.github/ISSUE_TEMPLATE/feature_request.yml). See [Publishing to npm](.github/PUBLISHING.md)
-for the release process.
+with the [feature request form](.github/ISSUE_TEMPLATE/feature_request.yml).
+See [Publishing to npm](.github/PUBLISHING.md) for the release process.
+
+## Local Git checks and commit messages
+
+[`lefthook.yml`](lefthook.yml) configures two local hooks:
+
+| Hook | Check |
+| --- | --- |
+| `pre-commit` | ESLint for staged JavaScript/TypeScript paths, including module extensions. Deleted paths are skipped. |
+| `commit-msg` | Commitlint with [`commitlint.config.mjs`](commitlint.config.mjs), using Conventional Commits. |
+
+Lefthook's development dependency normally installs the hooks during a local
+dependency install. Run `yarn hooks:install` to ensure they are installed,
+including after an install with scripts disabled. The lint hook does not
+auto-fix files or change the Git index. It lints the working-tree versions
+of staged paths, so a partially staged file is checked with its unstaged
+edits too. Hook installation does not reset an existing `core.hooksPath`.
+
+Use `type(scope): description`, with optional scope and `!` for a breaking
+change. Examples:
+
+```text
+fix(game): keep the cursor on the selected cell
+docs: explain arrow navigation
+feat(cli)!: rename the screen flag
+chore: release v1.7.0
+```
+
+Supported types are `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`,
+`refactor`, `revert`, `style`, and `test`. Use a lowercase initial word in
+the description, omit its trailing period, and keep the header within
+100 characters. Describe required migrations in a `BREAKING CHANGE:` footer
+when applicable. The release tooling generates [CHANGELOG.md](CHANGELOG.md)
+from these messages.
+
+CI still runs the complete checks independently of local hooks. On pull
+requests it also checks the PR title with commitlint, including after title
+edits; use a Conventional Commit title and preserve it when squash merging.
+CI disables commitlint's default merge-message ignores for PR titles through
+[the PR configuration](commitlint-pr.config.mjs). To check a proposed PR
+title manually:
+
+```bash
+printf '%s\n' 'fix(game): keep the cursor on the selected cell' | yarn commitlint:pr
+```
 
 ## Project skills
 
