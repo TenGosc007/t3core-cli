@@ -10,8 +10,9 @@
     "build": "rm -rf dist && tsup",
     "build:watch": "tsup --watch",
     "build:dev": "tsup --no-minify --sourcemap",
-    "prepublishOnly": "yarn build",
-    "lint": "eslint src",
+    "prepack": "yarn build",
+    "package:check": "node scripts/check-package.mjs",
+    "lint": "eslint src scripts tests index.ts \"*.{js,mjs,cjs,ts,mts,cts}\"",
     "ts:check": "tsc --noEmit",
     "test": "vitest",
     "test:run": "vitest run",
@@ -34,8 +35,9 @@
     "url": "git+https://github.com/TenGosc007/t3core-cli.git"
   },
   "type": "module",
+  "packageManager": "yarn@1.22.22",
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=22.22.0"
   },
   "bin": {
     "t3core-cli": "dist/index.js"

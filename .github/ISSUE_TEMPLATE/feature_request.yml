@@ -1,0 +1,27 @@
+name: Feature request
+description: Propose a feature or improvement for t3core-cli.
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: Describe what you are trying to do and what the current CLI does not support.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Describe the change, including example commands, flags, screens, or key sequences.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Describe existing workarounds or other approaches you considered.
+  - type: textarea
+    id: compatibility
+    attributes:
+      label: Compatibility
+      description: Note any effects on existing flags, defaults, keyboard controls, saved settings, or supported Node.js versions.

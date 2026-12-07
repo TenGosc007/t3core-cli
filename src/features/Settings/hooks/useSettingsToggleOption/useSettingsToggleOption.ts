@@ -13,16 +13,14 @@ export const useSettingsToggleOption = () => {
   const navigate = useNavigate();
   const toggle = useSettingsStore((s) => s.toggle);
   const reset = useSettingsStore((s) => s.reset);
-  const settings = { beep, arrowNav, showHistory };
-
   const toggleOption = useCallback(
     (index: number) =>
-      handleSettingsOption(SETTINGS_OPTIONS[index], settings, {
+      handleSettingsOption(SETTINGS_OPTIONS[index], { beep, arrowNav, showHistory }, {
         toggle,
         reset,
         navigate,
       }),
-    [settings, toggle, reset, navigate],
+    [beep, arrowNav, showHistory, toggle, reset, navigate],
   );
 
   return { toggleOption };
