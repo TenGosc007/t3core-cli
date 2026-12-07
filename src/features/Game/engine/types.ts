@@ -15,6 +15,7 @@ export type {
   PlayMoveResult,
   RestartResult,
   StartResult,
+  StopResult,
   UndoResult,
 } from "t3core";
 

@@ -5,8 +5,8 @@
   "main": "dist/index.js",
   "preferGlobal": true,
   "scripts": {
-    "start": "tsx index.ts",
-    "dev": "tsup --no-minify --sourcemap && trap 'kill %1' EXIT; tsup --watch --no-minify --sourcemap & node --watch dist/index.js",
+    "start": "NODE_ENV=development tsx index.ts",
+    "dev": "tsup --no-minify --sourcemap && trap 'kill %1' EXIT; tsup --watch --no-minify --sourcemap & NODE_ENV=development node --watch dist/index.js",
     "build": "rm -rf dist && tsup",
     "build:watch": "tsup --watch",
     "build:dev": "tsup --no-minify --sourcemap",
@@ -47,7 +47,7 @@
     "t3core-cli": "dist/index.js"
   },
   "files": [
-    "dist/index.js"
+    "dist/*.js"
   ],
   "devDependencies": {
     "@commitlint/cli": "^21.2.4",

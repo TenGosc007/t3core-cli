@@ -6,6 +6,7 @@ import type {
   PlayMoveResult,
   RestartResult,
   StartResult,
+  StopResult,
   UndoResult,
 } from "./types";
 import type {
@@ -28,6 +29,8 @@ export type GameEngine = {
   start: () => Promise<StartResult>;
   playMove: (index: number) => Promise<PlayMoveResult>;
   restart: () => Promise<RestartResult>;
+  /** Pauses the game and cancels pending AI work; `start()` resumes it. */
+  stop: () => StopResult;
   /** Undoes moves until the game is back at the position after `ply` moves. */
   undoTo: (ply: number) => UndoResult;
   dispose: () => void;
@@ -112,6 +115,7 @@ export const createGameEngine = (config: GameConfig): GameEngine => {
     start: () => session.start(),
     playMove: (index) => session.playMove(index),
     restart: () => session.restart(),
+    stop: () => session.stop(),
     undoTo,
     dispose: () => session.dispose(),
   };
