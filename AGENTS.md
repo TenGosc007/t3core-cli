@@ -7,6 +7,9 @@
 - Use Node.js from `.nvmrc` and Yarn from `packageManager`. Use
   `yarn install --frozen-lockfile` to reproduce CI dependencies. Update
   `package.json` and `yarn.lock` together for dependency changes.
+- Run `yarn hooks:install` for local Git checks. Use Conventional Commit
+  messages and PR titles; see [the commit guide](CONTRIBUTING.md#local-git-checks-and-commit-messages).
+  Releases follow [Publishing to npm](.github/PUBLISHING.md).
 - Keep terminal rendering and input in the UI. Route changes to game state
   through the game engine adapter, and keep persistence in the settings
   repository. Use the navigation wrapper in `src/navigation`.

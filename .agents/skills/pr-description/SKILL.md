@@ -16,7 +16,10 @@ corresponding diff. If `BASE..HEAD` has no commits, say there is nothing to
 describe. Use `git status --short` to identify local work outside that
 branch diff. Include local changes only when the request includes them.
 
-Write a short English title and summarize the effect on users. For visible
+Write a Conventional Commit title, `type(scope): summary`, covering the
+whole branch; add `!` for a breaking change. Validate it with
+`printf '%s\n' '<title>' | yarn commitlint:pr` and fix it until it passes.
+Summarize the effect on users. For visible
 changes, include a representative command or sequence of keys. Mention
 issue numbers only when they appear in commits or the branch name.
 

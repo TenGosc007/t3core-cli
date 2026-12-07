@@ -13,13 +13,17 @@
     "prepack": "yarn build",
     "package:check": "node scripts/check-package.mjs",
     "lint": "eslint src scripts tests index.ts \"*.{js,mjs,cjs,ts,mts,cts}\"",
+    "commitlint": "commitlint",
+    "commitlint:pr": "commitlint --config commitlint-pr.config.mjs",
+    "hooks:install": "lefthook install",
     "ts:check": "tsc --noEmit",
     "test": "vitest",
     "test:run": "vitest run",
     "test:coverage": "vitest run --coverage",
     "fallow": "fallow health --coverage coverage/coverage-final.json",
-    "release": "env -i HOME=$HOME PATH=$PATH bash scripts/release.sh",
-    "canary-release": "env -i HOME=$HOME PATH=$PATH bash scripts/canary-release.sh"
+    "release": "release-it",
+    "release:check": "yarn lint && yarn ts:check && yarn test:coverage && yarn fallow && yarn package:check",
+    "release:preview": "release-it --dry-run"
   },
   "keywords": [
     "tic-tac-toe",
@@ -46,7 +50,10 @@
     "dist/index.js"
   ],
   "devDependencies": {
+    "@commitlint/cli": "^21.2.4",
+    "@commitlint/config-conventional": "^21.2.4",
     "@eslint/js": "^10.0.1",
+    "@release-it/conventional-changelog": "^12.0.2",
     "@types/node": "^25.6.0",
     "@types/react": "^19.2.17",
     "@vitest/coverage-v8": "^4.1.9",
@@ -59,6 +66,8 @@
     "fallow": "^2.87.0",
     "globals": "^17.6.0",
     "jiti": "^2.6.1",
+    "lefthook": "^2.2.2",
+    "release-it": "^21.1.2",
     "tsup": "^8.5.1",
     "tsx": "^4.22.4",
     "typescript": "^6.0.0",

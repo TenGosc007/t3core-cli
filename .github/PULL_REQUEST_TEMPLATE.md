@@ -1,3 +1,6 @@
+<!-- Use a Conventional Commit title, e.g. "fix(game): keep the cursor on the selected cell".
+CI validates the title; preserve it when squash merging. -->
+
 ## Summary
 
 <!-- Explain what changed and why. Include an example command or key sequence when it helps reproduce the behavior. -->
