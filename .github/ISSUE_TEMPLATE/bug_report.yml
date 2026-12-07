@@ -1,0 +1,56 @@
+name: Bug report
+description: Report unexpected behavior in t3core-cli.
+body:
+  - type: input
+    id: cli_version
+    attributes:
+      label: t3core-cli version
+      description: Output of t3core-cli --version, or the version passed to npx.
+      placeholder: e.g. 1.6.2
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Terminal behavior affects rendering and key handling, so include the terminal and shell.
+      placeholder: |
+        Node.js version:
+        Operating system:
+        Terminal (e.g. iTerm2, Terminal.app, Windows Terminal, VS Code):
+        Shell:
+        How it was started (npx, global install, yarn start):
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Include the command with its flags, the starting screen, relevant settings, and the exact key sequence.
+      placeholder: |
+        1. Run t3core-cli --arrowNav=true
+        2. Open Settings
+        3. Press ↓ ↓ Enter
+        4. Observe...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What should happen?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: What happens instead? Paste the terminal output or attach a screenshot when the layout is wrong.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant error output
+      description: Include error messages or stack traces if available.
+      render: shell

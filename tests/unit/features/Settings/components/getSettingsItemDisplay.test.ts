@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
-
 import type { SettingsOption, SettingsState } from "@/features/Settings/constants/settingsOptions";
+
+import { describe, expect, it } from "vitest";
 
 import { getSettingsItemDisplay } from "@/features/Settings/components/SettingsItem/getSettingsItemDisplay";
 

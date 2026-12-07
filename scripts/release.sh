@@ -117,8 +117,8 @@ yarn lint
 info "TypeScript check..."
 yarn ts:check
 
-info "Tests..."
-# yarn test --run // TODO: Enable when tests are ready
+info "Tests with coverage..."
+yarn test:coverage
 
 info "Fallow..."
 yarn fallow

@@ -10,6 +10,12 @@
 - Keep terminal rendering and input in the UI. Route changes to game state
   through the game engine adapter, and keep persistence in the settings
   repository. Use the navigation wrapper in `src/navigation`.
+- Follow the [Rules of React](https://react.dev/reference/rules) enforced by
+  `eslint-plugin-react-hooks`. Fix reported code instead of disabling rules
+  inline. Prefer validation and narrowing to unchecked casts or non-null
+  assertions.
+- Write code comments and developer documentation in English. Edit sources,
+  not the generated `dist`.
 - When flags, shortcuts, or settings change, check the corresponding help,
   README, and relevant tests. For keyboard changes, check the active screen
   and any competing input handlers.

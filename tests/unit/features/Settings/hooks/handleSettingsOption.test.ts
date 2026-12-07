@@ -1,9 +1,9 @@
-import { describe, expect, it, vi } from "vitest";
-
 import type {
   SettingsOption,
   SettingsState,
 } from "@/features/Settings/constants/settingsOptions";
+
+import { describe, expect, it, vi } from "vitest";
 
 import { handleSettingsOption } from "@/features/Settings/hooks/useSettingsToggleOption/handleSettingsOption";
 

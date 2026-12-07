@@ -41,7 +41,9 @@ changes, exercise the affected path in a real terminal and record the
 screen and key sequence in the PR.
 
 Use the [PR template](.github/PULL_REQUEST_TEMPLATE.md) to report
-user-visible changes and checks. See [Publishing to npm](.github/PUBLISHING.md)
+user-visible changes and checks. Report problems with the
+[bug report form](.github/ISSUE_TEMPLATE/bug_report.yml) and propose changes
+with the [feature request form](.github/ISSUE_TEMPLATE/feature_request.yml). See [Publishing to npm](.github/PUBLISHING.md)
 for the release process.
 
 ## Project skills

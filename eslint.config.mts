@@ -106,11 +106,8 @@ export default defineConfig([
     },
   },
   {
-    files: ["**/*.tsx"],
+    files: ["src/**/*.{ts,tsx}"],
     plugins: { "react-hooks": reactHooks as never },
-    rules: {
-      "react-hooks/rules-of-hooks": "error",
-      "react-hooks/exhaustive-deps": "warn",
-    },
+    rules: reactHooks.configs.flat["recommended-latest"].rules,
   },
 ]);

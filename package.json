@@ -12,7 +12,7 @@
     "build:dev": "tsup --no-minify --sourcemap",
     "prepack": "yarn build",
     "package:check": "node scripts/check-package.mjs",
-    "lint": "eslint src scripts",
+    "lint": "eslint src scripts tests index.ts \"*.{js,mjs,cjs,ts,mts,cts}\"",
     "ts:check": "tsc --noEmit",
     "test": "vitest",
     "test:run": "vitest run",
