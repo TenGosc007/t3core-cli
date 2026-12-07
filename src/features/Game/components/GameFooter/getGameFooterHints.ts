@@ -1,21 +1,21 @@
 import { BOARD_LENGTH } from "../../constants/gameConstants";
 
 export const getGameFooterHints = (
-  historyMovesCount: number,
+  historyLength: number,
   isHistoryModeOn?: boolean,
   showHistory?: boolean,
 ) => {
   const selectHint =
     isHistoryModeOn && showHistory
-      ? `Select previous move (0-${historyMovesCount}). 0 is start from the beginning`
+      ? `Select a move to return to (0-${historyLength - 1})`
       : `Select the number of the field (1-${BOARD_LENGTH})`;
 
   const toggleHistoryHint =
-    showHistory && historyMovesCount > 0
+    showHistory && historyLength > 1
       ? `h ${isHistoryModeOn ? "Hide" : "Show"} history`
       : null;
 
-  const exitHint = "esc Back to Menu";
+  const exitHint = "esc Back";
 
   const hints = [
     selectHint,

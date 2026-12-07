@@ -22,12 +22,12 @@ t3core-cli
 
 ## Features
 
-- Two-player Tic Tac Toe in the terminal
+- Two game modes: Player vs Player and Player vs AI
 - Interactive menu with settings and an About screen
 - Optional arrow-key navigation in interactive terminals
 - Colored symbols and styled board
 - Sound toggle, game history toggle, and reset-to-default settings
-- Move history view with navigation and rollback support (opt-in via settings)
+- Move history with a board preview and rollback (opt-in via settings)
 - Optional game info panel
 - Win and draw detection
 - Play again prompt
@@ -36,14 +36,26 @@ t3core-cli
 
 ## Controls
 
+### Game mode
+
+Choosing **New Game** opens the game mode screen:
+
+- **Player vs Player** — two players take turns on one terminal.
+- **Player vs AI** — you play `O` and move first; the AI plays `X` and
+  answers each move. A spinner is shown while the AI is thinking.
+
+Type the option number, or use `↑`/`↓` and `Enter` when arrow-key navigation
+is enabled.
+
 ### Game
 
 - Enter a field number from `1` to `9` to place a move.
 - When arrow-key navigation is enabled, use arrow keys to choose a field and `Enter` to confirm.
 - Press `h` to show or hide move history after at least one move (only when Show Game History is enabled).
-- In history mode, use `↑`/`↓` to navigate moves and `Enter` to roll back to the selected move. Enter `0` to start from the beginning.
+- In history mode, use `↑`/`↓` (or type the entry number) to preview earlier positions, and `Enter` to continue the game from the selected one. `0` is the first listed position.
+- Rolling back removes the later moves. Against the AI, only positions where it is your turn are listed, and returning to one also removes the AI's reply.
 - Press `i` to show or hide game info.
-- Press `q` or `Esc` to return to the main menu.
+- Press `q` or `Esc` to return to the game mode screen.
 
 ## CLI flags
 
@@ -51,7 +63,7 @@ t3core-cli
 t3core-cli [options]
 ```
 
-- `--screen` — initial screen to show (`home`, `settings`, `game`, `about`). Defaults to `home`.
+- `--screen` — initial screen to show (`home`, `settings`, `gameMode`, `game`, `about`). Case and separators are ignored, so `game-mode` also works. Unknown values open `home`, and `game` starts Player vs Player. Defaults to `home`.
 - `--sound` — enable or disable sound (`true`/`false`). Defaults to `true`.
 - `--arrowNav` — enable or disable arrow-key navigation (`true`/`false`). Defaults to `true`.
 - `--showHistory` — enable or disable the game history feature (`true`/`false`). Defaults to `false`.
@@ -60,6 +72,7 @@ t3core-cli [options]
 Examples:
 
 ```bash
+t3core-cli --screen=gameMode
 t3core-cli --screen=settings
 t3core-cli --sound=false --arrowNav=false --showHistory=true
 t3core-cli --mobile

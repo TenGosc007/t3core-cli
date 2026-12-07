@@ -1,15 +1,13 @@
-import type {
-  HistoryMoveResult,
-  MoveResult,
-} from "../../engine/gameEngine";
 import type { Direction } from "../../reducers/gameReducer";
 
+/** UI commands; asynchronous game actions run in the background. */
 export type GameCommands = {
-  makeMove: (index: number) => MoveResult | undefined;
-  backToMove: (index: number) => HistoryMoveResult | undefined;
+  makeMove: (index: number) => void;
+  /** Returns to the history entry at `entryIndex` and closes history. */
+  resumeFromHistory: (entryIndex: number) => void;
   navigate: (direction: Direction) => void;
   navigateHistory: (direction: Direction) => void;
   toggleInfo: () => void;
   toggleHistory: () => void;
-  reset: () => void;
+  restart: () => void;
 };

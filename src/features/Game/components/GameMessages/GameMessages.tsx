@@ -1,38 +1,49 @@
-import type { GameStatus as GameStatusType } from "../../engine/gameEngine";
+import type {
+  EngineError,
+  GameStatus as GameStatusType,
+  HistoryEntry,
+  PlayerSymbol,
+} from "../../engine/gameEngine";
 
 import { Box, Text } from "ink";
 
+import { formatEngineError } from "../../validation/getMoveError";
 import { GameStatus } from "../GameStatus";
 import { HistoryList } from "../HistoryList";
 import { InputError } from "../InputError";
 
 type Props = {
   gameStatus: GameStatusType;
+  humanSymbol: PlayerSymbol | null;
+  engineError: EngineError | null;
   inputError: string | null;
-  movesCount: number;
+  history: readonly HistoryEntry[];
   isInHistoryMode: boolean;
   historySelectedIndex: number;
 };
 
 export const GameMessages = ({
   gameStatus,
+  humanSymbol,
+  engineError,
   inputError,
-  movesCount,
+  history,
   isInHistoryMode,
   historySelectedIndex,
 }: Props) => {
+  // An AI failure blocks play, so it takes precedence over input errors.
+  const error = engineError ? formatEngineError(engineError) : inputError;
+
   const renderMessage = () => {
     const isRunning = gameStatus.status === "running";
 
     if (isInHistoryMode)
       return (
-        <HistoryList
-          movesCount={movesCount}
-          selectedIndex={historySelectedIndex}
-        />
+        <HistoryList entries={history} selectedIndex={historySelectedIndex} />
       );
-    if (!isRunning) return <GameStatus gameStatus={gameStatus} />;
-    if (inputError) return <InputError error={inputError} />;
+    if (!isRunning)
+      return <GameStatus gameStatus={gameStatus} humanSymbol={humanSymbol} />;
+    if (error) return <InputError error={error} />;
 
     return <Text dimColor>...</Text>;
   };

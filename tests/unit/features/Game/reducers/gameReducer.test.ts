@@ -51,6 +51,24 @@ describe("gameReducer", () => {
     expect(next.inputError).toBeNull();
   });
 
+  it("EXIT_HISTORY closes history and resets index", () => {
+    const state: UIState = {
+      ...initial,
+      historyMode: true,
+      historySelectedIndex: 2,
+      inputError: "err",
+    };
+    const next = uiReducer(state, { type: "EXIT_HISTORY" });
+    expect(next.historyMode).toBe(false);
+    expect(next.historySelectedIndex).toBe(0);
+    expect(next.inputError).toBeNull();
+  });
+
+  it("EXIT_HISTORY keeps history closed", () => {
+    const next = uiReducer(initial, { type: "EXIT_HISTORY" });
+    expect(next.historyMode).toBe(false);
+  });
+
   it("NAVIGATE_HISTORY up wraps around", () => {
     const state: UIState = { ...initial, historySelectedIndex: 0 };
     const next = uiReducer(state, {

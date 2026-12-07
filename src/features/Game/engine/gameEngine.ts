@@ -1,80 +1,117 @@
 import type {
-  BoardSnapshot,
+  GameConfig,
+  GameMode,
   GameSnapshot,
-  GameStatus,
-  HistoryMoveResult,
-  MoveResult,
-  PlayerSymbol,
+  HistoryEntry,
+  PlayMoveResult,
+  RestartResult,
+  StartResult,
+  UndoResult,
 } from "./types";
+import type {
+  PvPInstance,
+  SessionSnapshot,
+  SinglePlayerInstance,
+} from "t3core";
 
-import { Game, GameEvent } from "t3core";
+import { TicTacToe } from "t3core";
 
-export {
-  DEFAULT_SYMBOLS,
-  type BoardField,
-  type BoardSnapshot,
-  type GameSnapshot,
-  type GameStatus,
-  type HistoryMoveResult,
-  type MoveResult,
-  type PlayerSymbol,
-} from "./types";
+import { getHistoryEntries, recordPosition } from "./history";
+import { PLAYER_SYMBOLS } from "./types";
 
+export * from "./types";
+
+/** Adapter over a t3core session; the only game API the UI uses. */
 export type GameEngine = {
-  readonly snapshot: GameSnapshot;
-  readonly board: BoardSnapshot;
-  readonly currentPlayer: PlayerSymbol;
-  readonly gameStatus: GameStatus;
-  readonly movesCount: number;
-  readonly isRunning: boolean;
-  isFieldSelectedByIndex: (index: number) => boolean;
-  savePlayerMove: (index: number) => MoveResult;
-  backToMove: (index: number) => HistoryMoveResult;
-  reset: () => void;
   subscribe: (callback: () => void) => () => void;
   getSnapshot: () => GameSnapshot;
+  start: () => Promise<StartResult>;
+  playMove: (index: number) => Promise<PlayMoveResult>;
+  restart: () => Promise<RestartResult>;
+  /** Undoes moves until the game is back at the position after `ply` moves. */
+  undoTo: (ply: number) => UndoResult;
+  dispose: () => void;
 };
 
-export const createGameEngine = (game: Game = new Game()): GameEngine => {
+type HumanSession = PvPInstance | SinglePlayerInstance;
+
+export const createGameConfig = (mode: GameMode): GameConfig =>
+  mode === "ai"
+    ? { mode, humanSymbol: PLAYER_SYMBOLS[0], difficulty: "normal" }
+    : { mode };
+
+const createSession = (config: GameConfig): HumanSession => {
+  if (config.mode === "pvp") return new TicTacToe({ mode: "pvp" });
+
+  return new TicTacToe({
+    mode: "singleplayer",
+    humanSymbol: config.humanSymbol,
+    ai: {
+      engine: "alphabeta",
+      difficulty: config.difficulty,
+      seed: config.seed,
+    },
+  });
+};
+
+const toGameSnapshot = (
+  mode: GameMode,
+  session: SessionSnapshot,
+  timeline: readonly HistoryEntry[],
+): GameSnapshot => ({
+  mode,
+  phase: session.phase,
+  board: session.board,
+  currentPlayer: session.currentPlayer,
+  gameStatus: session.gameStatus,
+  humanSymbol: session.humanSymbol,
+  canPlay: session.canPlay,
+  movesCount: session.movesCount,
+  error: session.error,
+  history: getHistoryEntries(timeline, session.movesCount, session.humanSymbol),
+});
+
+/**
+ * Creates an idle game. Call `start()` before the first move and `dispose()`
+ * when the game is permanently removed.
+ */
+export const createGameEngine = (config: GameConfig): GameEngine => {
+  const session = createSession(config);
+
+  let source = session.getSnapshot();
+  let timeline = recordPosition([], source.movesCount, source.board);
+  let snapshot = toGameSnapshot(config.mode, source, timeline);
+
+  // Derives the UI snapshot once per session snapshot to keep it stable.
+  const sync = (): GameSnapshot => {
+    const next = session.getSnapshot();
+    if (next === source) return snapshot;
+
+    source = next;
+    timeline = recordPosition(timeline, next.movesCount, next.board);
+    snapshot = toGameSnapshot(config.mode, next, timeline);
+    return snapshot;
+  };
+
+  // Registered first, so every position is recorded before the UI renders,
+  // even when React skips intermediate snapshots. dispose() removes it.
+  session.subscribe(sync);
+
+  const undoTo = (ply: number): UndoResult => {
+    let result: UndoResult = { status: "success", value: undefined };
+    while (result.status === "success" && session.movesCount > ply) {
+      result = session.undo();
+    }
+    return result;
+  };
+
   return {
-    get snapshot() {
-      return game.snapshot;
-    },
-    get board() {
-      return game.board;
-    },
-    get currentPlayer() {
-      return game.currentPlayer;
-    },
-    get gameStatus() {
-      return game.gameStatus;
-    },
-    get movesCount() {
-      return game.movesCount;
-    },
-    get isRunning() {
-      return game.gameStatus.status === "running";
-    },
-
-    isFieldSelectedByIndex: (index) => {
-      return game.isFieldSelectedByIndex(index);
-    },
-    savePlayerMove: (index) => {
-      return game.savePlayerMove(index);
-    },
-    backToMove: (index) => {
-      return game.backToMove(index);
-    },
-    reset: () => {
-      game.reset();
-    },
-
-    subscribe: (callback) => {
-      game.on(GameEvent.STATE_CHANGE, callback);
-      return () => {
-        game.off(GameEvent.STATE_CHANGE, callback);
-      };
-    },
-    getSnapshot: () => game.snapshot,
+    subscribe: session.subscribe,
+    getSnapshot: sync,
+    start: () => session.start(),
+    playMove: (index) => session.playMove(index),
+    restart: () => session.restart(),
+    undoTo,
+    dispose: () => session.dispose(),
   };
 };

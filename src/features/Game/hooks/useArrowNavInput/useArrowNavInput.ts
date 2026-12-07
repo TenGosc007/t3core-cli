@@ -10,12 +10,15 @@ import { handleArrowNavInput } from "./handleArrowNavInput";
 type Props = {
   ui: UIState;
   commands: GameCommands;
+  isBoardActive: boolean;
 };
 
-export const useArrowNavInput = ({ ui, commands }: Props) => {
+export const useArrowNavInput = ({ ui, commands, isBoardActive }: Props) => {
   const arrowNav = useSettingsStore((s) => s.arrowNav);
 
   useInput((input, key) => {
-    if (arrowNav) handleArrowNavInput(input, key, ui, commands);
+    if (arrowNav) {
+      handleArrowNavInput(input, key, ui, commands, isBoardActive);
+    }
   });
 };
