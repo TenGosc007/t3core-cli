@@ -44,7 +44,7 @@ jobs:
       - name: Build and check packed CLI
         run: yarn package:check
 
-      - uses: fallow-rs/fallow@v2
+      - uses: fallow-rs/fallow@v3
         with:
           command: health
           coverage: coverage/coverage-final.json

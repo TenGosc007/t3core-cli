@@ -39,7 +39,8 @@ Use `yarn test` for watch mode or `yarn test:run <path>` for a specific
 suite. To refresh the coverage that Fallow uses, run `yarn test:coverage`
 before `yarn fallow`. `yarn release:check` runs lint, TypeScript checks,
 tests with coverage, Fallow, and the package check in order, stopping on
-the first failure.
+the first failure. CI and local checks use the exact Fallow version declared
+in `package.json`.
 
 The release and hook integration tests in `scripts/*.test.mjs` use
 temporary Git repositories and require Git. Hook tests install Lefthook
@@ -113,6 +114,7 @@ printf '%s\n' 'fix(game): keep the cursor on the selected cell' | yarn commitlin
 | [`pr-description`](.agents/skills/pr-description/SKILL.md) | Draft an English PR title and description from the current branch. |
 | [`cli-input-regression`](.agents/skills/cli-input-regression/SKILL.md) | Reproduce terminal keyboard and navigation bugs. |
 | [`cli-contract-review`](.agents/skills/cli-contract-review/SKILL.md) | Review changes to the installed command, flags, or settings. |
+| [`fallow`](.agents/skills/fallow/SKILL.md) | Investigate code health, unused code, duplication, and import cycles with the pinned Fallow version. |
 
 The instructions live in `.agents/skills`. The entries in
 `.claude/skills` point to those instructions.
