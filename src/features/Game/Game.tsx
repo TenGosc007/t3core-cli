@@ -7,10 +7,14 @@ import { Container } from "@/components/Container";
 import { useSettingsArrowNav } from "@/services/settings";
 
 import { Board } from "./components/Board";
-import { getDisplayedBoard } from "./components/Board/boardAdapter";
+import {
+  getDisplayedBoard,
+  getWinningLines,
+} from "./components/Board/boardAdapter";
 import { GameInfo } from "./components/GameInfo";
 import { GameMessages } from "./components/GameMessages";
 import { PlayerPrompt } from "./components/PlayerPrompt";
+import { useAIThinkingIndicator } from "./hooks/useAIThinkingIndicator";
 
 type GameProps = {
   gameState: GameSnapshot;
@@ -24,6 +28,7 @@ export const Game = ({ gameState, ui }: GameProps) => {
     gameState,
     ui.historyMode && arrowNav ? ui.historySelectedIndex : null,
   );
+  const isAIThinking = useAIThinkingIndicator(gameState);
 
   return (
     <Box flexDirection="column" width="100%">
@@ -33,12 +38,13 @@ export const Game = ({ gameState, ui }: GameProps) => {
         <PlayerPrompt
           currentPlayer={gameState.currentPlayer}
           humanSymbol={gameState.humanSymbol}
-          isAIThinking={gameState.phase === "ai-thinking"}
+          isAIThinking={isAIThinking}
         />
         <Board
           board={board}
           selectedCell={ui.selectedCell}
-          dimColor={ui.historyMode}
+          winningLines={getWinningLines(gameState, board)}
+          dimColor={ui.historyMode || isAIThinking}
         />
         <GameMessages
           gameStatus={gameState.gameStatus}

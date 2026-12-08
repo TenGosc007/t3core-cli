@@ -10,11 +10,33 @@ export type CellViewModel = {
   index: number;
   value: BoardField;
   isSelected: boolean;
+  /** Part of a line that won the game. */
+  isWinning: boolean;
 };
+
+/** Zero-based cell indices of each completed line. */
+export type WinningLines = readonly (readonly number[])[];
+
+const NO_LINES: WinningLines = [];
+
+/**
+ * Lines completed by the winning move, when `board` shows the game's current
+ * position; a history preview shows an earlier position without them. One
+ * move can complete two lines. t3core keeps the same array for a position,
+ * so the result is stable between renders.
+ */
+export const getWinningLines = (
+  game: Pick<GameSnapshot, "board" | "gameStatus">,
+  board: BoardSnapshot,
+): WinningLines =>
+  board === game.board && game.gameStatus.status === "win"
+    ? game.gameStatus.lines
+    : NO_LINES;
 
 export const toGrid = (
   board: readonly BoardField[],
   selectedCell: number,
+  winningLines: WinningLines = NO_LINES,
 ): CellViewModel[][] =>
   Array.from({ length: BOARD_SIZE }, (_, row) =>
     Array.from({ length: BOARD_SIZE }, (_, col) => {
@@ -23,6 +45,7 @@ export const toGrid = (
         index,
         value: board[index],
         isSelected: index === selectedCell,
+        isWinning: winningLines.some((line) => line.includes(index)),
       };
     }),
   );

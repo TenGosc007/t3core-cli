@@ -29,7 +29,7 @@ t3core-cli
 - Sound toggle, game history toggle, and reset-to-default settings
 - Move history with a board preview and rollback (opt-in via settings)
 - Optional game info panel
-- Win and draw detection
+- Win and draw detection, with the winning line highlighted
 - Play again prompt
 - Exit confirmation prompt on the home screen
 - CLI flags for overriding settings and choosing the initial screen
@@ -42,7 +42,8 @@ Choosing **New Game** opens the game mode screen:
 
 - **Player vs Player** — two players take turns on one terminal.
 - **Player vs AI** — you play `O` and move first; the AI plays `X` and
-  answers each move. A spinner is shown while the AI is thinking.
+  answers each move. If the AI takes noticeably long, a spinner is shown and
+  the board is dimmed until it moves.
 
 Type the option number, or use `↑`/`↓` and `Enter` when arrow-key navigation
 is enabled.
