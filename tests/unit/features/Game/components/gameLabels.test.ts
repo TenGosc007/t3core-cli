@@ -4,6 +4,7 @@ import { getDisplayedBoard } from "@/features/Game/components/Board/boardAdapter
 import { getWinnerText } from "@/features/Game/components/GameStatus/getWinnerText";
 import { getHistoryEntryLabel } from "@/features/Game/components/HistoryList/getHistoryEntryLabel";
 import { getPlayerLabel } from "@/features/Game/components/PlayerPrompt/getPlayerLabel";
+import { getPromptedPlayer } from "@/features/Game/components/PlayerPrompt/getPromptedPlayer";
 
 describe("getPlayerLabel", () => {
   it("names both players 'Player' in PvP", () => {
@@ -14,6 +15,40 @@ describe("getPlayerLabel", () => {
   it("names the user and the AI in AI mode", () => {
     expect(getPlayerLabel("X", "X")).toBe("You");
     expect(getPlayerLabel("O", "X")).toBe("AI");
+  });
+});
+
+describe("getPromptedPlayer", () => {
+  const aiTurn = {
+    phase: "ai-thinking",
+    currentPlayer: "X",
+    humanSymbol: "O",
+  } as const;
+
+  it("keeps naming the user during a quick AI reply", () => {
+    expect(getPromptedPlayer(aiTurn, false)).toBe("O");
+  });
+
+  it("names the AI once its thinking indicator is shown", () => {
+    expect(getPromptedPlayer(aiTurn, true)).toBe("X");
+  });
+
+  it("names nobody once the game is won or drawn", () => {
+    expect(
+      getPromptedPlayer({ ...aiTurn, phase: "finished", currentPlayer: "O" }, false),
+    ).toBeNull();
+    expect(
+      getPromptedPlayer({ phase: "finished", currentPlayer: "X", humanSymbol: null }, false),
+    ).toBeNull();
+  });
+
+  it("names the current player outside the AI turn", () => {
+    expect(
+      getPromptedPlayer({ ...aiTurn, phase: "human-turn", currentPlayer: "O" }, false),
+    ).toBe("O");
+    expect(
+      getPromptedPlayer({ phase: "human-turn", currentPlayer: "X", humanSymbol: null }, false),
+    ).toBe("X");
   });
 });
 

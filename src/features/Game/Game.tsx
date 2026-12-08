@@ -14,6 +14,7 @@ import {
 import { GameInfo } from "./components/GameInfo";
 import { GameMessages } from "./components/GameMessages";
 import { PlayerPrompt } from "./components/PlayerPrompt";
+import { getPromptedPlayer } from "./components/PlayerPrompt/getPromptedPlayer";
 import { useAIThinkingIndicator } from "./hooks/useAIThinkingIndicator";
 
 type GameProps = {
@@ -36,7 +37,7 @@ export const Game = ({ gameState, ui }: GameProps) => {
 
       <Container justifyContent="center" marginTop={1} paddingBottom={0}>
         <PlayerPrompt
-          currentPlayer={gameState.currentPlayer}
+          player={getPromptedPlayer(gameState, isAIThinking)}
           humanSymbol={gameState.humanSymbol}
           isAIThinking={isAIThinking}
         />

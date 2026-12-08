@@ -8,21 +8,30 @@ import { SYMBOL_COLORS } from "../../constants/gameConstants";
 import { getPlayerLabel } from "./getPlayerLabel";
 
 type PlayerPromptProps = {
-  currentPlayer: PlayerSymbol;
+  /** Player to move, or null when the game is over. */
+  player: PlayerSymbol | null;
   humanSymbol: PlayerSymbol | null;
   isAIThinking: boolean;
 };
 
 export const PlayerPrompt = ({
-  currentPlayer,
+  player,
   humanSymbol,
   isAIThinking,
 }: PlayerPromptProps) => {
+  if (player === null) {
+    return (
+      <Box justifyContent="center">
+        <Text underline>Game over</Text>
+      </Box>
+    );
+  }
+
   return (
     <Box justifyContent="center" gap={1}>
-      <Text underline>{getPlayerLabel(currentPlayer, humanSymbol)}:</Text>
-      <Text color={SYMBOL_COLORS[currentPlayer]} bold>
-        {currentPlayer}
+      <Text underline>{getPlayerLabel(player, humanSymbol)}:</Text>
+      <Text color={SYMBOL_COLORS[player]} bold>
+        {player}
       </Text>
       {isAIThinking ? <Spinner /> : null}
     </Box>
