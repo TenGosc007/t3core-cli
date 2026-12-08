@@ -8,7 +8,8 @@ import { useCallback } from "react";
 import { beep } from "@/services/settings";
 import { useSettingsStore } from "@/services/settings/useSettingsStore";
 
-import { validateMove } from "../../validation/validateMove";
+import { getMoveError } from "../../validation/getMoveError";
+import { getHistoryToggle } from "./getHistoryToggle";
 
 type UseGameCommandsProps = {
   engine: GameEngine;
@@ -16,29 +17,34 @@ type UseGameCommandsProps = {
   dispatch: Dispatch<UIAction>;
 };
 
+// Commands read engine.getSnapshot() when they run, so they never act on a
+// stale render while an AI move is in progress.
 export const useGameCommands = ({
   engine,
   ui,
   dispatch,
 }: UseGameCommandsProps): GameCommands => {
-  const reset = useCallback(() => {
-    engine.reset();
+  const restart = useCallback(() => {
+    void engine.restart();
     dispatch({ type: "RESET" });
   }, [engine, dispatch]);
 
   const toggleHistory = useCallback(() => {
-    if (!useSettingsStore.getState().showHistory) {
-      dispatch({ type: "SET_ERROR", error: "History is disabled" });
-      return;
-    }
-    if (engine.movesCount > 0) {
-      beep();
-      dispatch({ type: "TOGGLE_HISTORY" });
-      return;
-    }
+    const { history, phase } = engine.getSnapshot();
+    const toggle = getHistoryToggle({
+      showHistory: useSettingsStore.getState().showHistory,
+      isHistoryModeOn: ui.historyMode,
+      phase,
+      historyLength: history.length,
+    });
 
-    dispatch({ type: "SET_ERROR", error: "No moves to view" });
-  }, [engine, dispatch]);
+    if (toggle.type === "error") {
+      dispatch({ type: "SET_ERROR", error: toggle.error });
+      return;
+    }
+    beep();
+    dispatch({ type: "TOGGLE_HISTORY" });
+  }, [engine, ui.historyMode, dispatch]);
 
   const toggleInfo = useCallback(
     () => dispatch({ type: "TOGGLE_INFO" }),
@@ -47,39 +53,34 @@ export const useGameCommands = ({
 
   const makeMove = useCallback(
     (index: number) => {
-      if (!engine.isRunning) {
-        reset();
-        return;
-      }
+      if (!engine.getSnapshot().canPlay) return;
 
-      const error = validateMove({
-        index,
-        game: engine,
-        isHistoryMode: ui.historyMode,
+      void engine.playMove(index).then((result) => {
+        if (result.status === "success") {
+          beep();
+          dispatch({ type: "SET_ERROR", error: null });
+          return;
+        }
+        const error = getMoveError(result, index);
+        if (error) dispatch({ type: "SET_ERROR", error });
       });
-      if (error) {
-        dispatch({ type: "SET_ERROR", error });
-        return;
-      }
-      const status = engine.savePlayerMove(index);
-      dispatch({ type: "SET_ERROR", error: null });
-      beep();
-      return status;
     },
-    [engine, ui.historyMode, reset, dispatch],
+    [engine, dispatch],
   );
 
-  const backToMove = useCallback(
-    (index: number) => {
-      const status = engine.backToMove(index);
-      if (status === "success") {
-        toggleHistory();
-        return status;
+  const resumeFromHistory = useCallback(
+    (entryIndex: number) => {
+      const entry = engine.getSnapshot().history[entryIndex];
+      if (!entry) return;
+
+      const result = engine.undoTo(entry.ply);
+      beep();
+      dispatch({ type: "EXIT_HISTORY" });
+      if (result.status === "rejected") {
+        dispatch({ type: "SET_ERROR", error: "Cannot return to that move" });
       }
-      dispatch({ type: "SET_ERROR", error: null });
-      return status;
     },
-    [engine, toggleHistory, dispatch],
+    [engine, dispatch],
   );
 
   const navigate = useCallback(
@@ -92,18 +93,18 @@ export const useGameCommands = ({
       dispatch({
         type: "NAVIGATE_HISTORY",
         direction,
-        count: engine.movesCount + 1,
+        count: engine.getSnapshot().history.length,
       }),
-    [engine.movesCount, dispatch],
+    [engine, dispatch],
   );
 
   return {
     makeMove,
-    backToMove,
+    resumeFromHistory,
     navigate,
     navigateHistory,
     toggleInfo,
     toggleHistory,
-    reset,
+    restart,
   };
 };

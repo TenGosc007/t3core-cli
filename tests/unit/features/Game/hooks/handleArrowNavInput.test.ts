@@ -15,7 +15,7 @@ const makeCommands = () => ({
   toggleInfo: vi.fn(),
   toggleHistory: vi.fn(),
   navigateHistory: vi.fn(),
-  backToMove: vi.fn(),
+  resumeFromHistory: vi.fn(),
   navigate: vi.fn(),
   makeMove: vi.fn(),
 });
@@ -57,7 +57,7 @@ describe("handleHistoryNav", () => {
     const commands = makeCommands();
     handleHistoryNav("", makeKey({ upArrow: true }), makeUi(), commands);
     expect(commands.navigateHistory).toHaveBeenCalledWith("up");
-    expect(commands.backToMove).not.toHaveBeenCalled();
+    expect(commands.resumeFromHistory).not.toHaveBeenCalled();
   });
 
   it("navigates history down on downArrow", () => {
@@ -70,20 +70,20 @@ describe("handleHistoryNav", () => {
     const commands = makeCommands();
     const ui = makeUi({ historySelectedIndex: 3 });
     handleHistoryNav("", makeKey({ return: true }), ui, commands);
-    expect(commands.backToMove).toHaveBeenCalledWith(3);
+    expect(commands.resumeFromHistory).toHaveBeenCalledWith(3);
   });
 
   it("rolls back to selected index on space", () => {
     const commands = makeCommands();
     handleHistoryNav(" ", makeKey(), makeUi(), commands);
-    expect(commands.backToMove).toHaveBeenCalledWith(2);
+    expect(commands.resumeFromHistory).toHaveBeenCalledWith(2);
   });
 
   it("does nothing on other keys", () => {
     const commands = makeCommands();
     handleHistoryNav("x", makeKey(), makeUi(), commands);
     expect(commands.navigateHistory).not.toHaveBeenCalled();
-    expect(commands.backToMove).not.toHaveBeenCalled();
+    expect(commands.resumeFromHistory).not.toHaveBeenCalled();
   });
 });
 
@@ -146,6 +146,20 @@ describe("handleArrowNavInput", () => {
       commands,
     );
     expect(commands.toggleInfo).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaves Enter to the game-end footer when the board is inactive", () => {
+    const commands = makeCommands();
+    const ui = makeUi({ historyMode: false });
+    handleArrowNavInput("", makeKey({ return: true }), ui, commands, false);
+    expect(commands.makeMove).not.toHaveBeenCalled();
+  });
+
+  it("still handles history navigation when the board is inactive", () => {
+    const commands = makeCommands();
+    const ui = makeUi({ historyMode: true, historySelectedIndex: 1 });
+    handleArrowNavInput("", makeKey({ return: true }), ui, commands, false);
+    expect(commands.resumeFromHistory).toHaveBeenCalledWith(1);
   });
 
   it("still handles interaction keys in board mode", () => {

@@ -1,4 +1,8 @@
-import type { BoardField } from "../../engine/gameEngine";
+import type {
+  BoardField,
+  BoardSnapshot,
+  GameSnapshot,
+} from "../../engine/gameEngine";
 
 import { BOARD_SIZE } from "@/features/Game/constants/gameConstants";
 
@@ -22,3 +26,12 @@ export const toGrid = (
       };
     }),
   );
+
+/** Board to render: a history preview when one is selected, else the game. */
+export const getDisplayedBoard = (
+  game: Pick<GameSnapshot, "board" | "history">,
+  previewIndex: number | null,
+): BoardSnapshot =>
+  previewIndex === null
+    ? game.board
+    : (game.history[previewIndex]?.board ?? game.board);

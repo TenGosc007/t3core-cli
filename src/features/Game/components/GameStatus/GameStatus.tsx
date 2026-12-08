@@ -1,14 +1,19 @@
-import type { GameStatus as GameStatusType } from "../../engine/gameEngine";
+import type {
+  GameStatus as GameStatusType,
+  PlayerSymbol,
+} from "../../engine/gameEngine";
 
 import { Text } from "ink";
 
-import { DEFAULT_SYMBOLS } from "../../engine/gameEngine";
+import { SYMBOL_COLORS } from "../../constants/gameConstants";
+import { getWinnerText } from "./getWinnerText";
 
 type GameStatusProps = {
   gameStatus: GameStatusType;
+  humanSymbol: PlayerSymbol | null;
 };
 
-export const GameStatus = ({ gameStatus }: GameStatusProps) => {
+export const GameStatus = ({ gameStatus, humanSymbol }: GameStatusProps) => {
   if (gameStatus.status === "running") {
     return null;
   }
@@ -21,20 +26,19 @@ export const GameStatus = ({ gameStatus }: GameStatusProps) => {
     );
   }
 
-  const isX = gameStatus.winner === DEFAULT_SYMBOLS[0];
-  const color = isX ? "green" : "red";
+  const { label, symbol, verb } = getWinnerText(gameStatus.winner, humanSymbol);
 
   return (
     <>
       <Text bold color="whiteBright">
-        Player{" "}
+        {label}{" "}
       </Text>
-      <Text bold color={color}>
-        {gameStatus.winner}
+      <Text bold color={SYMBOL_COLORS[gameStatus.winner]}>
+        {symbol}
       </Text>
       <Text bold color="whiteBright">
         {" "}
-        wins! 🎉
+        {verb}! 🎉
       </Text>
     </>
   );

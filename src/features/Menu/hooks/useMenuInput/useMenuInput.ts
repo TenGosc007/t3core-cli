@@ -3,10 +3,10 @@ import { useState } from "react";
 
 import { useExitAppStore } from "@/services/app";
 import { useSettingsArrowNav } from "@/services/settings/useSettingsStore";
+import { handleArrowNavInput, wrapIndex } from "@/utils/arrowNav";
 
 import { MENU_OPTIONS } from "../../constants/menuOptions";
 import { useMenuNavigation } from "../useMenuNavigation";
-import { handleMenuInput, wrapIndex } from "./handleMenuInput";
 
 export const useMenuInput = () => {
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -15,7 +15,7 @@ export const useMenuInput = () => {
   const confirming = useExitAppStore((s) => s.confirming);
 
   useInput((_, key) => {
-    const result = handleMenuInput(key, arrowNav && !confirming);
+    const result = handleArrowNavInput(key, arrowNav && !confirming);
     if (result.type === "navigate") {
       setSelectedIndex((prev) =>
         wrapIndex(prev, MENU_OPTIONS.length, result.direction),

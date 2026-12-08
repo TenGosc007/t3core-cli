@@ -17,6 +17,7 @@ export type UIAction =
   | { type: "NAVIGATE_HISTORY"; direction: Direction; count: number }
   | { type: "TOGGLE_INFO" }
   | { type: "TOGGLE_HISTORY" }
+  | { type: "EXIT_HISTORY" }
   | { type: "SET_ERROR"; error: string | null }
   | { type: "RESET" };
 
@@ -60,6 +61,14 @@ export const uiReducer = (state: UIState, action: UIAction): UIState => {
       return {
         ...state,
         historyMode: !state.historyMode,
+        inputError: null,
+        historySelectedIndex: 0,
+      };
+
+    case "EXIT_HISTORY":
+      return {
+        ...state,
+        historyMode: false,
         inputError: null,
         historySelectedIndex: 0,
       };

@@ -18,13 +18,13 @@ describe("getGameFooterHints", () => {
     expect(hints).not.toContainEqual(expect.stringContaining("history"));
   });
 
-  it("includes history toggle hint when showHistory is true and moves > 0", () => {
+  it("includes history toggle hint when showHistory is true and there are earlier moves", () => {
     const { hints } = getGameFooterHints(3, false, true);
     expect(hints).toContainEqual("h Show history");
   });
 
-  it("does not include history toggle hint when movesCount is 0", () => {
-    const { hints } = getGameFooterHints(0, false, true);
+  it("does not include history toggle hint when only the start is recorded", () => {
+    const { hints } = getGameFooterHints(1, false, true);
     expect(hints).not.toContainEqual(expect.stringContaining("history"));
   });
 
@@ -34,10 +34,8 @@ describe("getGameFooterHints", () => {
   });
 
   it("shows history select hint when historyMode is on and showHistory is true", () => {
-    const { hints } = getGameFooterHints(5, true, true);
-    expect(hints[0]).toBe(
-      "Select previous move (0-5). 0 is start from the beginning",
-    );
+    const { hints } = getGameFooterHints(6, true, true);
+    expect(hints[0]).toBe("Select a move to return to (0-5)");
   });
 
   it("does not show history select hint when historyMode is on but showHistory is false", () => {
@@ -46,8 +44,8 @@ describe("getGameFooterHints", () => {
   });
 
   it("always includes exit hint", () => {
-    const { hints } = getGameFooterHints(0, false, false);
-    expect(hints).toContain("esc Back to Menu");
+    const { hints } = getGameFooterHints(1, false, false);
+    expect(hints).toContain("esc Back");
   });
 
   it("arrowNavHints shows navigate history when in history mode with showHistory", () => {

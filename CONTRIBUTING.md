@@ -19,6 +19,13 @@ The pinned Node.js version is for development and CI. The npm package's
 minimum runtime is declared in `engines.node`. Keep the Yarn Classic
 lockfile and commit it with changes to dependencies.
 
+`yarn start` and `yarn dev` set `NODE_ENV=development`. This loads React's
+development build, where the app's `StrictMode` renders twice and re-runs
+effects to expose impure code and missing cleanup. The installed
+command defaults `NODE_ENV` to `production` in [`index.ts`](index.ts)
+before React loads. Keep the app behind the dynamic import there: bundlers
+hoist static imports above it.
+
 ## Verification
 
 ```bash
