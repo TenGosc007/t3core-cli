@@ -1,4 +1,4 @@
-import { GAME_PHASE, type GamePhase } from "../../engine/gameEngine";
+import type { GamePhase } from "../../engine/gameEngine";
 
 type HistoryToggleState = {
   showHistory: boolean;
@@ -16,7 +16,7 @@ export const getHistoryToggle = ({
   historyLength,
 }: HistoryToggleState): HistoryToggle => {
   if (!showHistory) return { type: "error", error: "History is disabled" };
-  if (!isHistoryModeOn && phase === GAME_PHASE.aiThinking) {
+  if (!isHistoryModeOn && phase === "ai-thinking") {
     return { type: "error", error: "Wait for the AI move" };
   }
   if (historyLength > 1) return { type: "toggle" };
