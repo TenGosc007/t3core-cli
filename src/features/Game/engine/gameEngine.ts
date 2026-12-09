@@ -39,7 +39,7 @@ export const createGameConfig = (mode: GameMode): GameConfig =>
     ? { mode, humanSymbol: PLAYER_SYMBOLS[0], difficulty: "normal" }
     : { mode };
 
-// t3core exports no runtime mode constants, so its modes stay literals here.
+// CLI modes map onto t3core session modes; "ai" becomes "singleplayer".
 const toSessionOptions = (config: GameConfig): HumanOptions =>
   config.mode === GAME_MODE.pvp
     ? { mode: "pvp" }

@@ -1,4 +1,5 @@
 import type {
+  AIDifficulty,
   BoardSnapshot,
   EngineError,
   GameStatus,
@@ -6,7 +7,10 @@ import type {
   SessionPhase,
 } from "t3core";
 
+export { PLAYER_SYMBOLS } from "t3core";
+
 export type {
+  AIDifficulty,
   BoardField,
   BoardSnapshot,
   EngineError,
@@ -21,12 +25,6 @@ export type {
   UndoToResult,
 } from "t3core";
 
-/** Fixed t3core symbols; O always opens the game. */
-export const PLAYER_SYMBOLS = ["O", "X"] as const satisfies readonly [
-  PlayerSymbol,
-  PlayerSymbol,
-];
-
 /** Game modes offered by the CLI; the adapter maps them to t3core modes. */
 export const GAME_MODE = {
   pvp: "pvp",
@@ -36,8 +34,6 @@ export const GAME_MODE = {
 export type GameMode = (typeof GAME_MODE)[keyof typeof GAME_MODE];
 
 export const DEFAULT_GAME_MODE: GameMode = GAME_MODE.pvp;
-
-export type AIDifficulty = "normal" | "hard";
 
 export type GameConfig =
   | { mode: typeof GAME_MODE.pvp }
