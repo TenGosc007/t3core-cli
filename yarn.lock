@@ -3925,10 +3925,10 @@ supports-color@^7.1.0:
   dependencies:
     has-flag "^4.0.0"
 
-t3core@2.0.0-canary.1:
-  version "2.0.0-canary.1"
-  resolved "https://registry.yarnpkg.com/t3core/-/t3core-2.0.0-canary.1.tgz#d7f7ecec91213850338c919b882383fde64bc350"
-  integrity sha512-p6gttCxft6Z5mCaIi/+jWHtCAj0tQ6PJvg93Xq/G8X9UfyG4mdjkpbFir2OQQNef0h/NJIKzNIoCvN6va04fRg==
+t3core@2.0.0-canary.2:
+  version "2.0.0-canary.2"
+  resolved "https://registry.yarnpkg.com/t3core/-/t3core-2.0.0-canary.2.tgz#b4df4282c7dee81ebd0d5d6ea4a88821872ea739"
+  integrity sha512-nbLLUnzrucQ+wId5PEA39uzIPC74aohb3i+L++CO+N/n2NxOuJAmAeG/ksxrqclfAjZodeZ09OpFlpOAXF9wXQ==
   dependencies:
     eventemitter3 "^5.0.4"
 

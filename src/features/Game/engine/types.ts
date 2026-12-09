@@ -3,20 +3,22 @@ import type {
   EngineError,
   GameStatus,
   PlayerSymbol,
-  SessionSnapshot,
+  SessionPhase,
 } from "t3core";
 
 export type {
   BoardField,
   BoardSnapshot,
   EngineError,
+  GameMove,
   GameStatus,
   PlayerSymbol,
   PlayMoveResult,
   RestartResult,
+  SessionSnapshot,
   StartResult,
   StopResult,
-  UndoResult,
+  UndoToResult,
 } from "t3core";
 
 /** Fixed t3core symbols; O always opens the game. */
@@ -47,21 +49,10 @@ export type GameConfig =
       seed?: number;
     };
 
-export type GamePhase = SessionSnapshot["phase"];
+/** Session lifecycle phase reported by t3core. */
+export type GamePhase = SessionPhase;
 
-/** Session lifecycle phases reported by t3core. */
-export const GAME_PHASE = {
-  idle: "idle",
-  humanTurn: "human-turn",
-  aiReady: "ai-ready",
-  aiThinking: "ai-thinking",
-  paused: "paused",
-  finished: "finished",
-  error: "error",
-  disposed: "disposed",
-} as const satisfies Record<string, GamePhase>;
-
-/** Board position recorded after a given number of moves (ply). */
+/** Board position after a given number of moves (ply). */
 export type HistoryEntry = {
   readonly ply: number;
   readonly board: BoardSnapshot;

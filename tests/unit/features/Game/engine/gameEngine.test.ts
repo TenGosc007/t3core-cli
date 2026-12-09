@@ -155,13 +155,41 @@ describe("gameEngine — PvP", () => {
     expect(plies(engine)).toEqual([0, 1]);
   });
 
+  it("keeps the game unchanged when the current position is chosen", async () => {
+    const engine = await createStartedEngine(PVP);
+    await playMoves(engine, [0, 4]);
+    const before = engine.getSnapshot();
+
+    const result = engine.undoTo(2);
+
+    expect(result.status).toBe("success");
+    expect(engine.getSnapshot()).toBe(before);
+  });
+
+  it("refuses a position that is not in the history", async () => {
+    const engine = await createStartedEngine(PVP);
+    await playMoves(engine, [0, 4]);
+
+    const result = engine.undoTo(5);
+
+    expect(result).toEqual({
+      status: "rejected",
+      reason: "invalid_undo_target",
+    });
+    expect(engine.getSnapshot().movesCount).toBe(2);
+  });
+
   it("finishes with a win and rejects further moves", async () => {
     const engine = await createStartedEngine(PVP);
     await playMoves(engine, [0, 3, 1, 4, 2]);
 
     const snapshot = engine.getSnapshot();
     expect(snapshot.phase).toBe("finished");
-    expect(snapshot.gameStatus).toEqual({ status: "win", winner: "O" });
+    expect(snapshot.gameStatus).toEqual({
+      status: "win",
+      winner: "O",
+      lines: [[0, 1, 2]],
+    });
     expect(await engine.playMove(5)).toEqual({
       status: "rejected",
       reason: "game_finished",

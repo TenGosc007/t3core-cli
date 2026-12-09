@@ -1,3 +1,4 @@
+import type { GameSnapshot } from "./engine/gameEngine";
 import type { UIState } from "./reducers/gameReducer";
 
 import { Box } from "ink";
@@ -6,11 +7,15 @@ import { Container } from "@/components/Container";
 import { useSettingsArrowNav } from "@/services/settings";
 
 import { Board } from "./components/Board";
-import { getDisplayedBoard } from "./components/Board/boardAdapter";
+import {
+  getDisplayedBoard,
+  getWinningLines,
+} from "./components/Board/boardAdapter";
 import { GameInfo } from "./components/GameInfo";
 import { GameMessages } from "./components/GameMessages";
 import { PlayerPrompt } from "./components/PlayerPrompt";
-import { GAME_PHASE, type GameSnapshot } from "./engine/gameEngine";
+import { getPromptedPlayer } from "./components/PlayerPrompt/getPromptedPlayer";
+import { useAIThinkingIndicator } from "./hooks/useAIThinkingIndicator";
 
 type GameProps = {
   gameState: GameSnapshot;
@@ -24,6 +29,7 @@ export const Game = ({ gameState, ui }: GameProps) => {
     gameState,
     ui.historyMode && arrowNav ? ui.historySelectedIndex : null,
   );
+  const isAIThinking = useAIThinkingIndicator(gameState);
 
   return (
     <Box flexDirection="column" width="100%">
@@ -31,14 +37,15 @@ export const Game = ({ gameState, ui }: GameProps) => {
 
       <Container justifyContent="center" marginTop={1} paddingBottom={0}>
         <PlayerPrompt
-          currentPlayer={gameState.currentPlayer}
+          player={getPromptedPlayer(gameState, isAIThinking)}
           humanSymbol={gameState.humanSymbol}
-          isAIThinking={gameState.phase === GAME_PHASE.aiThinking}
+          isAIThinking={isAIThinking}
         />
         <Board
           board={board}
           selectedCell={ui.selectedCell}
-          dimColor={ui.historyMode}
+          winningLines={getWinningLines(gameState, board)}
+          dimColor={ui.historyMode || isAIThinking}
         />
         <GameMessages
           gameStatus={gameState.gameStatus}
