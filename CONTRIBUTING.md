@@ -63,6 +63,15 @@ user-visible changes and checks. Report problems with the
 with the [feature request form](.github/ISSUE_TEMPLATE/feature_request.yml).
 See [Publishing to npm](.github/PUBLISHING.md) for the release process.
 
+Report vulnerabilities privately as described in the
+[security policy](SECURITY.md), never in a public issue. Participation in
+issues, pull requests and discussions follows the
+[Code of Conduct](CODE_OF_CONDUCT.md).
+
+New user documentation belongs in the [README](README.md) or in
+[`docs/`](docs/README.md); add new guides to the documentation index and
+images to `docs/img/`.
+
 ## Local Git checks and commit messages
 
 [`lefthook.yml`](lefthook.yml) configures two local hooks:
@@ -115,6 +124,7 @@ printf '%s\n' 'fix(game): keep the cursor on the selected cell' | yarn commitlin
 | [`cli-input-regression`](.agents/skills/cli-input-regression/SKILL.md) | Reproduce terminal keyboard and navigation bugs. |
 | [`cli-contract-review`](.agents/skills/cli-contract-review/SKILL.md) | Review changes to the installed command, flags, or settings. |
 | [`fallow`](.agents/skills/fallow/SKILL.md) | Investigate code health, unused code, duplication, and import cycles with the pinned Fallow version. |
+| [`repo-structure`](.agents/skills/repo-structure/SKILL.md) | Audit or align the repository layout, README, docs index and community files with the standard shared with t3core. |
 
 The instructions live in `.agents/skills`. The entries in
 `.claude/skills` point to those instructions.

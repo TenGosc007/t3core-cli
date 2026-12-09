@@ -27,7 +27,11 @@
   },
   "keywords": [
     "tic-tac-toe",
+    "tictactoe",
     "game",
+    "terminal",
+    "terminal-game",
+    "ink",
     "typescript",
     "nodejs",
     "cli"

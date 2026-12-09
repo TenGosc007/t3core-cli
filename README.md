@@ -1,6 +1,37 @@
 # t3core-cli
 
+[![npm](https://img.shields.io/npm/v/t3core-cli?label=npm)](https://www.npmjs.com/package/t3core-cli)
+[![npm canary](https://img.shields.io/npm/v/t3core-cli/canary?label=canary)](https://www.npmjs.com/package/t3core-cli?activeTab=versions)
+[![CI](https://github.com/TenGosc007/t3core-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/TenGosc007/t3core-cli/actions/workflows/ci.yml)
+[![License: ISC](https://img.shields.io/badge/License-ISC-blue.svg)](LICENSE)
+
 Interactive Tic Tac Toe game for your terminal, powered by [t3core](https://github.com/TenGosc007/t3core).
+
+![Menu](docs/img/menuv2.png)
+![Game](docs/img/gamev2.png)
+
+## Key features
+
+- **Two game modes**: Player vs Player on one terminal, or Player vs AI.
+- **Keyboard control**: field numbers, or optional arrow-key navigation in
+  interactive terminals.
+- **Move history**: board preview and rollback to an earlier position (opt-in).
+- **Styled board**: colored symbols, the winning line highlighted, and an
+  optional game info panel.
+- **Settings**: sound, navigation and history toggles, saved between runs,
+  with reset to defaults.
+- **Menus and prompts**: home menu, settings and About screens, play-again
+  and exit confirmations.
+- **CLI flags**: override settings and choose the initial screen.
+
+## Documentation
+
+- [Documentation index](docs/README.md): guides and references in this repository.
+- [Controls](#controls): game mode, board and history keys.
+- [CLI flags](#cli-flags): options for settings and the initial screen.
+- [Changelog](CHANGELOG.md): release notes generated from commit messages.
+- [t3core documentation](https://github.com/TenGosc007/t3core/blob/main/docs/README.md):
+  the engine behind the game.
 
 ## Play instantly — no installation needed
 
@@ -15,24 +46,9 @@ npm install -g t3core-cli
 t3core-cli
 ```
 
-## Screenshots
+## Requirements
 
-![Menu](docs/menuv2.png)
-![Game](docs/gamev2.png)
-
-## Features
-
-- Two game modes: Player vs Player and Player vs AI
-- Interactive menu with settings and an About screen
-- Optional arrow-key navigation in interactive terminals
-- Colored symbols and styled board
-- Sound toggle, game history toggle, and reset-to-default settings
-- Move history with a board preview and rollback (opt-in via settings)
-- Optional game info panel
-- Win and draw detection, with the winning line highlighted
-- Play again prompt
-- Exit confirmation prompt on the home screen
-- CLI flags for overriding settings and choosing the initial screen
+- Node.js >= 22.22.0
 
 ## Controls
 
@@ -79,13 +95,12 @@ t3core-cli --sound=false --arrowNav=false --showHistory=true
 t3core-cli --mobile
 ```
 
-## Requirements
-
-- Node.js >= 22.22.0
-
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for local setup and verification.
+Please follow the [Code of Conduct](CODE_OF_CONDUCT.md) and report
+vulnerabilities as described in the [security policy](SECURITY.md), not in
+public issues.
 
 ## Related
 
@@ -93,4 +108,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for local setup and verification.
 
 ## License
 
-[ISC](LICENSE)
+t3core-cli is licensed under the [ISC License](LICENSE).
