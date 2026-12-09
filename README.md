@@ -97,8 +97,8 @@ t3core-cli --mobile
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for local setup and verification.
-Please follow the [Code of Conduct](CODE_OF_CONDUCT.md) and report
+See [CONTRIBUTING.md](CONTRIBUTING.md) for local setup and verification, and
+[ARCHITECTURE.md](ARCHITECTURE.md) for module responsibilities. Please follow the [Code of Conduct](CODE_OF_CONDUCT.md) and report
 vulnerabilities as described in the [security policy](SECURITY.md), not in
 public issues.
 

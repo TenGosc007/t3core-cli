@@ -1,0 +1,180 @@
+# Architecture
+
+`t3core-cli` is an interactive Tic Tac Toe game for the terminal. It renders
+with [Ink](https://github.com/vadimdemedes/ink) (React for the terminal),
+navigates between screens with a memory router, and delegates game rules,
+turns and AI moves to [t3core](https://github.com/TenGosc007/t3core) through
+one adapter. [README.md](README.md) describes the user-facing controls and
+flags; [CONTRIBUTING.md](CONTRIBUTING.md) covers setup and verification.
+
+## Startup
+
+```mermaid
+flowchart LR
+    Bin[index.ts] -->|sets NODE_ENV, dynamic import| Main[src/main.tsx]
+    Main --> Init[appInit: load settings, apply flags]
+    Main --> App[App: Layout + MemoryRouter]
+    App --> Screens[screens]
+```
+
+1. [`index.ts`](index.ts) is the `bin` entry. It defaults `NODE_ENV` to
+   `production` before React loads, then imports the app dynamically. The
+   bundle keeps the app in a separate chunk, so a static import cannot be
+   hoisted above that line.
+2. [`src/main.tsx`](src/main.tsx) clears the terminal, runs
+   [`appInit`](src/utils/appInit.ts) and renders `<App>` in `StrictMode`.
+   StrictMode checks run only in the development build that `yarn start`
+   and `yarn dev` select.
+3. `appInit` loads saved settings, then applies CLI flags
+   ([`utils/cli.ts`](src/utils/cli.ts), parsed with meow) to the settings store.
+4. [`App`](src/App.tsx) wraps a `MemoryRouter` in the shared `Layout`. The
+   `--screen` flag selects its initial entry through
+   [`resolveScreen`](src/navigation/resolveScreen.ts).
+
+## Modules
+
+| Module | Responsibility | Boundary |
+| --- | --- | --- |
+| [`index.ts`](index.ts), [`src/main.tsx`](src/main.tsx) | Command entry, environment and first render. | No game or screen logic. |
+| [`src/utils`](src/utils) | CLI flag parsing, startup, app version, shared arrow-key helpers. | Pure helpers and startup only. |
+| [`src/navigation`](src/navigation) | Route paths, typed navigation with route state, `--screen` resolution, validation of game route state. | The only place that wraps the router's `useNavigate`; ESLint rejects importing it from `react-router` elsewhere. |
+| [`src/screens`](src/screens) | One component per route. Composes features, footers and shared hooks. | Thin: no game rules, persistence or input parsing. |
+| [`src/features/<Feature>`](src/features) | `Menu`, `GameMode`, `Settings` and `Game`: feature views, options, input hooks and zod input schemas. | Features import each other only for shared types: `GameMode` and `navigation` use the game mode types from `Game/engine`, and the settings service uses the `Settings` constants. |
+| [`src/features/Game/engine`](src/features/Game/engine) | Adapter over a t3core session and derived history entries. | The only module that imports `t3core`. |
+| [`src/components`](src/components) | Shared Ink components: layout, header, footer, lists, text input. | Presentation and generic input; no feature state. |
+| [`src/hooks`](src/hooks) | Shared input hooks: going back, exit confirmation, delayed indicators. | Navigation and app services only. |
+| [`src/services/settings`](src/services/settings) | Settings store (zustand), persistence repository (conf) and the terminal bell. | The only module that reads or writes the settings file. |
+| [`src/services/app`](src/services/app) | Exit confirmation state shared by the footer and the home menu. | No rendering. |
+
+## Dependency direction
+
+```mermaid
+flowchart TD
+    Screens[screens] --> Features[features]
+    Screens --> Components[components]
+    Screens --> Hooks[hooks]
+    Screens --> Navigation[navigation]
+    Features --> Components
+    Features --> Navigation
+    Features --> Services[services]
+    Features --> Engine[features/Game/engine]
+    Components --> Hooks
+    Components --> Services
+    Hooks --> Navigation
+    Hooks --> Services
+    Navigation --> Services
+    Navigation -->|game mode types| Engine
+    Services -->|settings constants| Features
+    Engine --> T3core[t3core]
+```
+
+The two labeled edges carry only types and constants. Imports use the `@/`
+alias for `src/`. Keep terminal rendering and input in
+the UI layers, route game state changes through the engine adapter, and keep
+persistence in the settings repository.
+
+## Game engine adapter
+
+[`createGameEngine`](src/features/Game/engine/gameEngine.ts) wraps one
+t3core `TicTacToe` session and exposes `GameEngine`: `subscribe`,
+`getSnapshot`, `start`, `playMove`, `restart`, `stop`, `undoTo` and `dispose`.
+
+- **Modes.** The CLI offers `pvp` and `ai`
+  ([`engine/types.ts`](src/features/Game/engine/types.ts)).
+  `createGameConfig` maps `ai` to a t3core `singleplayer` session in which
+  the user plays `O` against alpha-beta at `normal` difficulty.
+- **Snapshots.** `getSnapshot` derives a `GameSnapshot` once per t3core
+  session snapshot and reuses it until the session publishes a new one, so
+  `useSyncExternalStore` sees stable references.
+- **History.** [`getHistoryEntries`](src/features/Game/engine/history.ts)
+  lists the positions t3core can restore (`undoTargets`), rebuilt from the
+  move list, followed by the current position. In AI mode only the user's
+  turns are restorable. `undoTo` of the current position is a no-op success,
+  because t3core refuses it but the history lists it last.
+
+## Game screen
+
+```mermaid
+flowchart LR
+    Engine[useGameEngine] --> Store[useGameStore: useSyncExternalStore]
+    Store --> VM[useGameViewModel]
+    UI[uiReducer: selection, info, history mode, input error] --> VM
+    VM --> Commands[useGameCommands]
+    Commands --> Engine
+    VM --> View[Game view + GameFooter]
+```
+
+- [`useGameEngine`](src/features/Game/hooks/useGameEngine/useGameEngine.ts)
+  creates the engine once per mount.
+  [`createEngineLifecycle`](src/features/Game/hooks/useGameEngine/createEngineLifecycle.ts)
+  starts it on mount. On unmount it stops the game and defers `dispose()` by
+  one tick, so StrictMode's immediate remount resumes the same game.
+- Game state comes only from the engine snapshot. UI-only state (selected
+  cell, info panel, history mode and selection, input error) lives in
+  [`uiReducer`](src/features/Game/reducers/gameReducer.ts).
+- [`useGameCommands`](src/features/Game/hooks/useGameViewModel/useGameCommands.ts)
+  reads `engine.getSnapshot()` when a command runs, never a value captured by
+  an earlier render, so commands do not act on a stale position while the AI
+  is thinking. Failed moves become messages through
+  [`getMoveError`](src/features/Game/validation/getMoveError.ts).
+- [`useAIThinkingIndicator`](src/features/Game/hooks/useAIThinkingIndicator.ts)
+  shows the spinner only when an AI turn lasts longer than a short delay.
+
+## Input handling
+
+Ink delivers every key press to every active `useInput` handler, so several
+handlers can react to one key. When you change a key binding, check the
+active screen and these handlers:
+
+| Handler | Active when | Keys |
+| --- | --- | --- |
+| [`TextInput`](src/components/TextInput/TextInput.tsx) in [`Footer`](src/components/Footer/Footer.tsx) | Arrow-key navigation is off and no exit confirmation is shown. | Typed text and `Enter`; zod schemas in each feature's `validation/` check submissions. |
+| Feature input hooks (`useMenuInput`, `useGameModeInput`, `useSettingsInput`, [`useArrowNavInput`](src/features/Game/hooks/useArrowNavInput/useArrowNavInput.ts)) | Arrow-key navigation is on. | Arrows and `Enter`; the game also uses `h` and `i`. |
+| [`useGoBack`](src/hooks/useGoBack/useGoBack.ts) | Screens that call it. | `q` and `Esc` navigate back. |
+| [`useExitConfirm`](src/hooks/useExitConfirm/useExitConfirm.ts) (in `Footer`) | Every screen with a footer. | `q` on the home screen asks to quit; `y`/`n` answer. |
+
+Pure functions such as `handleArrowNavInput`, `shouldGoBack` and
+`handleExitInput` decide what a key does; hooks only connect them to Ink, so
+the decisions are unit-tested without a terminal.
+
+## Navigation
+
+[`ROUTES`](src/navigation/types.ts) lists the five screens: home, settings,
+game mode, game and about. The typed
+[`useNavigate`](src/navigation/useNavigate.ts) requires route state where a
+route declares it (the game route needs a mode) and rings the bell when
+enabled. [`parseGameRouteState`](src/navigation/routeState.ts) validates that
+state with zod; a missing or invalid state, such as `--screen=game`, starts
+Player vs Player.
+
+## Settings and persistence
+
+- [`SettingsRepository`](src/services/settings/SettingsRepository.ts) reads
+  and writes three booleans (`beep`, `arrowNav`, `showHistory`) with `conf`,
+  in the user's configuration directory under the package name. Defaults
+  come from [`settingsOptions.ts`](src/features/Settings/constants/settingsOptions.ts).
+- [`useSettingsStore`](src/services/settings/useSettingsStore.ts) holds the
+  current values. `toggle` and `reset` save every value through the
+  repository; tests create isolated stores with `createSettingsStore`.
+- CLI flags change the store without saving it, so they apply to the current
+  run. A later toggle saves all current values, including those set by flags.
+- [`beep`](src/services/settings/beep.ts) writes the terminal bell when sound
+  is enabled.
+
+## Build and package
+
+[tsup](tsup.config.ts) bundles `index.ts` into minified ESM for Node.js 22,
+with code splitting for the startup order above; `conf` stays external. The
+package publishes only `dist/*.js` with `bin.t3core-cli`.
+[`yarn package:check`](scripts/check-package.mjs) packs the tarball, installs
+it in a temporary directory and runs the installed command with `--help` and
+`--version`.
+
+## Tests
+
+Vitest unit tests live in [`tests/unit`](tests/unit) and mirror `src/`
+(components, features, hooks, navigation, services, utils), with shared
+helpers in `tests/unit/helpers` and console output silenced in
+[`tests/setup.ts`](tests/setup.ts). Keep decisions in pure functions where
+possible and test them directly; test hooks and components where their
+wiring matters.

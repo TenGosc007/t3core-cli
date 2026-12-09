@@ -21,6 +21,7 @@ the [t3core repository](https://github.com/TenGosc007/t3core/blob/main/docs/READ
 
 ## Reference
 
+- [Architecture](../ARCHITECTURE.md): modules, data flow and input handling, for contributors.
 - [Contributing](../CONTRIBUTING.md): setup, verification, commit messages and project skills.
 - [Publishing to npm](../.github/PUBLISHING.md): release process and npm dist-tags.
 - [Screenshots](img/): images used in the README.

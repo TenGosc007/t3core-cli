@@ -1,7 +1,8 @@
 # Working on t3core-cli
 
 `t3core-cli` is an interactive Tic Tac Toe CLI built with Ink. Read
-[CONTRIBUTING.md](CONTRIBUTING.md) for setup and verification. The root
+[ARCHITECTURE.md](ARCHITECTURE.md) for module responsibilities and data flow,
+and [CONTRIBUTING.md](CONTRIBUTING.md) for setup and verification. The root
 `index.ts` is the npm command's entry point.
 
 - Use Node.js from `.nvmrc` and Yarn from `packageManager`. Use
