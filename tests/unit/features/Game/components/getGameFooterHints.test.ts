@@ -63,4 +63,17 @@ describe("getGameFooterHints", () => {
     const { arrowNavHints } = getGameFooterHints(3, true, false);
     expect(arrowNavHints).toContain("↑↓ Use arrow keys to navigate");
   });
+
+  describe("while watching AI vs AI", () => {
+    it("offers no field selection", () => {
+      const { hints, arrowNavHints } = getGameFooterHints(3, false, true, false);
+      expect(hints).toEqual(["h Show history", "esc Back"]);
+      expect(arrowNavHints).toEqual(["h Show history", "esc Back"]);
+    });
+
+    it("still lets the user choose a history entry", () => {
+      const { hints } = getGameFooterHints(6, true, true, false);
+      expect(hints[0]).toBe("Select a move to return to (0-5)");
+    });
+  });
 });

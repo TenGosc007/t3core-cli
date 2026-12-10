@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  getSelectedCell,
   getWinningLines,
   toGrid,
 } from "@/features/Game/components/Board/boardAdapter";
@@ -56,5 +57,15 @@ describe("toGrid", () => {
     ];
 
     expect(winningIndices(toGrid(board, 4, lines))).toEqual([0, 1, 2, 4, 8]);
+  });
+});
+
+describe("getSelectedCell", () => {
+  it.each(["pvp", "ai"] as const)("keeps the cursor in the %s mode", (mode) => {
+    expect(getSelectedCell({ mode }, 4)).toBe(4);
+  });
+
+  it("hides the cursor while watching AI vs AI", () => {
+    expect(getSelectedCell({ mode: "aivsai" }, 4)).toBe(-1);
   });
 });

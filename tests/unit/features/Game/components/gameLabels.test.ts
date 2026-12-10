@@ -6,15 +6,25 @@ import { getHistoryEntryLabel } from "@/features/Game/components/HistoryList/get
 import { getPlayerLabel } from "@/features/Game/components/PlayerPrompt/getPlayerLabel";
 import { getPromptedPlayer } from "@/features/Game/components/PlayerPrompt/getPromptedPlayer";
 
+const PVP = { mode: "pvp", humanSymbol: null } as const;
+const AI_AS_X = { mode: "ai", humanSymbol: "X" } as const;
+const AI_AS_O = { mode: "ai", humanSymbol: "O" } as const;
+const AI_VS_AI = { mode: "aivsai", humanSymbol: null } as const;
+
 describe("getPlayerLabel", () => {
   it("names both players 'Player' in PvP", () => {
-    expect(getPlayerLabel("O", null)).toBe("Player");
-    expect(getPlayerLabel("X", null)).toBe("Player");
+    expect(getPlayerLabel("O", PVP)).toBe("Player");
+    expect(getPlayerLabel("X", PVP)).toBe("Player");
   });
 
   it("names the user and the AI in AI mode", () => {
-    expect(getPlayerLabel("X", "X")).toBe("You");
-    expect(getPlayerLabel("O", "X")).toBe("AI");
+    expect(getPlayerLabel("X", AI_AS_X)).toBe("You");
+    expect(getPlayerLabel("O", AI_AS_X)).toBe("AI");
+  });
+
+  it("names both players 'AI' in AI vs AI", () => {
+    expect(getPlayerLabel("O", AI_VS_AI)).toBe("AI");
+    expect(getPlayerLabel("X", AI_VS_AI)).toBe("AI");
   });
 });
 
@@ -100,7 +110,7 @@ describe("getDisplayedBoard", () => {
 
 describe("getWinnerText", () => {
   it("names the winning player in PvP", () => {
-    expect(getWinnerText("X", null)).toEqual({
+    expect(getWinnerText("X", PVP)).toEqual({
       label: "Player",
       symbol: "X",
       verb: "wins",
@@ -108,7 +118,7 @@ describe("getWinnerText", () => {
   });
 
   it("congratulates the user against the AI", () => {
-    expect(getWinnerText("O", "O")).toEqual({
+    expect(getWinnerText("O", AI_AS_O)).toEqual({
       label: "You",
       symbol: "(O)",
       verb: "win",
@@ -116,9 +126,17 @@ describe("getWinnerText", () => {
   });
 
   it("names the AI when it wins", () => {
-    expect(getWinnerText("X", "O")).toEqual({
+    expect(getWinnerText("X", AI_AS_O)).toEqual({
       label: "AI",
       symbol: "(X)",
+      verb: "wins",
+    });
+  });
+
+  it("names the winning AI in AI vs AI", () => {
+    expect(getWinnerText("O", AI_VS_AI)).toEqual({
+      label: "AI",
+      symbol: "(O)",
       verb: "wins",
     });
   });

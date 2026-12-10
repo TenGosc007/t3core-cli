@@ -1,4 +1,5 @@
 import type { PlayerSymbol } from "../../engine/gameEngine";
+import type { PlayerRoles } from "./getPlayerLabel";
 
 import { Box, Text } from "ink";
 
@@ -10,13 +11,13 @@ import { getPlayerLabel } from "./getPlayerLabel";
 type PlayerPromptProps = {
   /** Player to move, or null when the game is over. */
   player: PlayerSymbol | null;
-  humanSymbol: PlayerSymbol | null;
+  roles: PlayerRoles;
   isAIThinking: boolean;
 };
 
 export const PlayerPrompt = ({
   player,
-  humanSymbol,
+  roles,
   isAIThinking,
 }: PlayerPromptProps) => {
   if (player === null) {
@@ -29,7 +30,7 @@ export const PlayerPrompt = ({
 
   return (
     <Box justifyContent="center" gap={1}>
-      <Text underline>{getPlayerLabel(player, humanSymbol)}:</Text>
+      <Text underline>{getPlayerLabel(player, roles)}:</Text>
       <Text color={SYMBOL_COLORS[player]} bold>
         {player}
       </Text>

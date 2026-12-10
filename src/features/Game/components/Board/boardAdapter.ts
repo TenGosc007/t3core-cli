@@ -4,7 +4,10 @@ import type {
   GameSnapshot,
 } from "../../engine/gameEngine";
 
-import { BOARD_SIZE } from "@/features/Game/constants/gameConstants";
+import {
+  BOARD_SIZE,
+  NO_SELECTION,
+} from "@/features/Game/constants/gameConstants";
 
 export type CellViewModel = {
   index: number;
@@ -32,6 +35,12 @@ export const getWinningLines = (
   board === game.board && game.gameStatus.status === "win"
     ? game.gameStatus.lines
     : NO_LINES;
+
+/** The cursor cell; AI vs AI has no cursor, because the user only watches. */
+export const getSelectedCell = (
+  game: Pick<GameSnapshot, "mode">,
+  selectedCell: number,
+): number => (game.mode === "aivsai" ? NO_SELECTION : selectedCell);
 
 export const toGrid = (
   board: readonly BoardField[],

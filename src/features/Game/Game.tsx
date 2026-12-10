@@ -9,6 +9,7 @@ import { useSettingsArrowNav } from "@/services/settings";
 import { Board } from "./components/Board";
 import {
   getDisplayedBoard,
+  getSelectedCell,
   getWinningLines,
 } from "./components/Board/boardAdapter";
 import { GameInfo } from "./components/GameInfo";
@@ -38,18 +39,18 @@ export const Game = ({ gameState, ui }: GameProps) => {
       <Container justifyContent="center" marginTop={1} paddingBottom={0}>
         <PlayerPrompt
           player={getPromptedPlayer(gameState, isAIThinking)}
-          humanSymbol={gameState.humanSymbol}
+          roles={gameState}
           isAIThinking={isAIThinking}
         />
         <Board
           board={board}
-          selectedCell={ui.selectedCell}
+          selectedCell={getSelectedCell(gameState, ui.selectedCell)}
           winningLines={getWinningLines(gameState, board)}
           dimColor={ui.historyMode || isAIThinking}
         />
         <GameMessages
           gameStatus={gameState.gameStatus}
-          humanSymbol={gameState.humanSymbol}
+          roles={gameState}
           engineError={gameState.error}
           inputError={ui.inputError}
           history={gameState.history}

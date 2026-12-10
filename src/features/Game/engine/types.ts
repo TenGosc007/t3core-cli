@@ -29,11 +29,25 @@ export type {
 export const GAME_MODE = {
   pvp: "pvp",
   ai: "ai",
+  aivsai: "aivsai",
 } as const;
 
 export type GameMode = (typeof GAME_MODE)[keyof typeof GAME_MODE];
 
-export const DEFAULT_GAME_MODE: GameMode = GAME_MODE.pvp;
+/**
+ * Alpha-beta presets offered by the CLI, easiest first: a subset of the
+ * t3core levels, which a test keeps in sync with `getCapabilities()`.
+ */
+export const CLI_DIFFICULTIES = [
+  "easy",
+  "normal",
+  "hard",
+] as const satisfies readonly AIDifficulty[];
+
+export type CliDifficulty = (typeof CLI_DIFFICULTIES)[number];
+
+/** Preselected level; also the t3core default. */
+export const DEFAULT_DIFFICULTY: CliDifficulty = "normal";
 
 export type GameConfig =
   | { mode: typeof GAME_MODE.pvp }
@@ -42,6 +56,13 @@ export type GameConfig =
       humanSymbol: PlayerSymbol;
       difficulty: AIDifficulty;
       /** Finite seed for reproducible AI moves; omitted means random. */
+      seed?: number;
+    }
+  | {
+      mode: typeof GAME_MODE.aivsai;
+      /** Level of both AI players. */
+      difficulty: AIDifficulty;
+      /** Finite seed for O; X uses the next integer. Omitted means random. */
       seed?: number;
     };
 

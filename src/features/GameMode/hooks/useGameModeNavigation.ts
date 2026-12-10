@@ -1,14 +1,13 @@
-import { useNavigate } from "@/navigation";
+import type { GameModeOption } from "../constants/gameModeOptions";
 
-import { GAME_MODE_OPTIONS } from "../constants/gameModeOptions";
+import { getModeTarget, useNavigateTo } from "@/navigation";
 
 export const useGameModeNavigation = () => {
-  const navigate = useNavigate();
+  const navigateTo = useNavigateTo();
 
-  const navigateToGameMode = (selectedIndex: number) => {
-    const option = GAME_MODE_OPTIONS[selectedIndex];
-    navigate(option.route, { mode: option.mode });
+  const selectGameMode = (option: GameModeOption) => {
+    navigateTo(getModeTarget(option.mode));
   };
 
-  return { navigateToGameMode };
+  return { selectGameMode };
 };

@@ -1,6 +1,10 @@
 import { getArrowNavState } from "@/services/settings";
 
-import { BOARD_SIZE, INITIAL_BOARD_POSITION } from "../constants/gameConstants";
+import {
+  BOARD_SIZE,
+  INITIAL_BOARD_POSITION,
+  NO_SELECTION,
+} from "../constants/gameConstants";
 
 export type Direction = "up" | "down" | "left" | "right";
 
@@ -22,7 +26,7 @@ export type UIAction =
   | { type: "RESET" };
 
 export const createInitialUIState = (): UIState => ({
-  selectedCell: getArrowNavState() ? INITIAL_BOARD_POSITION : -1,
+  selectedCell: getArrowNavState() ? INITIAL_BOARD_POSITION : NO_SELECTION,
   showInfo: false,
   historyMode: false,
   inputError: null,

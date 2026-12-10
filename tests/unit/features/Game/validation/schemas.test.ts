@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { gameInputSchema } from "@/features/Game/validation/gameInputSchema";
+import {
+  commandInputSchema,
+  gameInputSchema,
+  getGameInputSchema,
+} from "@/features/Game/validation/gameInputSchema";
 import { historyInputSchema } from "@/features/Game/validation/historyInputSchema";
 import { settingsInputSchema } from "@/features/Settings/validation/settingsInputSchema";
 
@@ -27,6 +31,27 @@ describe("gameInputSchema", () => {
 
   it("rejects other letters", () => {
     expect(gameInputSchema.safeParse("x").success).toBe(false);
+  });
+});
+
+describe("commandInputSchema", () => {
+  it("accepts 'i' and 'h'", () => {
+    expect(commandInputSchema.safeParse("i").success).toBe(true);
+    expect(commandInputSchema.safeParse("h").success).toBe(true);
+  });
+
+  it("rejects field numbers", () => {
+    expect(commandInputSchema.safeParse("5").success).toBe(false);
+  });
+});
+
+describe("getGameInputSchema", () => {
+  it("accepts field numbers while the user plays", () => {
+    expect(getGameInputSchema(true)).toBe(gameInputSchema);
+  });
+
+  it("accepts only commands while the user watches", () => {
+    expect(getGameInputSchema(false)).toBe(commandInputSchema);
   });
 });
 

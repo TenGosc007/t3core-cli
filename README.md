@@ -12,7 +12,8 @@ Interactive Tic Tac Toe game for your terminal, powered by [t3core](https://gith
 
 ## Key features
 
-- **Two game modes**: Player vs Player on one terminal, or Player vs AI.
+- **Three game modes**: Player vs Player on one terminal, Player vs AI with
+  three difficulty levels and a choice of who starts, or AI vs AI to watch.
 - **Keyboard control**: field numbers, or optional arrow-key navigation in
   interactive terminals.
 - **Move history**: board preview and rollback to an earlier position (opt-in).
@@ -27,7 +28,7 @@ Interactive Tic Tac Toe game for your terminal, powered by [t3core](https://gith
 ## Documentation
 
 - [Documentation index](docs/README.md): guides and references in this repository.
-- [Controls](#controls): game mode, board and history keys.
+- [Controls](#controls): game setup, board and history keys.
 - [CLI flags](#cli-flags): options for settings and the initial screen.
 - [Changelog](CHANGELOG.md): release notes generated from commit messages.
 - [t3core documentation](https://github.com/TenGosc007/t3core/blob/main/docs/README.md):
@@ -56,23 +57,35 @@ t3core-cli
 
 Choosing **New Game** opens the game mode screen:
 
-- **Player vs Player** — two players take turns on one terminal.
-- **Player vs AI** — you play `O` and move first; the AI plays `X` and
-  answers each move. If the AI takes noticeably long, a spinner is shown and
-  the board is dimmed until it moves.
+- **Player vs Player** — two players take turns on one terminal. The game
+  starts right away.
+- **Player vs AI** — choose the difficulty, then who starts. The AI answers
+  each of your moves. If it takes noticeably long, a spinner is shown and the
+  board is dimmed until it moves.
+- **AI vs AI** — choose the difficulty of both AI players, then watch them
+  play one move at a time.
 
-Type the option number, or use `↑`/`↓` and `Enter` when arrow-key navigation
-is enabled.
+Difficulty levels:
+
+- **Easy** — takes a winning move, but misses your threats.
+- **Normal** (preselected) — wins and blocks immediate threats.
+- **Hard** — looks several moves ahead; still beatable.
+
+Who starts: **You** (you play `O`), **AI** (the AI plays `O`, you play `X`) or
+**Random**. `O` always moves first.
+
+On each screen, type the option number, or use `↑`/`↓` and `Enter` when
+arrow-key navigation is enabled. `q` or `Esc` returns to the previous screen.
 
 ### Game
 
-- Enter a field number from `1` to `9` to place a move.
+- Enter a field number from `1` to `9` to place a move. In AI vs AI, the board only shows the game.
 - When arrow-key navigation is enabled, use arrow keys to choose a field and `Enter` to confirm.
-- Press `h` to show or hide move history after at least one move (only when Show Game History is enabled).
+- Press `h` to show or hide move history after at least one move (only when Show Game History is enabled). In AI vs AI, history opens once the game has ended, and continuing from an earlier position lets the AI players play on from there.
 - In history mode, use `↑`/`↓` (or type the entry number) to preview earlier positions, and `Enter` to continue the game from the selected one. `0` is the first listed position.
 - Rolling back removes the later moves. Against the AI, only positions where it is your turn are listed, and returning to one also removes the AI's reply.
 - Press `i` to show or hide game info.
-- Press `q` or `Esc` to return to the game mode screen.
+- Press `q` or `Esc` to return to the previous setup screen.
 
 ## CLI flags
 
@@ -80,7 +93,7 @@ is enabled.
 t3core-cli [options]
 ```
 
-- `--screen` — initial screen to show (`home`, `settings`, `gameMode`, `game`, `about`). Case and separators are ignored, so `game-mode` also works. Unknown values open `home`, and `game` starts Player vs Player. Defaults to `home`.
+- `--screen` — initial screen to show (`home`, `settings`, `gameMode`, `difficulty`, `firstPlayer`, `game`, `about`). Case and separators are ignored, so `game-mode` also works. Unknown values open `home`. Setup screens opened this way assume Player vs AI at normal difficulty, and `game` starts Player vs Player. Defaults to `home`.
 - `--sound` — enable or disable sound (`true`/`false`). Defaults to `true`.
 - `--arrowNav` — enable or disable arrow-key navigation (`true`/`false`). Defaults to `true`.
 - `--showHistory` — enable or disable the game history feature (`true`/`false`). Defaults to `false`.

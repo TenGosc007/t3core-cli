@@ -2,8 +2,8 @@ import type {
   EngineError,
   GameStatus as GameStatusType,
   HistoryEntry,
-  PlayerSymbol,
 } from "../../engine/gameEngine";
+import type { PlayerRoles } from "../PlayerPrompt/getPlayerLabel";
 
 import { Box, Text } from "ink";
 
@@ -14,7 +14,7 @@ import { InputError } from "../InputError";
 
 type Props = {
   gameStatus: GameStatusType;
-  humanSymbol: PlayerSymbol | null;
+  roles: PlayerRoles;
   engineError: EngineError | null;
   inputError: string | null;
   history: readonly HistoryEntry[];
@@ -24,7 +24,7 @@ type Props = {
 
 export const GameMessages = ({
   gameStatus,
-  humanSymbol,
+  roles,
   engineError,
   inputError,
   history,
@@ -42,7 +42,7 @@ export const GameMessages = ({
         <HistoryList entries={history} selectedIndex={historySelectedIndex} />
       );
     if (!isRunning)
-      return <GameStatus gameStatus={gameStatus} humanSymbol={humanSymbol} />;
+      return <GameStatus gameStatus={gameStatus} roles={roles} />;
     if (error) return <InputError error={error} />;
 
     return <Text dimColor>...</Text>;
