@@ -4,14 +4,14 @@ import {
   DIFFICULTY_OPTIONS,
   useDifficultyNavigation,
 } from "@/features/Difficulty";
-import { GAME_MODE } from "@/features/Game/engine/types";
+import { ROUTES, getSetupBreadcrumbs } from "@/navigation";
 
 export const Difficulty = () => {
-  const { mode, selectDifficulty } = useDifficultyNavigation();
+  const { selectDifficulty } = useDifficultyNavigation();
 
   return (
     <OptionScreen
-      title={mode === GAME_MODE.aivsai ? "AI Difficulty" : "Difficulty"}
+      {...getSetupBreadcrumbs(ROUTES.difficulty)}
       options={DIFFICULTY_OPTIONS}
       initialIndex={DEFAULT_DIFFICULTY_INDEX}
       backHint="esc Back"

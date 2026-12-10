@@ -15,5 +15,5 @@ export const useDifficultyNavigation = () => {
     navigateTo(getDifficultyTarget(state, option.difficulty));
   };
 
-  return { mode: state.mode, selectDifficulty };
+  return { selectDifficulty };
 };

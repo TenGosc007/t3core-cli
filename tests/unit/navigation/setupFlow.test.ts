@@ -4,6 +4,7 @@ import {
   getDifficultyTarget,
   getFirstPlayerTarget,
   getModeTarget,
+  getSetupBreadcrumbs,
 } from "@/navigation/setupFlow";
 import { ROUTES } from "@/navigation/types";
 
@@ -45,6 +46,29 @@ describe("setup flow", () => {
     ).toEqual({
       path: ROUTES.game,
       state: { mode: "ai", difficulty: "normal", humanSymbol: "X" },
+    });
+  });
+});
+
+describe("getSetupBreadcrumbs", () => {
+  it("shows only the first step on the game mode screen", () => {
+    expect(getSetupBreadcrumbs(ROUTES.gameMode)).toEqual({
+      title: "Game Mode",
+      trail: [],
+    });
+  });
+
+  it("leads to the difficulty through the game mode", () => {
+    expect(getSetupBreadcrumbs(ROUTES.difficulty)).toEqual({
+      title: "Difficulty",
+      trail: ["Game Mode"],
+    });
+  });
+
+  it("lists every earlier step on the who starts screen", () => {
+    expect(getSetupBreadcrumbs(ROUTES.firstPlayer)).toEqual({
+      title: "Who Starts",
+      trail: ["Game Mode", "Difficulty"],
     });
   });
 });

@@ -3,13 +3,14 @@ import {
   FIRST_PLAYER_OPTIONS,
   useFirstPlayerNavigation,
 } from "@/features/FirstPlayer";
+import { ROUTES, getSetupBreadcrumbs } from "@/navigation";
 
 export const FirstPlayer = () => {
   const { selectFirstPlayer } = useFirstPlayerNavigation();
 
   return (
     <OptionScreen
-      title="Who Starts"
+      {...getSetupBreadcrumbs(ROUTES.firstPlayer)}
       options={FIRST_PLAYER_OPTIONS}
       backHint="esc Back"
       onSelect={selectFirstPlayer}

@@ -12,6 +12,8 @@ import { OptionList, createOptionInputSchema } from "../OptionList";
 
 type Props<T extends ListOption> = {
   title: string;
+  /** Earlier steps of a multi-screen flow, shown as breadcrumbs. */
+  trail?: readonly string[];
   options: readonly T[];
   /** Option highlighted when the screen opens. */
   initialIndex?: number;
@@ -26,6 +28,7 @@ type Props<T extends ListOption> = {
  */
 export const OptionScreen = <T extends ListOption>({
   title,
+  trail,
   options,
   initialIndex,
   backHint,
@@ -57,7 +60,7 @@ export const OptionScreen = <T extends ListOption>({
   return (
     <>
       <Container>
-        <Header label={title} />
+        <Header label={title} trail={trail} />
         <OptionList
           options={options}
           selectedIndex={selectedIndex}
