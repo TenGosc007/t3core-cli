@@ -44,7 +44,7 @@ export const useGameCommands = ({
       return;
     }
     beep();
-    dispatch({ type: "TOGGLE_HISTORY" });
+    dispatch({ type: "TOGGLE_HISTORY", count: history.length });
   }, [engine, ui.historyMode, dispatch]);
 
   const toggleInfo = useCallback(

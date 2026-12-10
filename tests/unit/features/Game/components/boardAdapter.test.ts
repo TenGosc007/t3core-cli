@@ -69,3 +69,33 @@ describe("getSelectedCell", () => {
     expect(getSelectedCell({ mode: "aivsai" }, 4)).toBe(-1);
   });
 });
+
+describe("toGrid selection", () => {
+  const cell = (grid: ReturnType<typeof toGrid>, index: number) =>
+    grid[Math.floor(index / 3)][index % 3];
+
+  it("highlights the selected cell", () => {
+    const selected = cell(toGrid(board, 5), 5);
+    expect(selected.isSelected).toBe(true);
+    expect(selected.isHighlighted).toBe(true);
+  });
+
+  it("keeps only the brackets in history mode", () => {
+    const selected = cell(toGrid(board, 5, [], false), 5);
+    expect(selected.isSelected).toBe(true);
+    expect(selected.isHighlighted).toBe(false);
+  });
+
+  it("keeps the line color on a selected winning cell", () => {
+    const selected = cell(toGrid(board, 1, [[0, 1, 2]]), 1);
+    expect(selected.isSelected).toBe(true);
+    expect(selected.isHighlighted).toBe(false);
+  });
+
+  it("highlights no other cell", () => {
+    const highlighted = toGrid(board, 5)
+      .reduce((cells, row) => cells.concat(row), [])
+      .filter((item) => item.isHighlighted);
+    expect(highlighted.map((item) => item.index)).toEqual([5]);
+  });
+});

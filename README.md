@@ -82,7 +82,7 @@ arrow-key navigation is enabled. `q` or `Esc` returns to the previous screen.
 - Enter a field number from `1` to `9` to place a move. In AI vs AI, the board only shows the game.
 - When arrow-key navigation is enabled, use arrow keys to choose a field and `Enter` to confirm.
 - Press `h` to show or hide move history after at least one move (only when Show Game History is enabled). In AI vs AI, history opens once the game has ended, and continuing from an earlier position lets the AI players play on from there.
-- In history mode, use `↑`/`↓` (or type the entry number) to preview earlier positions, and `Enter` to continue the game from the selected one. `0` is the first listed position.
+- History opens on the current position. Use `↑`/`↓` (or type the entry number) to preview earlier positions, and `Enter` to continue the game from the selected one. `0` is the first listed position.
 - Rolling back removes the later moves. Against the AI, only positions where it is your turn are listed, and returning to one also removes the AI's reply.
 - Press `i` to show or hide game info.
 - Press `q` or `Esc` to return to the previous setup screen.

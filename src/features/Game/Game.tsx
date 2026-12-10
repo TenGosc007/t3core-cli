@@ -46,6 +46,7 @@ export const Game = ({ gameState, ui }: GameProps) => {
           board={board}
           selectedCell={getSelectedCell(gameState, ui.selectedCell)}
           winningLines={getWinningLines(gameState, board)}
+          highlightSelection={!ui.historyMode}
           dimColor={ui.historyMode || isAIThinking}
         />
         <GameMessages

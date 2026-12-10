@@ -10,10 +10,10 @@ type BoardItemProps = {
   dimColor?: boolean;
 };
 
-// Empty cells hold numeric labels; occupied cells hold O or X. A winning
-// cell keeps the color of its line; brackets still mark the selection.
-const getColor = ({ isSelected, isWinning, value }: CellViewModel) => {
-  if (isSelected && !isWinning) {
+// Empty cells hold numeric labels; occupied cells hold O or X. Brackets
+// mark the selection even when it is not highlighted.
+const getColor = ({ isHighlighted, value }: CellViewModel) => {
+  if (isHighlighted) {
     return "yellow";
   }
   if (typeof value === "string") {
@@ -23,7 +23,7 @@ const getColor = ({ isSelected, isWinning, value }: CellViewModel) => {
 };
 
 export const BoardItem = memo(({ cell, dimColor: isDim }: BoardItemProps) => {
-  const isBold = cell.isSelected || typeof cell.value === "string";
+  const isBold = cell.isHighlighted || typeof cell.value === "string";
   const color = getColor(cell);
   const content = cell.isSelected ? `[${cell.value}]` : ` ${cell.value} `;
 

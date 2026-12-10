@@ -12,7 +12,13 @@ import {
 export type CellViewModel = {
   index: number;
   value: BoardField;
+  /** Under the cursor; marked with brackets. */
   isSelected: boolean;
+  /**
+   * Shown in the cursor color: a selected cell outside history previews that
+   * is not on a winning line, which keeps its line color.
+   */
+  isHighlighted: boolean;
   /** Part of a line that won the game. */
   isWinning: boolean;
 };
@@ -42,19 +48,27 @@ export const getSelectedCell = (
   selectedCell: number,
 ): number => (game.mode === "aivsai" ? NO_SELECTION : selectedCell);
 
+/**
+ * @param highlightSelection - False in history mode: the selected cell keeps
+ *   its brackets but not the cursor color.
+ */
 export const toGrid = (
   board: readonly BoardField[],
   selectedCell: number,
   winningLines: WinningLines = NO_LINES,
+  highlightSelection = true,
 ): CellViewModel[][] =>
   Array.from({ length: BOARD_SIZE }, (_, row) =>
     Array.from({ length: BOARD_SIZE }, (_, col) => {
       const index = row * BOARD_SIZE + col;
+      const isSelected = index === selectedCell;
+      const isWinning = winningLines.some((line) => line.includes(index));
       return {
         index,
         value: board[index],
-        isSelected: index === selectedCell,
-        isWinning: winningLines.some((line) => line.includes(index)),
+        isSelected,
+        isHighlighted: isSelected && highlightSelection && !isWinning,
+        isWinning,
       };
     }),
   );
