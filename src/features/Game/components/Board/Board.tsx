@@ -13,6 +13,8 @@ type BoardProps = {
   selectedCell: number;
   /** Lines to highlight; pass them only for the board they belong to. */
   winningLines?: WinningLines;
+  /** False in history mode: the selection keeps only its brackets. */
+  highlightSelection?: boolean;
   dimColor?: boolean;
 };
 
@@ -20,11 +22,12 @@ export const Board = ({
   board,
   selectedCell,
   winningLines,
+  highlightSelection,
   dimColor,
 }: BoardProps) => {
   const grid = useMemo(
-    () => toGrid(board, selectedCell, winningLines),
-    [board, selectedCell, winningLines],
+    () => toGrid(board, selectedCell, winningLines, highlightSelection),
+    [board, selectedCell, winningLines, highlightSelection],
   );
 
   return (

@@ -30,12 +30,13 @@ export const useGameCommands = ({
   }, [engine, dispatch]);
 
   const toggleHistory = useCallback(() => {
-    const { history, phase } = engine.getSnapshot();
+    const { history, phase, mode } = engine.getSnapshot();
     const toggle = getHistoryToggle({
       showHistory: useSettingsStore.getState().showHistory,
       isHistoryModeOn: ui.historyMode,
       phase,
       historyLength: history.length,
+      isAutoPlay: mode === "aivsai",
     });
 
     if (toggle.type === "error") {
@@ -43,7 +44,7 @@ export const useGameCommands = ({
       return;
     }
     beep();
-    dispatch({ type: "TOGGLE_HISTORY" });
+    dispatch({ type: "TOGGLE_HISTORY", count: history.length });
   }, [engine, ui.historyMode, dispatch]);
 
   const toggleInfo = useCallback(

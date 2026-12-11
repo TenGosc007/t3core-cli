@@ -11,7 +11,7 @@ the [t3core repository](https://github.com/TenGosc007/t3core/blob/main/docs/READ
 
 ## Playing
 
-- [Game mode](../README.md#game-mode): Player vs Player and Player vs AI.
+- [Game mode](../README.md#game-mode): Player vs Player, Player vs AI and AI vs AI, difficulty and who starts.
 - [Game controls](../README.md#game): moves, move history, game info and leaving a game.
 - [CLI flags](../README.md#cli-flags): settings overrides and the initial screen.
 

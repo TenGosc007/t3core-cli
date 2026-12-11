@@ -1,11 +1,11 @@
 import { useCallback } from "react";
 
-import { createGameConfig } from "@/features/Game/engine";
 import { useArrowNavInput } from "@/features/Game/hooks/useArrowNavInput";
 import { useGameEngine } from "@/features/Game/hooks/useGameEngine";
 import { useGameViewModel } from "@/features/Game/hooks/useGameViewModel";
+import { getGameControls } from "@/features/Game/hooks/useGameViewModel/getGameControls";
 import { useGoBack } from "@/hooks/useGoBack";
-import { useGameModeState } from "@/navigation";
+import { ROUTES, useRouteState } from "@/navigation";
 import { useSettingsShowHistory } from "@/services/settings";
 
 import { Game as GameView } from "../features/Game";
@@ -13,13 +13,18 @@ import { GameFooter } from "../features/Game/components/GameFooter";
 
 export const Game = () => {
   useGoBack();
-  const gameMode = useGameModeState();
-  const engine = useGameEngine(createGameConfig(gameMode));
+  const engine = useGameEngine(useRouteState(ROUTES.game));
   const showHistory = useSettingsShowHistory();
   const { gameState, ui, commands, makeInteraction } = useGameViewModel(engine);
-  const isGameOver =
-    gameState.phase === "finished" || gameState.phase === "error";
-  useArrowNavInput({ ui, commands, isBoardActive: !isGameOver });
+  const { isGameOver, canSelectFields, canShowHistory } = getGameControls(
+    gameState,
+    showHistory,
+  );
+  useArrowNavInput({
+    ui,
+    commands,
+    isBoardActive: !isGameOver && canSelectFields,
+  });
 
   const handleOptionSelect = useCallback(
     (value: string) => {
@@ -39,7 +44,8 @@ export const Game = () => {
         phase={gameState.phase}
         historyLength={gameState.history.length}
         isHistoryModeOn={ui.historyMode}
-        showHistory={showHistory}
+        showHistory={canShowHistory}
+        canSelectFields={canSelectFields}
         onSubmit={handleOptionSelect}
         onRestart={commands.restart}
       />

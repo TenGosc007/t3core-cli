@@ -2,15 +2,15 @@ import type { GamePhase } from "../../engine/gameEngine";
 
 import { Footer } from "@/components/Footer";
 
-import { gameInputSchema } from "../../validation/gameInputSchema";
+import { getGameInputSchema } from "../../validation/gameInputSchema";
 import { historyInputSchema } from "../../validation/historyInputSchema";
 import { GameEndFooter } from "./GameEndFooter";
 import { getGameFooterHints } from "./getGameFooterHints";
 
 // Phases that end play until the game is restarted.
 const END_MESSAGES: Partial<Record<GamePhase, string>> = {
-  finished: "Enter: play again · q: back to game mode",
-  error: "Enter: restart · q: back to game mode",
+  finished: "Enter: play again · q: back",
+  error: "Enter: restart · q: back",
 };
 
 type GameFooterProps = {
@@ -18,6 +18,8 @@ type GameFooterProps = {
   historyLength: number;
   isHistoryModeOn?: boolean;
   showHistory?: boolean;
+  /** False in AI vs AI, where the user only watches. */
+  canSelectFields?: boolean;
   onSubmit: (value: string) => void;
   onRestart: () => void;
 };
@@ -27,6 +29,7 @@ export const GameFooter = ({
   historyLength,
   isHistoryModeOn,
   showHistory,
+  canSelectFields = true,
   onSubmit,
   onRestart,
 }: GameFooterProps) => {
@@ -40,6 +43,7 @@ export const GameFooter = ({
     historyLength,
     isHistoryModeOn,
     showHistory,
+    canSelectFields,
   );
 
   return (
@@ -50,7 +54,7 @@ export const GameFooter = ({
       validationSchema={
         isHistoryModeOn
           ? historyInputSchema(historyLength - 1)
-          : gameInputSchema
+          : getGameInputSchema(canSelectFields)
       }
     />
   );

@@ -3,6 +3,8 @@ import type { PlayerSymbol } from "../engine/types";
 export const BOARD_LENGTH = 9;
 export const INITIAL_BOARD_POSITION = 4;
 export const BOARD_SIZE = 3;
+/** Cursor value when no cell is highlighted. */
+export const NO_SELECTION = -1;
 
 /**
  * Built-in AI moves usually finish within a frame. Showing the thinking

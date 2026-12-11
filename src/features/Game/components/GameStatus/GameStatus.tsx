@@ -1,7 +1,5 @@
-import type {
-  GameStatus as GameStatusType,
-  PlayerSymbol,
-} from "../../engine/gameEngine";
+import type { GameStatus as GameStatusType } from "../../engine/gameEngine";
+import type { PlayerRoles } from "../PlayerPrompt/getPlayerLabel";
 
 import { Text } from "ink";
 
@@ -10,10 +8,10 @@ import { getWinnerText } from "./getWinnerText";
 
 type GameStatusProps = {
   gameStatus: GameStatusType;
-  humanSymbol: PlayerSymbol | null;
+  roles: PlayerRoles;
 };
 
-export const GameStatus = ({ gameStatus, humanSymbol }: GameStatusProps) => {
+export const GameStatus = ({ gameStatus, roles }: GameStatusProps) => {
   if (gameStatus.status === "running") {
     return null;
   }
@@ -26,7 +24,7 @@ export const GameStatus = ({ gameStatus, humanSymbol }: GameStatusProps) => {
     );
   }
 
-  const { label, symbol, verb } = getWinnerText(gameStatus.winner, humanSymbol);
+  const { label, symbol, verb } = getWinnerText(gameStatus.winner, roles);
 
   return (
     <>

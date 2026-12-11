@@ -43,12 +43,23 @@ describe("gameReducer", () => {
     expect(next.inputError).toBeNull();
   });
 
-  it("TOGGLE_HISTORY flips historyMode and resets index", () => {
+  it("TOGGLE_HISTORY opens history at the current position", () => {
     const state: UIState = { ...initial, historySelectedIndex: 3 };
-    const next = uiReducer(state, { type: "TOGGLE_HISTORY" });
+    const next = uiReducer(state, { type: "TOGGLE_HISTORY", count: 5 });
     expect(next.historyMode).toBe(true);
-    expect(next.historySelectedIndex).toBe(0);
+    expect(next.historySelectedIndex).toBe(4);
     expect(next.inputError).toBeNull();
+  });
+
+  it("TOGGLE_HISTORY closes history and resets index", () => {
+    const state: UIState = {
+      ...initial,
+      historyMode: true,
+      historySelectedIndex: 2,
+    };
+    const next = uiReducer(state, { type: "TOGGLE_HISTORY", count: 5 });
+    expect(next.historyMode).toBe(false);
+    expect(next.historySelectedIndex).toBe(0);
   });
 
   it("EXIT_HISTORY closes history and resets index", () => {

@@ -37,12 +37,12 @@ flowchart LR
 | --- | --- | --- |
 | [`index.ts`](index.ts), [`src/main.tsx`](src/main.tsx) | Command entry, environment and first render. | No game or screen logic. |
 | [`src/utils`](src/utils) | CLI flag parsing, startup, app version, shared arrow-key helpers. | Pure helpers and startup only. |
-| [`src/navigation`](src/navigation) | Route paths, typed navigation with route state, `--screen` resolution, validation of game route state. | The only place that wraps the router's `useNavigate`; ESLint rejects importing it from `react-router` elsewhere. |
+| [`src/navigation`](src/navigation) | Route paths, typed navigation with route state, `--screen` resolution, game setup flow, validation of route state. | The only place that wraps the router's `useNavigate`; ESLint rejects importing it from `react-router` elsewhere. |
 | [`src/screens`](src/screens) | One component per route. Composes features, footers and shared hooks. | Thin: no game rules, persistence or input parsing. |
-| [`src/features/<Feature>`](src/features) | `Menu`, `GameMode`, `Settings` and `Game`: feature views, options, input hooks and zod input schemas. | Features import each other only for shared types: `GameMode` and `navigation` use the game mode types from `Game/engine`, and the settings service uses the `Settings` constants. |
+| [`src/features/<Feature>`](src/features) | `Menu`, `GameMode`, `Difficulty`, `FirstPlayer`, `Settings` and `Game`: feature views, options, input and navigation hooks, and zod input schemas. The setup features hold only options and navigation hooks and render the shared `OptionScreen`. | Features import each other only for shared types: the setup features and `navigation` use the game config types and constants from `Game/engine`, and the settings service uses the `Settings` constants. |
 | [`src/features/Game/engine`](src/features/Game/engine) | Adapter over a t3core session and derived history entries. | The only module that imports `t3core`. |
-| [`src/components`](src/components) | Shared Ink components: layout, header, footer, lists, text input. | Presentation and generic input; no feature state. |
-| [`src/hooks`](src/hooks) | Shared input hooks: going back, exit confirmation, delayed indicators. | Navigation and app services only. |
+| [`src/components`](src/components) | Shared Ink components: layout, header, footer, lists, option screens, text input. | Presentation and generic input; no feature state. |
+| [`src/hooks`](src/hooks) | Shared input hooks: going back, exit confirmation, option lists, delayed indicators. | Navigation and app services only. |
 | [`src/services/settings`](src/services/settings) | Settings store (zustand), persistence repository (conf) and the terminal bell. | The only module that reads or writes the settings file. |
 | [`src/services/app`](src/services/app) | Exit confirmation state shared by the footer and the home menu. | No rendering. |
 
@@ -63,7 +63,7 @@ flowchart TD
     Hooks --> Navigation
     Hooks --> Services
     Navigation --> Services
-    Navigation -->|game mode types| Engine
+    Navigation -->|game config types| Engine
     Services -->|settings constants| Features
     Engine --> T3core[t3core]
 ```
@@ -79,18 +79,25 @@ persistence in the settings repository.
 t3core `TicTacToe` session and exposes `GameEngine`: `subscribe`,
 `getSnapshot`, `start`, `playMove`, `restart`, `stop`, `undoTo` and `dispose`.
 
-- **Modes.** The CLI offers `pvp` and `ai`
-  ([`engine/types.ts`](src/features/Game/engine/types.ts)).
-  `createGameConfig` maps `ai` to a t3core `singleplayer` session in which
-  the user plays `O` against alpha-beta at `normal` difficulty.
+- **Modes.** The CLI offers `pvp`, `ai` and `aivsai`
+  ([`engine/types.ts`](src/features/Game/engine/types.ts)). A `GameConfig`
+  from the setup screens maps `ai` to a t3core `singleplayer` session against
+  alpha-beta at the chosen difficulty, and `aivsai` to two alpha-beta players
+  at the same difficulty. `CLI_DIFFICULTIES` offers a subset of the t3core
+  presets; a test keeps it in sync with `TicTacToe.getCapabilities()`.
+- **AI vs AI.** t3core has no `start()` or `playMove()` in this mode, so
+  `start()` calls t3core `run({ moveDelayMs })`, which pauses
+  `AI_VS_AI_MOVE_DELAY_MS` before each move. `stop()` and `dispose()` end
+  the run; after `restart()` or a successful `undoTo()`, a started game runs
+  again. `playMove()` is refused, and `canPlay` stays false.
 - **Snapshots.** `getSnapshot` derives a `GameSnapshot` once per t3core
   session snapshot and reuses it until the session publishes a new one, so
   `useSyncExternalStore` sees stable references.
 - **History.** [`getHistoryEntries`](src/features/Game/engine/history.ts)
   lists the positions t3core can restore (`undoTargets`), rebuilt from the
   move list, followed by the current position. In AI mode only the user's
-  turns are restorable. `undoTo` of the current position is a no-op success,
-  because t3core refuses it but the history lists it last.
+  turns are restorable. t3core accepts `undoTo` of the current position as a
+  no-op success, so the history can list it last.
 
 ## Game screen
 
@@ -128,8 +135,8 @@ active screen and these handlers:
 
 | Handler | Active when | Keys |
 | --- | --- | --- |
-| [`TextInput`](src/components/TextInput/TextInput.tsx) in [`Footer`](src/components/Footer/Footer.tsx) | Arrow-key navigation is off and no exit confirmation is shown. | Typed text and `Enter`; zod schemas in each feature's `validation/` check submissions. |
-| Feature input hooks (`useMenuInput`, `useGameModeInput`, `useSettingsInput`, [`useArrowNavInput`](src/features/Game/hooks/useArrowNavInput/useArrowNavInput.ts)) | Arrow-key navigation is on. | Arrows and `Enter`; the game also uses `h` and `i`. |
+| [`TextInput`](src/components/TextInput/TextInput.tsx) in [`Footer`](src/components/Footer/Footer.tsx) | Arrow-key navigation is off and no exit confirmation is shown. | Typed text and `Enter`; zod schemas in each feature's `validation/`, or `createOptionInputSchema` on option screens, check submissions. |
+| Input hooks (`useMenuInput`, [`useOptionListInput`](src/hooks/useOptionListInput/useOptionListInput.ts), `useSettingsInput`, [`useArrowNavInput`](src/features/Game/hooks/useArrowNavInput/useArrowNavInput.ts)) | Arrow-key navigation is on. | Arrows and `Enter`; the game also uses `h` and `i`. |
 | [`useGoBack`](src/hooks/useGoBack/useGoBack.ts) | Screens that call it. | `q` and `Esc` navigate back. |
 | [`useExitConfirm`](src/hooks/useExitConfirm/useExitConfirm.ts) (in `Footer`) | Every screen with a footer. | `q` on the home screen asks to quit; `y`/`n` answer. |
 
@@ -139,13 +146,31 @@ the decisions are unit-tested without a terminal.
 
 ## Navigation
 
-[`ROUTES`](src/navigation/types.ts) lists the five screens: home, settings,
-game mode, game and about. The typed
+[`ROUTES`](src/navigation/types.ts) lists the seven screens: home, settings,
+game mode, difficulty, first player, game and about. The typed
 [`useNavigate`](src/navigation/useNavigate.ts) requires route state where a
-route declares it (the game route needs a mode) and rings the bell when
-enabled. [`parseGameRouteState`](src/navigation/routeState.ts) validates that
-state with zod; a missing or invalid state, such as `--screen=game`, starts
-Player vs Player.
+route declares it and rings the bell when enabled; `useNavigateTo` takes a
+`RouteTarget` chosen at runtime.
+
+Game setup passes its choices from screen to screen as route state:
+
+```mermaid
+flowchart LR
+    Mode[game mode] -->|pvp| Game[game]
+    Mode -->|ai, aivsai| Difficulty[difficulty]
+    Difficulty -->|ai| First[first player]
+    Difficulty -->|aivsai| Game
+    First --> Game
+```
+
+[`setupFlow.ts`](src/navigation/setupFlow.ts) picks the next screen, and the
+setup screens render [`OptionScreen`](src/components/OptionScreen/OptionScreen.tsx).
+[`useRouteState`](src/navigation/useRouteState.ts) validates each route's
+state with the zod schemas in [`routeState.ts`](src/navigation/routeState.ts),
+so the game route receives a complete `GameConfig`. A missing or invalid
+state, such as after `--screen`, falls back to Player vs AI at normal
+difficulty on the setup screens and to Player vs Player in game. "Random" in
+who starts is resolved when it is chosen, not while rendering.
 
 ## Settings and persistence
 

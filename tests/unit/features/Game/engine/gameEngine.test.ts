@@ -1,9 +1,11 @@
 import type { GameConfig, GameEngine } from "@/features/Game/engine/gameEngine";
 
-import { afterEach, describe, expect, it } from "vitest";
+import { TicTacToe } from "t3core";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
-  createGameConfig,
+  CLI_DIFFICULTIES,
+  DEFAULT_DIFFICULTY,
   createGameEngine,
 } from "@/features/Game/engine/gameEngine";
 
@@ -15,11 +17,13 @@ const AI_AS_O: GameConfig = {
   seed: 1,
 };
 const AI_AS_X: GameConfig = { ...AI_AS_O, humanSymbol: "X" };
+const AI_VS_AI: GameConfig = { mode: "aivsai", difficulty: "normal", seed: 1 };
+const MOVE_DELAY = 100;
 
 const engines: GameEngine[] = [];
 
 const createEngine = (config: GameConfig) => {
-  const engine = createGameEngine(config);
+  const engine = createGameEngine(config, { moveDelayMs: MOVE_DELAY });
   engines.push(engine);
   return engine;
 };
@@ -50,19 +54,31 @@ const plies = (engine: GameEngine) =>
 
 afterEach(() => {
   engines.splice(0).forEach((engine) => engine.dispose());
+  vi.useRealTimers();
 });
 
-describe("createGameConfig", () => {
-  it("creates a PvP config", () => {
-    expect(createGameConfig("pvp")).toEqual({ mode: "pvp" });
+describe("CLI_DIFFICULTIES", () => {
+  const alphabeta = TicTacToe.getCapabilities().aiEngines.find(
+    (engine) => engine.id === "alphabeta",
+  );
+
+  it("lists t3core alpha-beta levels in their order", () => {
+    const offered = alphabeta?.difficulties.filter((level) =>
+      CLI_DIFFICULTIES.some((difficulty) => difficulty === level),
+    );
+    expect(offered).toEqual(CLI_DIFFICULTIES);
   });
 
-  it("lets the user play O against a normal AI by default", () => {
-    expect(createGameConfig("ai")).toEqual({
-      mode: "ai",
-      humanSymbol: "O",
-      difficulty: "normal",
-    });
+  it("preselects the t3core default level", () => {
+    expect(alphabeta?.defaultDifficulty).toBe(DEFAULT_DIFFICULTY);
+  });
+
+  it.each(CLI_DIFFICULTIES)("starts AI games at the %s level", async (difficulty) => {
+    const ai = await createStartedEngine({ ...AI_AS_X, difficulty });
+    const aivsai = createEngine({ ...AI_VS_AI, difficulty });
+
+    expect(ai.getSnapshot().movesCount).toBe(1);
+    expect(aivsai.getSnapshot().phase).toBe("idle");
   });
 });
 
@@ -303,5 +319,139 @@ describe("gameEngine — AI", () => {
 
     expect(result).toEqual({ status: "rejected", reason: "no_history" });
     expect(engine.getSnapshot().movesCount).toBe(1);
+  });
+});
+
+describe("gameEngine — AI vs AI", () => {
+  const useFakeTimers = () =>
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+
+  // Runs due timers and the AI steps they start.
+  const waitMoves = (count: number) =>
+    vi.advanceTimersByTimeAsync(MOVE_DELAY * count);
+
+  const moves = (engine: GameEngine) => engine.getSnapshot().movesCount;
+
+  it("waits for start before the first move", async () => {
+    useFakeTimers();
+    const engine = createEngine(AI_VS_AI);
+
+    await waitMoves(3);
+
+    const snapshot = engine.getSnapshot();
+    expect(snapshot.mode).toBe("aivsai");
+    expect(snapshot.phase).toBe("idle");
+    expect(snapshot.humanSymbol).toBeNull();
+    expect(snapshot.canPlay).toBe(false);
+  });
+
+  it("plays one move per delay after start", async () => {
+    useFakeTimers();
+    const engine = createEngine(AI_VS_AI);
+
+    expect(await engine.start()).toEqual({
+      status: "success",
+      value: undefined,
+    });
+    await vi.advanceTimersByTimeAsync(MOVE_DELAY - 1);
+    expect(moves(engine)).toBe(0);
+
+    await vi.advanceTimersByTimeAsync(1);
+    expect(moves(engine)).toBe(1);
+
+    await waitMoves(1);
+    expect(moves(engine)).toBe(2);
+  });
+
+  it("plays the game to the end", async () => {
+    useFakeTimers();
+    const engine = createEngine(AI_VS_AI);
+    void engine.start();
+
+    await waitMoves(10);
+
+    expect(engine.getSnapshot().phase).toBe("finished");
+    expect(engine.getSnapshot().gameStatus.status).not.toBe("running");
+  });
+
+  it("refuses user moves", async () => {
+    const engine = createEngine(AI_VS_AI);
+
+    expect(await engine.playMove(0)).toEqual({
+      status: "rejected",
+      reason: "illegal_move",
+    });
+  });
+
+  it("pauses on stop and resumes on start", async () => {
+    useFakeTimers();
+    const engine = createEngine(AI_VS_AI);
+    void engine.start();
+    await waitMoves(1);
+
+    engine.stop();
+    await waitMoves(3);
+    expect(engine.getSnapshot().phase).toBe("paused");
+    expect(moves(engine)).toBe(1);
+
+    void engine.start();
+    await waitMoves(1);
+    expect(moves(engine)).toBe(2);
+  });
+
+  it("keeps playing after restart", async () => {
+    useFakeTimers();
+    const engine = createEngine(AI_VS_AI);
+    void engine.start();
+    await waitMoves(10);
+
+    await engine.restart();
+    expect(moves(engine)).toBe(0);
+
+    await waitMoves(1);
+    expect(moves(engine)).toBe(1);
+  });
+
+  it("continues from a position chosen in the history", async () => {
+    useFakeTimers();
+    const engine = createEngine(AI_VS_AI);
+    void engine.start();
+    await waitMoves(10);
+
+    expect(engine.undoTo(2).status).toBe("success");
+    expect(moves(engine)).toBe(2);
+
+    await waitMoves(1);
+    expect(moves(engine)).toBe(3);
+  });
+
+  it("keeps the pace when the current position is chosen", async () => {
+    useFakeTimers();
+    const engine = createEngine(AI_VS_AI);
+    void engine.start();
+    await waitMoves(1);
+
+    expect(engine.undoTo(1).status).toBe("success");
+    await vi.advanceTimersByTimeAsync(MOVE_DELAY - 1);
+    expect(moves(engine)).toBe(1);
+
+    await vi.advanceTimersByTimeAsync(1);
+    expect(moves(engine)).toBe(2);
+  });
+
+  it("makes no more moves after dispose", async () => {
+    useFakeTimers();
+    const engine = createEngine(AI_VS_AI);
+    void engine.start();
+
+    engine.dispose();
+    await waitMoves(3);
+
+    expect(engine.getSnapshot().phase).toBe("disposed");
+    expect(moves(engine)).toBe(0);
+    expect(await engine.start()).toEqual({
+      status: "rejected",
+      reason: "disposed",
+    });
   });
 });

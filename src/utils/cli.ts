@@ -25,7 +25,8 @@ const cli = meow<MeowType>(
     $ t3core-cli
 
   Options
-    --screen     Initial screen to show (home, settings, gameMode, game, about)
+    --screen     Initial screen to show (home, settings, gameMode, difficulty,
+                 firstPlayer, game, about)
     --sound      Enable or disable sound (true/false)
     --arrowNav   Enable or disable arrow key navigation (true/false)
     --showHistory Enable or disable game history display (true/false)

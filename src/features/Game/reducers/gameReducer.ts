@@ -1,6 +1,10 @@
 import { getArrowNavState } from "@/services/settings";
 
-import { BOARD_SIZE, INITIAL_BOARD_POSITION } from "../constants/gameConstants";
+import {
+  BOARD_SIZE,
+  INITIAL_BOARD_POSITION,
+  NO_SELECTION,
+} from "../constants/gameConstants";
 
 export type Direction = "up" | "down" | "left" | "right";
 
@@ -16,13 +20,14 @@ export type UIAction =
   | { type: "NAVIGATE"; direction: Direction }
   | { type: "NAVIGATE_HISTORY"; direction: Direction; count: number }
   | { type: "TOGGLE_INFO" }
-  | { type: "TOGGLE_HISTORY" }
+  /** `count` is the number of history entries; the last one is current. */
+  | { type: "TOGGLE_HISTORY"; count: number }
   | { type: "EXIT_HISTORY" }
   | { type: "SET_ERROR"; error: string | null }
   | { type: "RESET" };
 
 export const createInitialUIState = (): UIState => ({
-  selectedCell: getArrowNavState() ? INITIAL_BOARD_POSITION : -1,
+  selectedCell: getArrowNavState() ? INITIAL_BOARD_POSITION : NO_SELECTION,
   showInfo: false,
   historyMode: false,
   inputError: null,
@@ -57,12 +62,16 @@ export const uiReducer = (state: UIState, action: UIAction): UIState => {
     case "TOGGLE_INFO":
       return { ...state, showInfo: !state.showInfo, inputError: null };
 
+    // Opening history selects the current position, so the board stays put
+    // until the user moves back.
     case "TOGGLE_HISTORY":
       return {
         ...state,
         historyMode: !state.historyMode,
         inputError: null,
-        historySelectedIndex: 0,
+        historySelectedIndex: state.historyMode
+          ? 0
+          : Math.max(action.count - 1, 0),
       };
 
     case "EXIT_HISTORY":

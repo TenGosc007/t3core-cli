@@ -8,14 +8,22 @@ import type {
   StopResult,
   UndoToResult,
 } from "./types";
-import type { HumanOptions, SessionSnapshot } from "t3core";
+import type {
+  AIDifficulty,
+  AivsAiOptions,
+  HumanOptions,
+  SessionSnapshot,
+} from "t3core";
 
 import { TicTacToe } from "t3core";
 
 import { getHistoryEntries } from "./history";
-import { GAME_MODE, PLAYER_SYMBOLS } from "./types";
+import { GAME_MODE } from "./types";
 
 export * from "./types";
+
+/** Pause before each AI-vs-AI move, so the user can follow the game. */
+const AI_VS_AI_MOVE_DELAY_MS = 600;
 
 /** Adapter over a t3core session; the only game API the UI uses. */
 export type GameEngine = {
@@ -34,24 +42,37 @@ export type GameEngine = {
   dispose: () => void;
 };
 
-export const createGameConfig = (mode: GameMode): GameConfig =>
-  mode === GAME_MODE.ai
-    ? { mode, humanSymbol: PLAYER_SYMBOLS[0], difficulty: "normal" }
-    : { mode };
+type AivsAiConfig = Extract<GameConfig, { mode: typeof GAME_MODE.aivsai }>;
+type HumanConfig = Exclude<GameConfig, AivsAiConfig>;
 
-// t3core exports no runtime mode constants, so its modes stay literals here.
-const toSessionOptions = (config: GameConfig): HumanOptions =>
+const toAIConfig = (difficulty: AIDifficulty, seed: number | undefined) => ({
+  engine: "alphabeta" as const,
+  difficulty,
+  seed,
+});
+
+// CLI modes map onto t3core session modes; "ai" becomes "singleplayer".
+const toSessionOptions = (
+  config: HumanConfig,
+): HumanOptions =>
   config.mode === GAME_MODE.pvp
     ? { mode: "pvp" }
     : {
         mode: "singleplayer",
         humanSymbol: config.humanSymbol,
-        ai: {
-          engine: "alphabeta",
-          difficulty: config.difficulty,
-          seed: config.seed,
-        },
+        ai: toAIConfig(config.difficulty, config.seed),
       };
+
+const toAivsAiOptions = ({
+  difficulty,
+  seed,
+}: AivsAiConfig): AivsAiOptions => ({
+  mode: "aivsai",
+  aiPlayers: [
+    toAIConfig(difficulty, seed),
+    toAIConfig(difficulty, seed === undefined ? undefined : seed + 1),
+  ],
+});
 
 const toGameSnapshot = (
   mode: GameMode,
@@ -69,38 +90,112 @@ const toGameSnapshot = (
   history: getHistoryEntries(session),
 });
 
-const NO_CHANGE: UndoToResult = { status: "success", value: undefined };
+type SnapshotSource = {
+  getSnapshot: () => SessionSnapshot;
+};
 
-/**
- * Creates an idle game. Call `start()` before the first move and `dispose()`
- * when the game is permanently removed.
- */
-export const createGameEngine = (config: GameConfig): GameEngine => {
-  const session = new TicTacToe(toSessionOptions(config));
-
+// Derives the UI snapshot once per session snapshot to keep it stable.
+const createSnapshotReader = (mode: GameMode, session: SnapshotSource) => {
   let source = session.getSnapshot();
-  let snapshot = toGameSnapshot(config.mode, source);
+  let snapshot = toGameSnapshot(mode, source);
 
-  // Derives the UI snapshot once per session snapshot to keep it stable.
-  const getSnapshot = (): GameSnapshot => {
+  return (): GameSnapshot => {
     const next = session.getSnapshot();
     if (next === source) return snapshot;
 
     source = next;
-    snapshot = toGameSnapshot(config.mode, next);
+    snapshot = toGameSnapshot(mode, next);
     return snapshot;
   };
+};
+
+const NOT_HUMAN_TURN: PlayMoveResult = {
+  status: "rejected",
+  reason: "illegal_move",
+};
+
+const START_OK: StartResult = { status: "success", value: undefined };
+const DISPOSED: StartResult = { status: "rejected", reason: "disposed" };
+
+const createHumanEngine = (
+  config: HumanConfig,
+): GameEngine => {
+  const session = new TicTacToe(toSessionOptions(config));
 
   return {
     subscribe: session.subscribe,
-    getSnapshot,
+    getSnapshot: createSnapshotReader(config.mode, session),
     start: () => session.start(),
     playMove: (index) => session.playMove(index),
     restart: () => session.restart(),
     stop: () => session.stop(),
-    // t3core refuses the current position, but the history lists it last.
-    undoTo: (ply) =>
-      ply === session.movesCount ? NO_CHANGE : session.undoTo(ply),
+    undoTo: (ply) => session.undoTo(ply),
     dispose: () => session.dispose(),
   };
 };
+
+// AI vs AI has no human turns: start() runs the game with a pause before
+// each move. Once started, restart() and undoTo() keep it playing.
+const createAivsAiEngine = (
+  config: AivsAiConfig,
+  moveDelayMs: number,
+): GameEngine => {
+  const session = new TicTacToe(toAivsAiOptions(config));
+  let isPlaying = false;
+
+  // A run already in progress refuses a second one with "busy", so moves
+  // never overlap; the result is read from the snapshot.
+  const run = () => {
+    void session.run({ moveDelayMs });
+  };
+
+  return {
+    subscribe: session.subscribe,
+    getSnapshot: createSnapshotReader(config.mode, session),
+    start: () => {
+      if (session.getSnapshot().phase === "disposed") {
+        return Promise.resolve(DISPOSED);
+      }
+      isPlaying = true;
+      run();
+      return Promise.resolve(START_OK);
+    },
+    playMove: () => Promise.resolve(NOT_HUMAN_TURN),
+    restart: async () => {
+      const result = await session.restart();
+      if (isPlaying) run();
+      return result;
+    },
+    stop: () => {
+      isPlaying = false;
+      return session.stop();
+    },
+    undoTo: (ply) => {
+      const result = session.undoTo(ply);
+      if (isPlaying && result.status === "success") run();
+      return result;
+    },
+    dispose: () => {
+      isPlaying = false;
+      session.dispose();
+    },
+  };
+};
+
+type EngineOptions = {
+  /** Pause before each AI-vs-AI move. */
+  moveDelayMs?: number;
+};
+
+/**
+ * Creates an idle game. Call `start()` before the first move and `dispose()`
+ * when the game is permanently removed. In AI vs AI, `start()` plays the
+ * whole game, one move per `moveDelayMs`.
+ */
+export const createGameEngine = (
+  config: GameConfig,
+  { moveDelayMs = AI_VS_AI_MOVE_DELAY_MS }: EngineOptions = {},
+): GameEngine =>
+  config.mode === GAME_MODE.aivsai
+    ? createAivsAiEngine(config, moveDelayMs)
+    : createHumanEngine(config);
