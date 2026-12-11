@@ -1,60 +1,53 @@
+import type { SettingsRepository } from "@/services/settings/SettingsRepository";
+
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   DEFAULT_SETTINGS,
   type SettingsState,
 } from "@/features/Settings/constants/settingsOptions";
-import { createSettingsStore } from "@/services/settings/useSettingsStore";
+import { useSettingsStore } from "@/services/settings/useSettingsStore";
 
-const createMockRepo = (initial: SettingsState = { ...DEFAULT_SETTINGS }) => {
-  let state = { ...initial };
+// The store creates its repository when the module loads; replace it with an
+// in-memory one so tests never touch the user's settings file.
+const repo = vi.hoisted(() => {
+  let saved: SettingsState | undefined;
   return {
-    load: vi.fn(() => ({ ...state })),
-    save: vi.fn((s: SettingsState) => {
-      state = { ...s };
+    setSaved: (state: SettingsState | undefined) => {
+      saved = state;
+    },
+    load: vi.fn(() => ({ ...(saved ?? { beep: true, arrowNav: true, showHistory: false }) })),
+    save: vi.fn((state: SettingsState) => {
+      saved = { ...state };
     }),
     clear: vi.fn(() => {
-      state = { ...DEFAULT_SETTINGS };
+      saved = undefined;
     }),
   };
-};
+});
+
+vi.mock("@/services/settings/SettingsRepository", () => ({
+  createSettingsRepository: (): SettingsRepository => repo,
+}));
 
 describe("useSettingsStore", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    repo.setSaved(undefined);
+    useSettingsStore.setState(DEFAULT_SETTINGS);
   });
 
   it("initializes with DEFAULT_SETTINGS", () => {
-    const repo = createMockRepo();
-    const store = createSettingsStore(repo);
-    expect(store.getState()).toMatchObject(DEFAULT_SETTINGS);
+    expect(useSettingsStore.getState()).toMatchObject(DEFAULT_SETTINGS);
   });
 
-  it("toggle flips beep", () => {
-    const repo = createMockRepo();
-    const store = createSettingsStore(repo);
-    store.getState().toggle("beep");
-    expect(store.getState().beep).toBe(!DEFAULT_SETTINGS.beep);
-  });
-
-  it("toggle flips arrowNav", () => {
-    const repo = createMockRepo();
-    const store = createSettingsStore(repo);
-    store.getState().toggle("arrowNav");
-    expect(store.getState().arrowNav).toBe(!DEFAULT_SETTINGS.arrowNav);
-  });
-
-  it("toggle flips showHistory", () => {
-    const repo = createMockRepo();
-    const store = createSettingsStore(repo);
-    store.getState().toggle("showHistory");
-    expect(store.getState().showHistory).toBe(!DEFAULT_SETTINGS.showHistory);
+  it.each(["beep", "arrowNav", "showHistory"] as const)("toggle flips %s", (key) => {
+    useSettingsStore.getState().toggle(key);
+    expect(useSettingsStore.getState()[key]).toBe(!DEFAULT_SETTINGS[key]);
   });
 
   it("toggle persists to repository", () => {
-    const repo = createMockRepo();
-    const store = createSettingsStore(repo);
-    store.getState().toggle("showHistory");
+    useSettingsStore.getState().toggle("showHistory");
     expect(repo.save).toHaveBeenCalledTimes(1);
     expect(repo.save).toHaveBeenCalledWith(
       expect.objectContaining({ showHistory: true }),
@@ -62,25 +55,20 @@ describe("useSettingsStore", () => {
   });
 
   it("reset restores DEFAULT_SETTINGS and persists", () => {
-    const repo = createMockRepo();
-    const store = createSettingsStore(repo);
-    store.getState().toggle("beep");
-    store.getState().toggle("showHistory");
-    store.getState().reset();
-    expect(store.getState()).toMatchObject(DEFAULT_SETTINGS);
-    expect(repo.save).toHaveBeenCalledWith(DEFAULT_SETTINGS);
+    useSettingsStore.getState().toggle("beep");
+    useSettingsStore.getState().toggle("showHistory");
+    useSettingsStore.getState().reset();
+    expect(useSettingsStore.getState()).toMatchObject(DEFAULT_SETTINGS);
+    expect(repo.save).toHaveBeenLastCalledWith(DEFAULT_SETTINGS);
   });
 
   it("load reads from repository", () => {
-    const repo = createMockRepo({
+    repo.setSaved({ beep: false, arrowNav: false, showHistory: true });
+    useSettingsStore.getState().load();
+    expect(useSettingsStore.getState()).toMatchObject({
       beep: false,
       arrowNav: false,
       showHistory: true,
     });
-    const store = createSettingsStore(repo);
-    store.getState().load();
-    expect(store.getState().beep).toBe(false);
-    expect(store.getState().arrowNav).toBe(false);
-    expect(store.getState().showHistory).toBe(true);
   });
 });

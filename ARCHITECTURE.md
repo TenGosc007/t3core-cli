@@ -4,8 +4,9 @@
 with [Ink](https://github.com/vadimdemedes/ink) (React for the terminal),
 navigates between screens with a memory router, and delegates game rules,
 turns and AI moves to [t3core](https://github.com/TenGosc007/t3core) through
-one adapter. [README.md](README.md) describes the user-facing controls and
-flags; [CONTRIBUTING.md](CONTRIBUTING.md) covers setup and verification.
+one adapter. The [guides in `docs/`](docs/README.md) describe the user-facing
+controls, flags and settings; [CONTRIBUTING.md](CONTRIBUTING.md) covers setup
+and verification.
 
 ## Startup
 
@@ -180,7 +181,7 @@ who starts is resolved when it is chosen, not while rendering.
   come from [`settingsOptions.ts`](src/features/Settings/constants/settingsOptions.ts).
 - [`useSettingsStore`](src/services/settings/useSettingsStore.ts) holds the
   current values. `toggle` and `reset` save every value through the
-  repository; tests create isolated stores with `createSettingsStore`.
+  repository; tests replace the repository with `vi.mock`.
 - CLI flags change the store without saving it, so they apply to the current
   run. A later toggle saves all current values, including those set by flags.
 - [`beep`](src/services/settings/beep.ts) writes the terminal bell when sound
@@ -197,9 +198,11 @@ it in a temporary directory and runs the installed command with `--help` and
 
 ## Tests
 
-Vitest unit tests live in [`tests/unit`](tests/unit) and mirror `src/`
+Vitest tests live in [`src/tests`](src/tests) and mirror `src/`
 (components, features, hooks, navigation, services, utils), with shared
-helpers in `tests/unit/helpers` and console output silenced in
-[`tests/setup.ts`](tests/setup.ts). Keep decisions in pure functions where
-possible and test them directly; test hooks and components where their
-wiring matters.
+helpers in `src/tests/helpers` and console output silenced in
+[`src/tests/setup.ts`](src/tests/setup.ts). The `cli` Vitest project runs
+them; the `tooling` project runs the Git hook and release tests in
+`scripts/`. tsup bundles only what `index.ts` imports, so tests never reach
+`dist`. Keep decisions in pure functions where possible and test them
+directly; test hooks and components where their wiring matters.

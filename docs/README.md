@@ -1,19 +1,16 @@
 # t3core-cli documentation
 
-Guides and references for the terminal game. The game engine is documented in
-the [t3core repository](https://github.com/TenGosc007/t3core/blob/main/docs/README.md).
+Task-oriented guides for the t3core-cli terminal game. The game engine is
+documented in the [t3core repository](https://github.com/TenGosc007/t3core/blob/main/docs/README.md).
 
 ## Start here
 
-- [Play instantly](../README.md#play-instantly--no-installation-needed) with `npx`,
-  or [install globally](../README.md#or-install-globally).
-- [Requirements](../README.md#requirements): the supported Node.js version.
+- [Getting started](getting-started.md): requirements, running the game with `npx` or a global install, a first game and core concepts.
 
 ## Playing
 
-- [Game mode](../README.md#game-mode): Player vs Player, Player vs AI and AI vs AI, difficulty and who starts.
-- [Game controls](../README.md#game): moves, move history, game info and leaving a game.
-- [CLI flags](../README.md#cli-flags): settings overrides and the initial screen.
+- [Play a game](play-a-game.md): game modes, difficulty, who starts, board keys, move history and game info.
+- [Command-line options](command-line-options.md): flags, settings, and where the settings are saved.
 
 ## Upgrading
 
@@ -21,6 +18,7 @@ the [t3core repository](https://github.com/TenGosc007/t3core/blob/main/docs/READ
 
 ## Reference
 
+- [Troubleshooting](troubleshooting.md): common problems and their fixes.
 - [Architecture](../ARCHITECTURE.md): modules, data flow and input handling, for contributors.
 - [Contributing](../CONTRIBUTING.md): setup, verification, commit messages and project skills.
 - [Publishing to npm](../.github/PUBLISHING.md): release process and npm dist-tags.

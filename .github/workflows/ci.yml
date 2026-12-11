@@ -22,7 +22,8 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: ./.github/actions/setup
+      - name: Setup Node.js and Yarn
+        uses: ./.github/actions/setup
 
       - run: yarn install --frozen-lockfile
 
@@ -35,6 +36,9 @@ jobs:
       - name: Lint
         run: yarn lint
 
+      - name: Documentation links
+        run: yarn docs:check
+
       - name: TypeScript check
         run: yarn ts:check
 
@@ -43,6 +47,9 @@ jobs:
 
       - name: Build and check packed CLI
         run: yarn package:check
+
+      - name: Code used only by tests
+        run: yarn fallow:dead-code
 
       - uses: fallow-rs/fallow@v3
         with:

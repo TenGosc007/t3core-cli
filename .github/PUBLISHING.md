@@ -89,7 +89,7 @@ yarn release:check
 ```
 
 The dry run displays hook commands without executing them. Use
-`release:check` to actually run lint, TypeScript checks, tests with fresh
+`release:check` to actually run lint, the documentation check, TypeScript checks, tests with fresh
 coverage, Fallow, and `package:check`. The package check builds via `prepack`,
 packs and installs the CLI in a temporary project, then runs the installed
 `t3core-cli` command with `--help` and `--version`. A normal release runs the

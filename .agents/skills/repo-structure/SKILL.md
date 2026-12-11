@@ -48,8 +48,18 @@ before writing anything that depends on versions or npm dist-tags.
 
 - `docs/README.md`: documentation index grouped by reader task (for example
   *Start here*, *Using …*, *Extending …*, *Upgrading*, *Reference*). Link
-  README sections by anchor and every file in `docs/`.
-- Guides and references as `docs/<topic>.md`; images in `docs/img/`.
+  every file in `docs/`.
+- Task-oriented guides as `docs/<topic>.md`, named after what the reader
+  wants to do (`getting-started.md`, `configure-the-ai.md`,
+  `troubleshooting.md`). Each guide starts with a one-paragraph summary,
+  keeps examples runnable, and ends with `## Next steps` links. Images go in
+  `docs/img/`.
+- `docs/getting-started.md` (requirements, installation, first use, core
+  concepts) and `docs/troubleshooting.md` (problem headings with cause and fix,
+  ending with how to report a bug) when the project has more than a README's
+  worth of usage documentation.
+- Do not move a published document: released packages and release notes link
+  to its path. Add new guides next to it instead.
 - Every new consumer document is added to the index.
 
 ### Project skills
@@ -64,16 +74,22 @@ with `${CLAUDE_PROJECT_DIR}`. CONTRIBUTING lists every skill in its
 Keep this order; omit a section only when it does not apply:
 
 1. `# <package name>`.
-2. Badges, one per line: npm version (`latest`), npm version for the
-   prerelease dist-tag the project publishes (`next` or `canary`, check
-   `publish.yml`), CI workflow status, license.
+2. Badges on a single line, separated by spaces, so they sit side by side and
+   wrap on narrow screens (Markdown viewers that treat line breaks as `<br>`
+   would stack badges written one per line): npm version (`latest`), npm
+   version for the prerelease dist-tag the project publishes (`next` or
+   `canary`, check `publish.yml`) only while prereleases are current, CI
+   workflow status, license. Remove the prerelease badge after the stable
+   release, because the tag then points at an older version.
 3. One-paragraph description, then notes such as prerelease status or a
    link to the sibling project.
 4. `## Key features`: 4–7 bold-led bullets.
 5. `## Documentation`: the docs index first, then main guides, changelog
    and other key references.
 6. Installation and requirements.
-7. Usage sections for the project (modes, controls, flags, API).
+7. A short quick start, then a link to the full guides. Keep the README
+   around 100–150 lines; detailed usage belongs in `docs/` guides. A small
+   project may keep short usage sections (controls, flags) in the README.
 8. `## Contributing`: CONTRIBUTING, ARCHITECTURE (when present), Code of
    Conduct and security policy.
 9. `## Related` (optional): the sibling project.
@@ -82,10 +98,7 @@ Keep this order; omit a section only when it does not apply:
 Badge URLs:
 
 ```md
-[![npm](https://img.shields.io/npm/v/<pkg>?label=npm)](https://www.npmjs.com/package/<pkg>)
-[![npm <tag>](https://img.shields.io/npm/v/<pkg>/<tag>?label=<tag>)](https://www.npmjs.com/package/<pkg>?activeTab=versions)
-[![CI](https://github.com/<owner>/<repo>/actions/workflows/ci.yml/badge.svg)](https://github.com/<owner>/<repo>/actions/workflows/ci.yml)
-[![License: ISC](https://img.shields.io/badge/License-ISC-blue.svg)](LICENSE)
+[![npm](https://img.shields.io/npm/v/<pkg>?label=npm)](https://www.npmjs.com/package/<pkg>) [![npm <tag>](https://img.shields.io/npm/v/<pkg>/<tag>?label=<tag>)](https://www.npmjs.com/package/<pkg>?activeTab=versions) [![CI](https://github.com/<owner>/<repo>/actions/workflows/ci.yml/badge.svg)](https://github.com/<owner>/<repo>/actions/workflows/ci.yml) [![License: ISC](https://img.shields.io/badge/License-ISC-blue.svg)](LICENSE)
 ```
 
 ## 3. Package metadata
@@ -102,9 +115,20 @@ Badge URLs:
 - Moving a file: update every reference
   (`grep -rn "<old path>" --exclude-dir=node_modules .`).
 - Check that relative links and README anchors resolve.
-- Run `git diff --check`, including new files (`git add -N` first, then
-  `git reset`). After `package.json` changes, run `yarn lint` and
-  `yarn package:check`.
+- Check whitespace without touching the index, so a contributor's staged
+  selection is kept. `git diff --check` covers unstaged changes and
+  `git diff --cached --check` staged ones. Untracked files need a separate
+  check; NUL-delimited names and `--` keep unusual file names intact:
+
+  ```sh
+  git diff --check
+  git diff --cached --check
+  git ls-files -z --others --exclude-standard | while IFS= read -r -d '' file; do
+    git diff --no-index --check -- /dev/null "$file" # Prints problems; exit 1 only means "new file".
+  done
+  ```
+
+  After `package.json` changes, run `yarn lint` and `yarn package:check`.
 - Report what changed, what still needs the maintainer (for example enabling
   private vulnerability reporting in the repository settings), and any
   differences between the two repositories that the standard does not settle.

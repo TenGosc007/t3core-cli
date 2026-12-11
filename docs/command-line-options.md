@@ -1,0 +1,58 @@
+# Command-line options
+
+This guide lists the flags of the `t3core-cli` command and the settings they
+override, explains how flags and saved settings combine, and shows where the
+settings are stored. `t3core-cli --help` prints the same flags.
+
+## CLI flags
+
+```bash
+t3core-cli [options]
+```
+
+- `--screen` — initial screen to show (`home`, `settings`, `gameMode`, `difficulty`, `firstPlayer`, `game`, `about`). Case and separators are ignored, so `game-mode` also works. Unknown values open `home`. Setup screens opened this way assume Player vs AI at normal difficulty, and `game` starts Player vs Player. Defaults to `home`.
+- `--sound` — enable or disable sound (`true`/`false`). Defaults to `true`.
+- `--arrowNav` — enable or disable arrow-key navigation (`true`/`false`). Defaults to `true`.
+- `--showHistory` — enable or disable the game history feature (`true`/`false`). Defaults to `false`.
+- `--mobile` — mobile mode, disables arrow-key navigation.
+- `--help` and `--version` — print the usage or the installed version and exit.
+
+Examples:
+
+```bash
+t3core-cli --screen=gameMode
+t3core-cli --screen=settings
+t3core-cli --sound=false --arrowNav=false --showHistory=true
+t3core-cli --mobile
+```
+
+## Settings
+
+The Settings screen has three toggles and a reset command:
+
+| Setting | Flag | Default | Effect |
+| --- | --- | --- | --- |
+| **Sound** | `--sound` | on | Rings the terminal bell on screen changes, moves and rejected input. |
+| **Use Arrow Keys** | `--arrowNav`, `--mobile` | on | Arrow keys and `Enter` instead of a typed-number prompt. |
+| **Show Game History** | `--showHistory` | off | Enables the `h` key and the move history on the board. |
+
+**Reset to default** restores the defaults above and saves them.
+
+Flags change the settings for the current run only; they are not saved. A
+toggle in the Settings screen saves all current values, including those set
+by flags.
+
+The settings file is `config.json` in the `t3core-cli-nodejs` folder of your
+configuration directory:
+
+| System | Location |
+| --- | --- |
+| macOS | `~/Library/Preferences/t3core-cli-nodejs/config.json` |
+| Linux | `$XDG_CONFIG_HOME/t3core-cli-nodejs/config.json`, by default `~/.config/t3core-cli-nodejs/config.json` |
+| Windows | `%APPDATA%\t3core-cli-nodejs\Config\config.json` |
+
+## Next steps
+
+- [Play a game](play-a-game.md): the keys each setting affects.
+- [Troubleshooting](troubleshooting.md): reset the settings and fix input
+  problems.

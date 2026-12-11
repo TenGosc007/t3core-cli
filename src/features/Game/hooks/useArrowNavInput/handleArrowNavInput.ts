@@ -16,12 +16,12 @@ type Commands = Pick<
 
 const isConfirm = (input: string, key: Key) => key.return || input === " ";
 
-export const handleInteractionKeys = (input: string, commands: Commands) => {
+const handleInteractionKeys = (input: string, commands: Commands) => {
   if (input === INTERACTION_KEYS.INFO) commands.toggleInfo();
   if (input === INTERACTION_KEYS.HISTORY) commands.toggleHistory();
 };
 
-export const handleHistoryNav = (
+const handleHistoryNav = (
   input: string,
   key: Key,
   ui: UIState,
@@ -33,7 +33,7 @@ export const handleHistoryNav = (
     return commands.resumeFromHistory(ui.historySelectedIndex);
 };
 
-export const handleBoardNav = (
+const handleBoardNav = (
   input: string,
   key: Key,
   ui: UIState,

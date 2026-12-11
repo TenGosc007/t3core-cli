@@ -1,57 +1,49 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  commandInputSchema,
-  gameInputSchema,
-  getGameInputSchema,
-} from "@/features/Game/validation/gameInputSchema";
+import { getGameInputSchema } from "@/features/Game/validation/gameInputSchema";
 import { historyInputSchema } from "@/features/Game/validation/historyInputSchema";
 import { settingsInputSchema } from "@/features/Settings/validation/settingsInputSchema";
 
-describe("gameInputSchema", () => {
-  it("accepts numbers 1-9", () => {
-    for (let i = 1; i <= 9; i++) {
-      expect(gameInputSchema.safeParse(i).success).toBe(true);
-    }
-  });
-
-  it("accepts string numbers", () => {
-    expect(gameInputSchema.safeParse("5").success).toBe(true);
-  });
-
-  it("accepts 'i' and 'h'", () => {
-    expect(gameInputSchema.safeParse("i").success).toBe(true);
-    expect(gameInputSchema.safeParse("h").success).toBe(true);
-  });
-
-  it("rejects 0 and 10", () => {
-    expect(gameInputSchema.safeParse(0).success).toBe(false);
-    expect(gameInputSchema.safeParse(10).success).toBe(false);
-  });
-
-  it("rejects other letters", () => {
-    expect(gameInputSchema.safeParse("x").success).toBe(false);
-  });
-});
-
-describe("commandInputSchema", () => {
-  it("accepts 'i' and 'h'", () => {
-    expect(commandInputSchema.safeParse("i").success).toBe(true);
-    expect(commandInputSchema.safeParse("h").success).toBe(true);
-  });
-
-  it("rejects field numbers", () => {
-    expect(commandInputSchema.safeParse("5").success).toBe(false);
-  });
-});
-
 describe("getGameInputSchema", () => {
-  it("accepts field numbers while the user plays", () => {
-    expect(getGameInputSchema(true)).toBe(gameInputSchema);
+  describe("while the user plays", () => {
+    const schema = getGameInputSchema(true);
+
+    it("accepts numbers 1-9", () => {
+      for (let i = 1; i <= 9; i++) {
+        expect(schema.safeParse(i).success).toBe(true);
+      }
+    });
+
+    it("accepts string numbers", () => {
+      expect(schema.safeParse("5").success).toBe(true);
+    });
+
+    it("accepts 'i' and 'h'", () => {
+      expect(schema.safeParse("i").success).toBe(true);
+      expect(schema.safeParse("h").success).toBe(true);
+    });
+
+    it("rejects 0 and 10", () => {
+      expect(schema.safeParse(0).success).toBe(false);
+      expect(schema.safeParse(10).success).toBe(false);
+    });
+
+    it("rejects other letters", () => {
+      expect(schema.safeParse("x").success).toBe(false);
+    });
   });
 
-  it("accepts only commands while the user watches", () => {
-    expect(getGameInputSchema(false)).toBe(commandInputSchema);
+  describe("while the user watches", () => {
+    const schema = getGameInputSchema(false);
+
+    it("accepts 'i' and 'h'", () => {
+      expect(schema.safeParse("i").success).toBe(true);
+      expect(schema.safeParse("h").success).toBe(true);
+    });
+
+    it("rejects field numbers", () => {
+      expect(schema.safeParse("5").success).toBe(false);
+    });
   });
 });
 

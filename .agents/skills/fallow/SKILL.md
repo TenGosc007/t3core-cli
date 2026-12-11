@@ -11,11 +11,12 @@ Follow the [official skill bundled with the installed Fallow version](../../../n
 
 `t3core-cli` ships a command, not a library. The root
 [`index.ts`](../../../index.ts) is its only runtime entry point, so an export
-that nothing in `index.ts`, `src`, `tests`, or `scripts` reaches has no outside
-consumers. Before deleting a reported file, export, or dependency, confirm the
+that nothing in `index.ts`, `src` (including `src/tests`), or `scripts`
+reaches has no outside consumers. Before deleting a reported file, export, or dependency, confirm the
 finding with `--trace` or `--trace-dependency`, and check scripts and tooling
 configuration that Fallow might not trace.
 
 Use `yarn fallow` for the release health check. Run `yarn test:coverage` first
-so that it reads current Vitest coverage. Run other analyses on demand and keep
-`release:check` on the existing health command.
+so that it reads current Vitest coverage. `yarn fallow:dead-code` reports
+code that only tests use; CI and `release:check` run both. Run other analyses
+on demand and keep `release:check` on these commands.
