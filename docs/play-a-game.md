@@ -16,6 +16,8 @@ Choosing **New Game** opens the game mode screen:
 - **AI vs AI** — choose the difficulty of both AI players, then watch them
   play one move at a time.
 
+![Game mode screen](img/game-mode.png)
+
 Difficulty levels:
 
 - **Easy** — takes a winning move, but misses your threats.
@@ -23,7 +25,10 @@ Difficulty levels:
 - **Hard** — looks several moves ahead; still beatable.
 
 Who starts: **You** (you play `O`), **AI** (the AI plays `O`, you play `X`) or
-**Random**. `O` always moves first.
+**Random**. `O` always moves first. The line at the top of each setup screen
+shows the steps so far.
+
+![Who starts screen](img/who-starts.png)
 
 On each screen, type the option number, or use `↑`/`↓` and `Enter` when
 arrow-key navigation is enabled. `q` or `Esc` returns to the previous screen.
@@ -38,7 +43,14 @@ arrow-key navigation is enabled. `q` or `Esc` returns to the previous screen.
 - Press `i` to show or hide game info.
 - Press `q` or `Esc` to return to the previous setup screen.
 
-When the game ends, press `Enter` to play again or `q` to go back.
+When the game ends, the winning line is highlighted. Press `Enter` to play
+again or `q` to go back.
+
+![A won game against the AI](img/gamev2.png)
+
+Move history previews the selected position on the board:
+
+![Move history](img/history.png)
 
 ## Next steps
 

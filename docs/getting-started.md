@@ -35,6 +35,8 @@ t3core-cli --version
 
 ## Play a first game
 
+![Home menu](img/menuv2.png)
+
 1. On the home screen, choose **New Game**.
 2. Choose a game mode: **Player vs Player**, **Player vs AI** or **AI vs AI**.
 3. For a game against the AI, choose the difficulty, then who starts.
