@@ -6,3 +6,4 @@ package-lock.json
 .devin/
 .DS_Store
 coverage
+plans/

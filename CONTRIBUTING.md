@@ -1,59 +1,100 @@
 # Contributing to t3core-cli
 
-## Setup
+Read [ARCHITECTURE.md](ARCHITECTURE.md) for module boundaries, data flow,
+input handling, navigation and settings. Automated coding agents also follow
+[AGENTS.md](AGENTS.md).
 
-Install the Node.js version pinned in [`.nvmrc`](.nvmrc). Corepack selects
-Yarn Classic from `packageManager` in [`package.json`](package.json). If
-you use nvm, run these commands from the repository root:
+## Development environment
+
+Use the versions pinned in the repository:
+
+| Tool | Version | Source of truth |
+| --- | --- | --- |
+| Node.js | `22.23.5` | [`.nvmrc`](.nvmrc) |
+| Yarn Classic | `1.22.22` | `packageManager` in [`package.json`](package.json) |
+
+CI and the publication workflow read `.nvmrc` and enable Corepack so Yarn
+follows the version in `packageManager`. With
+[nvm](https://github.com/nvm-sh/nvm) installed, run these commands from the
+repository root:
 
 ```bash
 nvm install
 nvm use
 corepack enable
+yarn --version
 yarn install --frozen-lockfile
 yarn hooks:install
 yarn start
 ```
 
+`nvm install` and `nvm use` read `.nvmrc`. Corepack is included with the
+pinned Node.js distribution and selects Yarn `1.22.22` for this project.
+The `yarn --version` command should print `1.22.22`.
+
 The pinned Node.js version is for development and CI. The npm package's
-minimum runtime is declared in `engines.node`. Keep the Yarn Classic
+minimum runtime is declared in `engines.node`; see
+[Users and maintainers](#users-and-maintainers). Keep the Yarn Classic
 lockfile and commit it with changes to dependencies.
 
-## Verification
+`yarn start` and `yarn dev` set `NODE_ENV=development`. This loads React's
+development build, where the app's `StrictMode` renders twice and re-runs
+effects to expose impure code and missing cleanup. The installed
+command defaults `NODE_ENV` to `production` in [`index.ts`](index.ts)
+before React loads. Keep the app behind the dynamic import there: bundlers
+hoist static imports above it.
 
-```bash
-yarn lint
-yarn ts:check
-yarn test:run
-yarn package:check
-```
+## Editor settings and GitHub templates
 
-Use `yarn test` for watch mode or `yarn test:run <path>` for a specific
-suite. To refresh the coverage that Fallow uses, run `yarn test:coverage`
-before `yarn fallow`. `yarn release:check` runs lint, TypeScript checks,
-tests with coverage, Fallow, and the package check in order, stopping on
-the first failure.
+[`.editorconfig`](.editorconfig) defines UTF-8, LF line endings, two-space
+indentation, a final newline, and trimming of trailing whitespace. Markdown
+retains trailing spaces because two spaces can represent an intentional
+line break. Enable EditorConfig support in your editor to apply these settings.
 
-The release and hook integration tests in `scripts/*.test.mjs` use
-temporary Git repositories and require Git. Hook tests install Lefthook
-there and create commits to check accepted and rejected messages and
-staged-file handling. Their commits and release tags stay in those
-temporary repositories.
+Use the [bug report form](.github/ISSUE_TEMPLATE/bug_report.yml) for a
+reproducible problem and include the installed version, environment
+(Node.js, operating system and terminal), steps to reproduce, and
+expected/actual behavior. The
+[feature request form](.github/ISSUE_TEMPLATE/feature_request.yml) asks for
+the use case, proposed behavior, alternatives, and compatibility concerns.
 
-`yarn package:check` runs on macOS and Linux. It builds the bundle via
-`npm pack` and the `prepack` hook, installs the archive in a temporary
-directory, and calls the installed `t3core-cli` with `--help` and
-`--version`. The check needs npm registry access to install runtime
-dependencies. Publication passes its existing archive to
-`yarn package:check <archive>` and publishes that checked file. For interactive
-changes, exercise the affected path in a real terminal and record the
-screen and key sequence in the PR.
+The [pull request template](.github/PULL_REQUEST_TEMPLATE.md) covers the
+effect on players, compatibility and migration, verification results, and
+documentation updates. Mark checks you ran and explain skipped ones; use a
+Conventional Commit PR title as described below. For interactive changes,
+exercise the affected path in a real terminal and record the screen and key
+sequence in the PR.
 
-Use the [PR template](.github/PULL_REQUEST_TEMPLATE.md) to report
-user-visible changes and checks. Report problems with the
-[bug report form](.github/ISSUE_TEMPLATE/bug_report.yml) and propose changes
-with the [feature request form](.github/ISSUE_TEMPLATE/feature_request.yml).
-See [Publishing to npm](.github/PUBLISHING.md) for the release process.
+Report vulnerabilities privately as described in the
+[security policy](SECURITY.md), never in a public issue. Participation in
+issues, pull requests and discussions follows the
+[Code of Conduct](CODE_OF_CONDUCT.md).
+
+Keep the [README](README.md) short: features, installation, a quick start,
+short controls and flags summaries, and links. Detailed user documentation
+belongs in task-oriented guides in [`docs/`](docs/README.md); add each new
+guide to the documentation index and images to `docs/img/`.
+
+## Project skills
+
+| Skill | Use it to |
+| --- | --- |
+| [`cli-contract-review`](.agents/skills/cli-contract-review/SKILL.md) | Review changes to the installed command, flags, exit status, startup defaults, or saved settings. |
+| [`cli-input-regression`](.agents/skills/cli-input-regression/SKILL.md) | Reproduce and test terminal keyboard, menu, navigation, and history bugs. |
+| [`cli-architecture-review`](.agents/skills/cli-architecture-review/SKILL.md) | Review module responsibilities, design patterns, and dependency direction for a structural change. |
+| [`fallow`](.agents/skills/fallow/SKILL.md) | Investigate code health, unused code, duplication, and import cycles with the pinned Fallow version. |
+| [`pr-description`](.agents/skills/pr-description/SKILL.md) | Draft an English Conventional Commit title and PR description from the current branch and the PR template. |
+| [`cli-docs`](.agents/skills/cli-docs/SKILL.md) | Write or update documentation for a change, or audit the README, guides and help text against the code. |
+| [`repo-structure`](.agents/skills/repo-structure/SKILL.md) | Audit or align the repository layout, README, docs index and community files with the standard shared with t3core. |
+
+In Codex, mention the skill with `$`, e.g. `$cli-contract-review`. In Claude
+Code, use `/`, e.g. `/cli-contract-review`. For a PR draft with verification,
+use `$pr-description main --run-checks` or `/pr-description main --run-checks`.
+Without `--run-checks`, the skill validates the title but skips project
+verification. It drafts text only and does not open a PR.
+
+Edit workflow instructions in `.agents/skills`; the `.claude/skills` entries
+delegate to those same files.
 
 ## Local Git checks and commit messages
 
@@ -85,8 +126,9 @@ Supported types are `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`,
 `refactor`, `revert`, `style`, and `test`. Use a lowercase initial word in
 the description, omit its trailing period, and keep the header within
 100 characters. Describe required migrations in a `BREAKING CHANGE:` footer
-when applicable. The release tooling generates [CHANGELOG.md](CHANGELOG.md)
-from these messages.
+when applicable; see the [CLI contract checklist](#cli-contract-and-compatibility).
+The release tooling generates [CHANGELOG.md](CHANGELOG.md) from these
+messages.
 
 CI still runs the complete checks independently of local hooks. On pull
 requests it also checks the PR title with commitlint, including after title
@@ -99,13 +141,131 @@ title manually:
 printf '%s\n' 'fix(game): keep the cursor on the selected cell' | yarn commitlint:pr
 ```
 
-## Project skills
+## Verify changes
 
-| Skill | Use it to |
-| --- | --- |
-| [`pr-description`](.agents/skills/pr-description/SKILL.md) | Draft an English PR title and description from the current branch. |
-| [`cli-input-regression`](.agents/skills/cli-input-regression/SKILL.md) | Reproduce terminal keyboard and navigation bugs. |
-| [`cli-contract-review`](.agents/skills/cli-contract-review/SKILL.md) | Review changes to the installed command, flags, or settings. |
+```bash
+yarn lint
+yarn docs:check
+yarn ts:check
+yarn test:run
+yarn package:check
+```
 
-The instructions live in `.agents/skills`. The entries in
-`.claude/skills` point to those instructions.
+Use `yarn test` for watch mode or `yarn test:run <path>` for a specific
+suite. Both run two Vitest projects: `cli`, the game's tests in `src/tests`,
+which take under a second, and `tooling`, the Git hook and release tests in
+`scripts`, which take most of the run. Use `yarn test:cli --run` while working
+on the game; run the full suite before opening a pull request.
+To refresh the coverage that Fallow uses, run `yarn test:coverage` before
+`yarn fallow`. `yarn fallow:dead-code` reports code that only tests use.
+`yarn release:check` runs lint, the documentation check, TypeScript checks,
+tests with coverage, Fallow health, the dead-code check and the package check
+in order, stopping on the first failure. CI and local checks use the exact
+Fallow version declared in `package.json`. Fallow skips estimated CRAP
+findings for `src/tests/**/*.test.ts` and still checks their cyclomatic and
+cognitive complexity.
+
+The release and hook integration tests in `scripts/*.test.mjs` use
+temporary Git repositories and require Git. Hook tests install Lefthook
+there and create commits to check accepted and rejected messages and
+staged-file handling. Their commits and release tags stay in those
+temporary repositories.
+
+`yarn package:check` runs on macOS and Linux. It builds the bundle via
+`npm pack` and the `prepack` hook, installs the archive in a temporary
+directory, and calls the installed `t3core-cli` with `--help` and
+`--version`. The check needs npm registry access to install runtime
+dependencies. Publication passes its existing archive to
+`yarn package:check <archive>` and publishes that checked file.
+
+For documentation-only changes, check claims against the implementation,
+run changed commands, and run `yarn docs:check` and `git diff --check`.
+`yarn docs:check` verifies relative links and heading anchors in the root
+documents, `.github/PUBLISHING.md` and `docs/`. CI and `release:check` run
+it. Code checks are needed when the change also modifies behavior, types, or
+configuration. The [`cli-docs`](.agents/skills/cli-docs/SKILL.md) skill lists
+which documents each kind of change touches.
+
+### What to test and where
+
+Tests protect behavior that players rely on; keep each behavior asserted in
+one place. Vitest tests live in [`src/tests`](src/tests) and mirror `src/`
+(components, features, hooks, navigation, services, utils), with shared
+helpers in `src/tests/helpers` and console output silenced in
+[`src/tests/setup.ts`](src/tests/setup.ts).
+
+- Keep decisions in pure functions (`handleArrowNavInput`, `shouldGoBack`,
+  `handleExitInput`, reducers, schemas) and test them through the function
+  the app calls, not through the private helpers behind it; reuse
+  [`makeKey`](src/tests/helpers/makeKey.ts) for key handlers. Test hooks and
+  components where their wiring matters.
+- Test game behavior through the [engine adapter](src/features/Game/engine/gameEngine.ts),
+  not through t3core internals.
+- Test settings through `useSettingsStore` with the settings repository
+  mocked by `vi.mock`; never write to the user's real settings file.
+- Control timing with fake timers or deferred promises, never with sleeps.
+- Remove code together with its tests when only tests use it, and do not
+  export a helper only so a test can reach it; CI runs `yarn fallow:dead-code`
+  to catch both.
+- A regression test must fail before the fix. Find the closest suite with the
+  [`cli-input-regression`](.agents/skills/cli-input-regression/SKILL.md) map
+  before adding a file.
+
+`yarn package:check` is the end-to-end layer for the installed command.
+Behavior that depends on Ink dispatch, focus or a TTY still needs a check in a
+real terminal.
+
+## CLI contract and compatibility
+
+Use this checklist for changes to the installed command, flags, defaults,
+keyboard controls, saved settings and supported Node.js versions:
+
+1. Update the implementation and the help text in
+   [`src/utils/cli.ts`](src/utils/cli.ts).
+2. Add regression tests for changed behavior. Startup flags and saved
+   settings are covered by the app initialization and settings store tests.
+   Run `yarn package:check` for changes to the command, flags, dependencies
+   or packaging.
+3. Update the [README](README.md) and the [guides](docs/README.md) in the same
+   change. Update [ARCHITECTURE.md](ARCHITECTURE.md) when module
+   responsibilities, dependency direction, or data flow change.
+4. For an incompatible change, such as a removed or renamed flag, a changed
+   default or key, settings that a new version cannot read, or a higher
+   `engines.node`, describe who is affected, the previous and replacement
+   usage, and the required steps.
+5. Use Conventional Commits for changes that reach `main`. Mark incompatible
+   changes with `!` or a `BREAKING CHANGE:` footer and describe the required
+   migration. The release tooling generates [CHANGELOG.md](CHANGELOG.md)
+   from commit messages; release preparation sets the version. See
+   [Publishing to npm](.github/PUBLISHING.md#conventional-commits).
+
+Write code comments and new developer documentation in English; preserve
+the language and formatting of existing documents.
+
+## Package output
+
+[tsup](tsup.config.ts) bundles [`index.ts`](index.ts) into minified ESM for
+Node.js 22, with code splitting so `index.ts` sets `NODE_ENV` before the app
+loads; `conf` stays external. The package publishes only `dist/*.js` and
+exposes the `t3core-cli` command through `bin`.
+
+`npm pack` and `npm publish` build through `prepack` so a missing or stale
+`dist` is refreshed before packaging. There is no `prepare` hook: installing
+the published package uses the included build and does not require
+development tools. Git checkouts need dependencies installed and `yarn build`
+before running `dist/index.js`.
+
+## Users and maintainers
+
+The published package declares its minimum Node.js version in `engines.node`.
+That declaration describes users of the installed command. Raise it only in a
+major release, and describe the change as breaking. The pinned Node.js and
+Yarn versions above describe contributors, CI, and release tooling; users do
+not need to install this project's development tools.
+
+To update the development environment, change `.nvmrc` or `packageManager`
+as appropriate, update this guide, and verify installation and the quality
+checks with those versions. Both workflows follow `.nvmrc` automatically.
+
+See [Publishing to npm](.github/PUBLISHING.md) for release preparation,
+GitHub authentication, prereleases, and publication.

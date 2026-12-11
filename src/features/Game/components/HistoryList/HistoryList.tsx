@@ -1,39 +1,32 @@
+import type { HistoryEntry } from "../../engine/gameEngine";
+
 import { Text } from "ink";
-import { useMemo } from "react";
 
 import { NavList } from "@/components/NavList";
 import { useSettingsArrowNav } from "@/services/settings";
 
+import { getHistoryEntryLabel } from "./getHistoryEntryLabel";
+
 type Props = {
-  movesCount: number;
+  entries: readonly HistoryEntry[];
   selectedIndex?: number;
 };
 
-export const HistoryList = ({ movesCount, selectedIndex = 0 }: Props) => {
+export const HistoryList = ({ entries, selectedIndex = 0 }: Props) => {
   const arrowNav = useSettingsArrowNav();
-  const moves = useHistoryMoves(movesCount);
+  const lastIndex = entries.length - 1;
 
   return (
     <NavList
       style={{ marginLeft: -2 }}
-      data={moves}
-      keyExtractor={(item) => item}
+      data={entries}
+      keyExtractor={(entry) => entry.ply}
       arrowNav={arrowNav}
       selectedIndex={selectedIndex}
       numberOffset={0}
-      renderItem={(item) => <Text>{item}</Text>}
+      renderItem={(entry, index) => (
+        <Text>{getHistoryEntryLabel(entry, index === lastIndex)}</Text>
+      )}
     />
   );
-};
-
-const useHistoryMoves = (movesCount: number) => {
-  return useMemo(() => {
-    const moves = ["Start"];
-
-    for (let i = 1; i <= movesCount; i++) {
-      moves.push(`Move ${i}`);
-    }
-
-    return moves;
-  }, [movesCount]);
 };

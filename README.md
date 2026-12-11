@@ -1,77 +1,95 @@
 # t3core-cli
 
+[![npm](https://img.shields.io/npm/v/t3core-cli?label=npm)](https://www.npmjs.com/package/t3core-cli) [![npm canary](https://img.shields.io/npm/v/t3core-cli/canary?label=canary)](https://www.npmjs.com/package/t3core-cli?activeTab=versions) [![CI](https://github.com/TenGosc007/t3core-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/TenGosc007/t3core-cli/actions/workflows/ci.yml) [![License: ISC](https://img.shields.io/badge/License-ISC-blue.svg)](LICENSE)
+
 Interactive Tic Tac Toe game for your terminal, powered by [t3core](https://github.com/TenGosc007/t3core).
 
-## Play instantly — no installation needed
+> Looking for the game engine? See [t3core](https://github.com/TenGosc007/t3core).
+
+![Menu](docs/img/menuv2.png)
+![Game](docs/img/gamev2.png)
+
+## Key features
+
+- **Three game modes**: Player vs Player on one terminal, Player vs AI with
+  three difficulty levels and a choice of who starts, or AI vs AI to watch.
+- **Keyboard control**: field numbers, or optional arrow-key navigation in
+  interactive terminals.
+- **Move history**: board preview and rollback to an earlier position (opt-in).
+- **Styled board**: colored symbols, the winning line highlighted, and an
+  optional game info panel.
+- **Settings**: sound, navigation and history toggles with reset to
+  defaults; flags override them for a single run.
+- **Menus and prompts**: home menu, settings and About screens, play-again
+  and exit confirmations.
+- **CLI flags**: override settings and choose the initial screen.
+
+## Documentation
+
+- [Documentation index](docs/README.md): all guides and references.
+- [Getting started](docs/getting-started.md): requirements, running the game and a first game.
+- [Play a game](docs/play-a-game.md): game modes, difficulty, keys and move history.
+- [Command-line options](docs/command-line-options.md): flags, settings and where they are saved.
+- [Troubleshooting](docs/troubleshooting.md): common problems and their fixes.
+- [Changelog](CHANGELOG.md): release notes generated from commit messages.
+
+## Installation
+
+Play instantly, with no installation needed:
 
 ```bash
 npx t3core-cli
 ```
 
-## Or install globally
+Or install the command globally:
 
 ```bash
 npm install -g t3core-cli
 t3core-cli
 ```
 
-## Screenshots
+Requires Node.js 22.22.0 or newer and an interactive terminal.
 
-![Menu](docs/menuv2.png)
-![Game](docs/gamev2.png)
+## Quick start
 
-## Features
+1. Run `npx t3core-cli` and choose **New Game**.
+2. Pick **Player vs Player**, **Player vs AI** or **AI vs AI**; against the AI,
+   choose the difficulty and who starts.
+3. Choose a field with the arrow keys and press `Enter`. With arrow-key
+   navigation disabled (`--arrowNav=false` or `--mobile`), enter a field
+   number from `1` to `9` instead.
 
-- Two-player Tic Tac Toe in the terminal
-- Interactive menu with settings and an About screen
-- Optional arrow-key navigation in interactive terminals
-- Colored symbols and styled board
-- Sound toggle, game history toggle, and reset-to-default settings
-- Move history view with navigation and rollback support (opt-in via settings)
-- Optional game info panel
-- Win and draw detection
-- Play again prompt
-- Exit confirmation prompt on the home screen
-- CLI flags for overriding settings and choosing the initial screen
+Continue with [Getting started](docs/getting-started.md) for the full walkthrough.
 
 ## Controls
 
-### Game
+- Arrow keys choose a field and `Enter` places the move. With arrow-key
+  navigation disabled, enter a field number from `1` to `9`.
+- `h` shows or hides move history (when Show Game History is enabled), and
+  `i` shows or hides game info.
+- `q` or `Esc` returns to the previous screen; `q` on the home screen asks
+  whether to quit.
 
-- Enter a field number from `1` to `9` to place a move.
-- When arrow-key navigation is enabled, use arrow keys to choose a field and `Enter` to confirm.
-- Press `h` to show or hide move history after at least one move (only when Show Game History is enabled).
-- In history mode, use `↑`/`↓` to navigate moves and `Enter` to roll back to the selected move. Enter `0` to start from the beginning.
-- Press `i` to show or hide game info.
-- Press `q` or `Esc` to return to the main menu.
+See [Play a game](docs/play-a-game.md) for every mode and key.
 
 ## CLI flags
 
 ```bash
-t3core-cli [options]
-```
-
-- `--screen` — initial screen to show (`home`, `settings`, `game`, `about`). Defaults to `home`.
-- `--sound` — enable or disable sound (`true`/`false`). Defaults to `true`.
-- `--arrowNav` — enable or disable arrow-key navigation (`true`/`false`). Defaults to `true`.
-- `--showHistory` — enable or disable the game history feature (`true`/`false`). Defaults to `false`.
-- `--mobile` — mobile mode, disables arrow-key navigation.
-
-Examples:
-
-```bash
-t3core-cli --screen=settings
+t3core-cli --screen=gameMode
 t3core-cli --sound=false --arrowNav=false --showHistory=true
 t3core-cli --mobile
 ```
 
-## Requirements
-
-- Node.js >= 22.22.0
+Flags: `--screen`, `--sound`, `--arrowNav`, `--showHistory` and `--mobile`.
+Run `t3core-cli --help`, or see [Command-line options](docs/command-line-options.md)
+for values, defaults and saved settings.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for local setup and verification.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for local setup and verification, and
+[ARCHITECTURE.md](ARCHITECTURE.md) for module responsibilities. Please follow
+the [Code of Conduct](CODE_OF_CONDUCT.md) and report vulnerabilities as
+described in the [security policy](SECURITY.md), not in public issues.
 
 ## Related
 
@@ -79,4 +97,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for local setup and verification.
 
 ## License
 
-[ISC](LICENSE)
+t3core-cli is licensed under the [ISC License](LICENSE).

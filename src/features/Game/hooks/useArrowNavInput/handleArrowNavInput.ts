@@ -9,19 +9,19 @@ type Commands = Pick<
   | "toggleInfo"
   | "toggleHistory"
   | "navigateHistory"
-  | "backToMove"
+  | "resumeFromHistory"
   | "navigate"
   | "makeMove"
 >;
 
 const isConfirm = (input: string, key: Key) => key.return || input === " ";
 
-export const handleInteractionKeys = (input: string, commands: Commands) => {
+const handleInteractionKeys = (input: string, commands: Commands) => {
   if (input === INTERACTION_KEYS.INFO) commands.toggleInfo();
   if (input === INTERACTION_KEYS.HISTORY) commands.toggleHistory();
 };
 
-export const handleHistoryNav = (
+const handleHistoryNav = (
   input: string,
   key: Key,
   ui: UIState,
@@ -30,10 +30,10 @@ export const handleHistoryNav = (
   if (key.upArrow) return commands.navigateHistory("up");
   if (key.downArrow) return commands.navigateHistory("down");
   if (isConfirm(input, key))
-    return commands.backToMove(ui.historySelectedIndex);
+    return commands.resumeFromHistory(ui.historySelectedIndex);
 };
 
-export const handleBoardNav = (
+const handleBoardNav = (
   input: string,
   key: Key,
   ui: UIState,
@@ -46,13 +46,19 @@ export const handleBoardNav = (
   if (isConfirm(input, key)) commands.makeMove(ui.selectedCell);
 };
 
+/**
+ * @param isBoardActive - False once the game has ended, so Enter is left to
+ *   the game-end footer instead of the board.
+ */
 export const handleArrowNavInput = (
   input: string,
   key: Key,
   ui: UIState,
   commands: Commands,
+  isBoardActive = true,
 ) => {
   handleInteractionKeys(input, commands);
   if (ui.historyMode) return handleHistoryNav(input, key, ui, commands);
-  handleBoardNav(input, key, ui, commands);
+
+  if (isBoardActive) handleBoardNav(input, key, ui, commands);
 };

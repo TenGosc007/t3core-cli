@@ -1,12 +1,8 @@
 #!/usr/bin/env node
-import { render } from "ink";
-import { createElement } from "react";
+// React selects its development or production build from NODE_ENV when it is
+// first loaded. Default to production before any React import runs; the
+// development scripts set NODE_ENV=development explicitly. The app is
+// imported dynamically because bundlers hoist static imports above this line.
+process.env.NODE_ENV ??= "production";
 
-import { App } from "./src/App";
-import { appInit } from "./src/utils/appInit";
-import { getInitialScreen } from "./src/utils/cli";
-
-console.clear();
-appInit();
-
-render(createElement(App, { initialScreen: getInitialScreen() }));
+void import("./src/main");

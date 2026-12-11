@@ -12,18 +12,19 @@ when a global shortcut overlaps with a screen-specific action.
 
 Start with the closest existing suite:
 
-- Use [menu](../../../tests/unit/features/Menu/hooks/handleMenuInput.test.ts)
-  or [settings](../../../tests/unit/features/Settings/hooks/handleSettingsInput.test.ts)
-  for inactive lists, selection, and arrow navigation.
-- Use [game controls](../../../tests/unit/features/Game/hooks/handleArrowNavInput.test.ts)
-  and [history state](../../../tests/unit/features/Game/reducers/gameReducer.test.ts)
+- Use [menu options](../../../src/tests/features/Menu/menuOptions.test.ts),
+  [settings options](../../../src/tests/features/Settings/hooks/handleSettingsOption.test.ts)
+  or [option input](../../../src/tests/components/OptionList/optionInputSchema.test.ts)
+  for menus, settings toggles, and typed option numbers.
+- Use [game controls](../../../src/tests/features/Game/hooks/handleArrowNavInput.test.ts)
+  and [history state](../../../src/tests/features/Game/reducers/gameReducer.test.ts)
   for board moves, entering or leaving history, and rollback indices.
-- Use [text input](../../../tests/unit/components/TextInput/handleTextInputInput.test.ts),
-  [submission](../../../tests/unit/components/GlobalInput/validateSubmission.test.ts),
-  or [exit confirmation](../../../tests/unit/hooks/handleExitInput.test.ts)
+- Use [text input](../../../src/tests/components/TextInput/handleTextInputInput.test.ts),
+  [submission](../../../src/tests/components/GlobalInput/validateSubmission.test.ts),
+  or [exit confirmation](../../../src/tests/hooks/handleExitInput.test.ts)
   for editing, Enter, validation, or quitting.
 
-Reuse [makeKey](../../../tests/unit/helpers/makeKey.ts) for handler tests.
+Reuse [makeKey](../../../src/tests/helpers/makeKey.ts) for handler tests.
 Assert the resulting action, state, or navigation. When the bug depends on
 Ink dispatch, focus, or multiple handlers firing, verify the full sequence
 in an interactive terminal using `yarn start` and the affected flags.

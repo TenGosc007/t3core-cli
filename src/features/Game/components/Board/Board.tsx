@@ -1,4 +1,5 @@
 import type { BoardField } from "../../engine/gameEngine";
+import type { WinningLines } from "./boardAdapter";
 
 import { Box } from "ink";
 import { Fragment, useMemo } from "react";
@@ -10,13 +11,23 @@ import { Border } from "./components/Border";
 type BoardProps = {
   board: readonly BoardField[];
   selectedCell: number;
+  /** Lines to highlight; pass them only for the board they belong to. */
+  winningLines?: WinningLines;
+  /** False in history mode: the selection keeps only its brackets. */
+  highlightSelection?: boolean;
   dimColor?: boolean;
 };
 
-export const Board = ({ board, selectedCell, dimColor }: BoardProps) => {
+export const Board = ({
+  board,
+  selectedCell,
+  winningLines,
+  highlightSelection,
+  dimColor,
+}: BoardProps) => {
   const grid = useMemo(
-    () => toGrid(board, selectedCell),
-    [board, selectedCell],
+    () => toGrid(board, selectedCell, winningLines, highlightSelection),
+    [board, selectedCell, winningLines, highlightSelection],
   );
 
   return (

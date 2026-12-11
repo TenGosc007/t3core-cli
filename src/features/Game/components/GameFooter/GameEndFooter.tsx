@@ -1,19 +1,20 @@
 import { Box, Text, useInput } from "ink";
 
 type GameEndFooterProps = {
-  onSubmit: (value: string) => void;
+  message: string;
+  onConfirm: () => void;
 };
 
-export const GameEndFooter = ({ onSubmit }: GameEndFooterProps) => {
+export const GameEndFooter = ({ message, onConfirm }: GameEndFooterProps) => {
   useInput((input, key) => {
     if (key.return || input === " ") {
-      onSubmit("-1");
+      onConfirm();
     }
   });
 
   return (
     <Box padding={1} justifyContent="center">
-      <Text dimColor>Enter: play again · q: back to menu</Text>
+      <Text dimColor>{message}</Text>
     </Box>
   );
 };

@@ -1,27 +1,19 @@
 {
   "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json",
-  "entry": ["index.ts", "scripts/*.test.mjs"],
-  "ignoreDependencies": [
-    "jiti",
-    "eslint-import-resolver-typescript",
-    "tsconfig-paths",
-    "vitest",
-    "@vitest/coverage-v8",
-    "vite-tsconfig-paths",
-    "package.json"
-  ],
-  "ignorePatterns": [
-    "**/*.generated.ts",
-    "**/*.d.ts",
-    "./package.json",
-    "vitest.config.mts",
-    "coverage/**",
-    "tests/setup.ts"
-  ],
+  "entry": ["scripts/*.test.mjs"],
+  "ignoreDependencies": ["eslint-import-resolver-typescript", "vite-tsconfig-paths"],
+  "ignorePatterns": ["./package.json", "vitest.config.mts", "src/tests/setup.ts"],
   "duplicates": {
-    "minOccurrences": 3,
-    "ignore": ["**/generated/**"]
+    "minOccurrences": 3
   },
+  "overrides": [
+    {
+      "files": ["src/tests/**/*.test.ts"],
+      "rules": {
+        "complexity-crap": "off"
+      }
+    }
+  ],
   "health": {
     "coverage": "coverage/coverage-final.json",
     "ignore": ["scripts/**"]

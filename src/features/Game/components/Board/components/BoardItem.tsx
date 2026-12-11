@@ -3,34 +3,37 @@ import type { CellViewModel } from "../boardAdapter";
 import { Text } from "ink";
 import { memo } from "react";
 
-import { DEFAULT_SYMBOLS } from "../../../engine/gameEngine";
+import { SYMBOL_COLORS } from "../../../constants/gameConstants";
 
 type BoardItemProps = {
   cell: CellViewModel;
   dimColor?: boolean;
 };
 
-const getColor = (isSelected: boolean, value: CellViewModel["value"]) => {
-  if (isSelected) {
+// Empty cells hold numeric labels; occupied cells hold O or X. Brackets
+// mark the selection even when it is not highlighted.
+const getColor = ({ isHighlighted, value }: CellViewModel) => {
+  if (isHighlighted) {
     return "yellow";
   }
-  if (value === DEFAULT_SYMBOLS[0]) {
-    return "green";
-  }
-  if (value === DEFAULT_SYMBOLS[1]) {
-    return "red";
+  if (typeof value === "string") {
+    return SYMBOL_COLORS[value];
   }
   return "gray";
 };
 
 export const BoardItem = memo(({ cell, dimColor: isDim }: BoardItemProps) => {
-  const isBold =
-    cell.isSelected || DEFAULT_SYMBOLS.some((v) => v === cell.value);
-  const color = getColor(cell.isSelected, cell.value);
+  const isBold = cell.isHighlighted || typeof cell.value === "string";
+  const color = getColor(cell);
   const content = cell.isSelected ? `[${cell.value}]` : ` ${cell.value} `;
 
   return (
-    <Text bold={isBold} color={color} dimColor={isDim}>
+    <Text
+      bold={isBold}
+      color={color}
+      dimColor={isDim}
+      inverse={cell.isWinning}
+    >
       {content}
     </Text>
   );

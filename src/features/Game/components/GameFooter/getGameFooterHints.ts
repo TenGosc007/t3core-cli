@@ -1,42 +1,42 @@
 import { BOARD_LENGTH } from "../../constants/gameConstants";
 
+/**
+ * @param canSelectFields - False in AI vs AI, where the user only watches.
+ */
 export const getGameFooterHints = (
-  historyMovesCount: number,
+  historyLength: number,
   isHistoryModeOn?: boolean,
   showHistory?: boolean,
+  canSelectFields = true,
 ) => {
-  const selectHint =
-    isHistoryModeOn && showHistory
-      ? `Select previous move (0-${historyMovesCount}). 0 is start from the beginning`
-      : `Select the number of the field (1-${BOARD_LENGTH})`;
+  const isBrowsingHistory = Boolean(isHistoryModeOn && showHistory);
+
+  const selectHint = isBrowsingHistory
+    ? `Select a move to return to (0-${historyLength - 1})`
+    : canSelectFields
+      ? `Select the number of the field (1-${BOARD_LENGTH})`
+      : null;
 
   const toggleHistoryHint =
-    showHistory && historyMovesCount > 0
+    showHistory && historyLength > 1
       ? `h ${isHistoryModeOn ? "Hide" : "Show"} history`
       : null;
 
-  const exitHint = "esc Back to Menu";
+  const exitHint = "esc Back";
 
-  const hints = [
-    selectHint,
-    ...(toggleHistoryHint ? [toggleHistoryHint] : []),
-    exitHint,
-  ];
+  const hints = [selectHint, toggleHistoryHint, exitHint].filter(
+    (hint) => hint !== null,
+  );
 
-  const arrowNavHints =
-    isHistoryModeOn && showHistory
-      ? [
-          "↑↓ Navigate history",
-          ...(toggleHistoryHint ? [toggleHistoryHint] : []),
-          "Enter Select move",
-          exitHint,
-        ]
-      : [
-          "↑↓ Use arrow keys to navigate",
-          ...(toggleHistoryHint ? [toggleHistoryHint] : []),
-          "Enter to confirm\n",
-          exitHint,
-        ];
+  const navigationHints = isBrowsingHistory
+    ? ["↑↓ Navigate history", toggleHistoryHint, "Enter Select move"]
+    : canSelectFields
+      ? ["↑↓ Use arrow keys to navigate", toggleHistoryHint, "Enter to confirm\n"]
+      : [toggleHistoryHint];
+
+  const arrowNavHints = [...navigationHints, exitHint].filter(
+    (hint) => hint !== null,
+  );
 
   return { hints, arrowNavHints };
 };

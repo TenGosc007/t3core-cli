@@ -1,40 +1,60 @@
-import type { GameEngine } from "./engine/gameEngine";
 import type { GameSnapshot } from "./engine/gameEngine";
 import type { UIState } from "./reducers/gameReducer";
 
 import { Box } from "ink";
 
 import { Container } from "@/components/Container";
+import { useSettingsArrowNav } from "@/services/settings";
 
 import { Board } from "./components/Board";
+import {
+  getDisplayedBoard,
+  getSelectedCell,
+  getWinningLines,
+} from "./components/Board/boardAdapter";
 import { GameInfo } from "./components/GameInfo";
 import { GameMessages } from "./components/GameMessages";
 import { PlayerPrompt } from "./components/PlayerPrompt";
+import { getPromptedPlayer } from "./components/PlayerPrompt/getPromptedPlayer";
+import { useAIThinkingIndicator } from "./hooks/useAIThinkingIndicator";
 
 type GameProps = {
-  engine: GameEngine;
   gameState: GameSnapshot;
   ui: UIState;
 };
 
-export const Game = ({ engine, gameState, ui }: GameProps) => {
-  const isRunning = engine.isRunning;
+export const Game = ({ gameState, ui }: GameProps) => {
+  const arrowNav = useSettingsArrowNav();
+  // Typed input selects an entry directly, so only arrow navigation previews.
+  const board = getDisplayedBoard(
+    gameState,
+    ui.historyMode && arrowNav ? ui.historySelectedIndex : null,
+  );
+  const isAIThinking = useAIThinkingIndicator(gameState);
 
   return (
     <Box flexDirection="column" width="100%">
       <GameInfo showInfo={ui.showInfo} />
 
       <Container justifyContent="center" marginTop={1} paddingBottom={0}>
-        <PlayerPrompt currentPlayer={gameState.currentPlayer} />
+        <PlayerPrompt
+          player={getPromptedPlayer(gameState, isAIThinking)}
+          roles={gameState}
+          isAIThinking={isAIThinking}
+        />
         <Board
-          board={gameState.board}
-          selectedCell={ui.selectedCell}
-          dimColor={ui.historyMode}
+          board={board}
+          selectedCell={getSelectedCell(gameState, ui.selectedCell)}
+          winningLines={getWinningLines(gameState, board)}
+          highlightSelection={!ui.historyMode}
+          dimColor={ui.historyMode || isAIThinking}
         />
         <GameMessages
           gameStatus={gameState.gameStatus}
-          inputError={isRunning ? ui.inputError : null}
-          movesCount={engine.movesCount}
+          roles={gameState}
+          engineError={gameState.error}
+          inputError={ui.inputError}
+          history={gameState.history}
           isInHistoryMode={ui.historyMode}
           historySelectedIndex={ui.historySelectedIndex}
         />

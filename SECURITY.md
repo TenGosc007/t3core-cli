@@ -1,0 +1,51 @@
+# Security policy
+
+## Supported versions
+
+Security fixes target the most recent release on each npm dist-tag:
+
+| Tag | Line | Status |
+| --- | --- | --- |
+| `canary` | 2.x prereleases | Supported |
+| `latest` | 1.x | Supported until 2.0.0 is released as `latest` |
+
+Upgrade to the most recent version of your line before reporting an issue.
+
+## Reporting a vulnerability
+
+Do not report vulnerabilities in public issues, pull requests or discussions.
+
+Report privately through
+[GitHub private vulnerability reporting](https://github.com/TenGosc007/t3core-cli/security/advisories/new).
+Include, where you can:
+
+- the affected version or commit, Node.js version, operating system and terminal;
+- the affected area (CLI flags, saved settings, terminal input or output,
+  package contents or tooling);
+- steps or the exact command that reproduces the issue;
+- the impact you expect for users;
+- a suggested fix, if you have one.
+
+Do not include secrets, credentials or personal data in a report.
+
+## Scope
+
+t3core-cli runs locally in the user's terminal. It has no network access and
+stores only its settings in the user's configuration directory. Relevant
+reports include:
+
+- command-line flags or a modified settings file that crash the command,
+  corrupt saved settings or run unintended code;
+- output that injects unexpected terminal control sequences;
+- vulnerable runtime dependencies or package contents that affect users;
+- release tooling issues that could publish a tampered package.
+
+Out of scope: issues that require a compromised machine or a malicious
+terminal emulator, and versions that are no longer supported. Report
+vulnerabilities in the game engine to [t3core](https://github.com/TenGosc007/t3core/security).
+
+## What to expect
+
+The maintainer acknowledges a report, asks for details when needed, and
+coordinates a fix and its disclosure. Fixed issues are described in the
+release notes or a GitHub security advisory.

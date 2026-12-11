@@ -1,5 +1,8 @@
 blank_issues_enabled: true
 contact_links:
   - name: Documentation
-    url: https://github.com/TenGosc007/t3core-cli#readme
+    url: https://github.com/TenGosc007/t3core-cli/blob/main/docs/README.md
     about: Read installation instructions, flags, and keyboard controls.
+  - name: Report a security vulnerability
+    url: https://github.com/TenGosc007/t3core-cli/security/advisories/new
+    about: Report vulnerabilities privately; do not open a public issue.

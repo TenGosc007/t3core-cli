@@ -1,80 +1,201 @@
 import type {
-  BoardSnapshot,
+  GameConfig,
+  GameMode,
   GameSnapshot,
-  GameStatus,
-  HistoryMoveResult,
-  MoveResult,
-  PlayerSymbol,
+  PlayMoveResult,
+  RestartResult,
+  StartResult,
+  StopResult,
+  UndoToResult,
 } from "./types";
+import type {
+  AIDifficulty,
+  AivsAiOptions,
+  HumanOptions,
+  SessionSnapshot,
+} from "t3core";
 
-import { Game, GameEvent } from "t3core";
+import { TicTacToe } from "t3core";
 
-export {
-  DEFAULT_SYMBOLS,
-  type BoardField,
-  type BoardSnapshot,
-  type GameSnapshot,
-  type GameStatus,
-  type HistoryMoveResult,
-  type MoveResult,
-  type PlayerSymbol,
-} from "./types";
+import { getHistoryEntries } from "./history";
+import { GAME_MODE } from "./types";
 
+export * from "./types";
+
+/** Pause before each AI-vs-AI move, so the user can follow the game. */
+const AI_VS_AI_MOVE_DELAY_MS = 600;
+
+/** Adapter over a t3core session; the only game API the UI uses. */
 export type GameEngine = {
-  readonly snapshot: GameSnapshot;
-  readonly board: BoardSnapshot;
-  readonly currentPlayer: PlayerSymbol;
-  readonly gameStatus: GameStatus;
-  readonly movesCount: number;
-  readonly isRunning: boolean;
-  isFieldSelectedByIndex: (index: number) => boolean;
-  savePlayerMove: (index: number) => MoveResult;
-  backToMove: (index: number) => HistoryMoveResult;
-  reset: () => void;
   subscribe: (callback: () => void) => () => void;
   getSnapshot: () => GameSnapshot;
+  start: () => Promise<StartResult>;
+  playMove: (index: number) => Promise<PlayMoveResult>;
+  restart: () => Promise<RestartResult>;
+  /** Pauses the game and cancels pending AI work; `start()` resumes it. */
+  stop: () => StopResult;
+  /**
+   * Returns to the position after `ply` moves, taken from `history`.
+   * Choosing the current position changes nothing.
+   */
+  undoTo: (ply: number) => UndoToResult;
+  dispose: () => void;
 };
 
-export const createGameEngine = (game: Game = new Game()): GameEngine => {
-  return {
-    get snapshot() {
-      return game.snapshot;
-    },
-    get board() {
-      return game.board;
-    },
-    get currentPlayer() {
-      return game.currentPlayer;
-    },
-    get gameStatus() {
-      return game.gameStatus;
-    },
-    get movesCount() {
-      return game.movesCount;
-    },
-    get isRunning() {
-      return game.gameStatus.status === "running";
-    },
+type AivsAiConfig = Extract<GameConfig, { mode: typeof GAME_MODE.aivsai }>;
+type HumanConfig = Exclude<GameConfig, AivsAiConfig>;
 
-    isFieldSelectedByIndex: (index) => {
-      return game.isFieldSelectedByIndex(index);
-    },
-    savePlayerMove: (index) => {
-      return game.savePlayerMove(index);
-    },
-    backToMove: (index) => {
-      return game.backToMove(index);
-    },
-    reset: () => {
-      game.reset();
-    },
+const toAIConfig = (difficulty: AIDifficulty, seed: number | undefined) => ({
+  engine: "alphabeta" as const,
+  difficulty,
+  seed,
+});
 
-    subscribe: (callback) => {
-      game.on(GameEvent.STATE_CHANGE, callback);
-      return () => {
-        game.off(GameEvent.STATE_CHANGE, callback);
+// CLI modes map onto t3core session modes; "ai" becomes "singleplayer".
+const toSessionOptions = (
+  config: HumanConfig,
+): HumanOptions =>
+  config.mode === GAME_MODE.pvp
+    ? { mode: "pvp" }
+    : {
+        mode: "singleplayer",
+        humanSymbol: config.humanSymbol,
+        ai: toAIConfig(config.difficulty, config.seed),
       };
-    },
-    getSnapshot: () => game.snapshot,
+
+const toAivsAiOptions = ({
+  difficulty,
+  seed,
+}: AivsAiConfig): AivsAiOptions => ({
+  mode: "aivsai",
+  aiPlayers: [
+    toAIConfig(difficulty, seed),
+    toAIConfig(difficulty, seed === undefined ? undefined : seed + 1),
+  ],
+});
+
+const toGameSnapshot = (
+  mode: GameMode,
+  session: SessionSnapshot,
+): GameSnapshot => ({
+  mode,
+  phase: session.phase,
+  board: session.board,
+  currentPlayer: session.currentPlayer,
+  gameStatus: session.gameStatus,
+  humanSymbol: session.humanSymbol,
+  canPlay: session.canPlay,
+  movesCount: session.movesCount,
+  error: session.error,
+  history: getHistoryEntries(session),
+});
+
+type SnapshotSource = {
+  getSnapshot: () => SessionSnapshot;
+};
+
+// Derives the UI snapshot once per session snapshot to keep it stable.
+const createSnapshotReader = (mode: GameMode, session: SnapshotSource) => {
+  let source = session.getSnapshot();
+  let snapshot = toGameSnapshot(mode, source);
+
+  return (): GameSnapshot => {
+    const next = session.getSnapshot();
+    if (next === source) return snapshot;
+
+    source = next;
+    snapshot = toGameSnapshot(mode, next);
+    return snapshot;
   };
 };
+
+const NOT_HUMAN_TURN: PlayMoveResult = {
+  status: "rejected",
+  reason: "illegal_move",
+};
+
+const START_OK: StartResult = { status: "success", value: undefined };
+const DISPOSED: StartResult = { status: "rejected", reason: "disposed" };
+
+const createHumanEngine = (
+  config: HumanConfig,
+): GameEngine => {
+  const session = new TicTacToe(toSessionOptions(config));
+
+  return {
+    subscribe: session.subscribe,
+    getSnapshot: createSnapshotReader(config.mode, session),
+    start: () => session.start(),
+    playMove: (index) => session.playMove(index),
+    restart: () => session.restart(),
+    stop: () => session.stop(),
+    undoTo: (ply) => session.undoTo(ply),
+    dispose: () => session.dispose(),
+  };
+};
+
+// AI vs AI has no human turns: start() runs the game with a pause before
+// each move. Once started, restart() and undoTo() keep it playing.
+const createAivsAiEngine = (
+  config: AivsAiConfig,
+  moveDelayMs: number,
+): GameEngine => {
+  const session = new TicTacToe(toAivsAiOptions(config));
+  let isPlaying = false;
+
+  // A run already in progress refuses a second one with "busy", so moves
+  // never overlap; the result is read from the snapshot.
+  const run = () => {
+    void session.run({ moveDelayMs });
+  };
+
+  return {
+    subscribe: session.subscribe,
+    getSnapshot: createSnapshotReader(config.mode, session),
+    start: () => {
+      if (session.getSnapshot().phase === "disposed") {
+        return Promise.resolve(DISPOSED);
+      }
+      isPlaying = true;
+      run();
+      return Promise.resolve(START_OK);
+    },
+    playMove: () => Promise.resolve(NOT_HUMAN_TURN),
+    restart: async () => {
+      const result = await session.restart();
+      if (isPlaying) run();
+      return result;
+    },
+    stop: () => {
+      isPlaying = false;
+      return session.stop();
+    },
+    undoTo: (ply) => {
+      const result = session.undoTo(ply);
+      if (isPlaying && result.status === "success") run();
+      return result;
+    },
+    dispose: () => {
+      isPlaying = false;
+      session.dispose();
+    },
+  };
+};
+
+type EngineOptions = {
+  /** Pause before each AI-vs-AI move. */
+  moveDelayMs?: number;
+};
+
+/**
+ * Creates an idle game. Call `start()` before the first move and `dispose()`
+ * when the game is permanently removed. In AI vs AI, `start()` plays the
+ * whole game, one move per `moveDelayMs`.
+ */
+export const createGameEngine = (
+  config: GameConfig,
+  { moveDelayMs = AI_VS_AI_MOVE_DELAY_MS }: EngineOptions = {},
+): GameEngine =>
+  config.mode === GAME_MODE.aivsai
+    ? createAivsAiEngine(config, moveDelayMs)
+    : createHumanEngine(config);
