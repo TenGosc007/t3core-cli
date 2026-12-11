@@ -1,5 +1,15 @@
 # Changelog
 
+## [2.0.0](https://github.com/TenGosc007/t3core-cli/compare/v1.5.0...v2.0.0) (2026-12-11)
+
+### Features
+
+* **game:** add game setup screens and AI vs AI mode ([#22](https://github.com/TenGosc007/t3core-cli/issues/22)) ([eb33c59](https://github.com/TenGosc007/t3core-cli/commit/eb33c59a56beb2659619af8147967bc605b95f41))
+
+### Bug Fixes
+
+* linter ([#14](https://github.com/TenGosc007/t3core-cli/issues/14)) ([73dee1b](https://github.com/TenGosc007/t3core-cli/commit/73dee1bfec2edbfbbc52b4eae0971425741019fc))
+
 ## [2.0.0-canary.1](https://github.com/TenGosc007/t3core-cli/compare/v1.5.0...v2.0.0-canary.1) (2026-12-07)
 
 ### Features
