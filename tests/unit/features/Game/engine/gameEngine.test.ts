@@ -425,6 +425,20 @@ describe("gameEngine — AI vs AI", () => {
     expect(moves(engine)).toBe(3);
   });
 
+  it("keeps the pace when the current position is chosen", async () => {
+    useFakeTimers();
+    const engine = createEngine(AI_VS_AI);
+    void engine.start();
+    await waitMoves(1);
+
+    expect(engine.undoTo(1).status).toBe("success");
+    await vi.advanceTimersByTimeAsync(MOVE_DELAY - 1);
+    expect(moves(engine)).toBe(1);
+
+    await vi.advanceTimersByTimeAsync(1);
+    expect(moves(engine)).toBe(2);
+  });
+
   it("makes no more moves after dispose", async () => {
     useFakeTimers();
     const engine = createEngine(AI_VS_AI);

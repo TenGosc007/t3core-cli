@@ -86,19 +86,18 @@ t3core `TicTacToe` session and exposes `GameEngine`: `subscribe`,
   at the same difficulty. `CLI_DIFFICULTIES` offers a subset of the t3core
   presets; a test keeps it in sync with `TicTacToe.getCapabilities()`.
 - **AI vs AI.** t3core has no `start()` or `playMove()` in this mode, so
-  [`createAutoPlay`](src/features/Game/engine/autoPlay.ts) implements
-  `start()` as paced `step()` calls: each move is scheduled
-  `AI_VS_AI_MOVE_DELAY_MS` after the previous one resolves. `stop()` and
-  `dispose()` cancel the timer; `restart()` and `undoTo()` continue playing.
-  `playMove()` is refused, and `canPlay` stays false.
+  `start()` calls t3core `run({ moveDelayMs })`, which pauses
+  `AI_VS_AI_MOVE_DELAY_MS` before each move. `stop()` and `dispose()` end
+  the run; after `restart()` or a successful `undoTo()`, a started game runs
+  again. `playMove()` is refused, and `canPlay` stays false.
 - **Snapshots.** `getSnapshot` derives a `GameSnapshot` once per t3core
   session snapshot and reuses it until the session publishes a new one, so
   `useSyncExternalStore` sees stable references.
 - **History.** [`getHistoryEntries`](src/features/Game/engine/history.ts)
   lists the positions t3core can restore (`undoTargets`), rebuilt from the
   move list, followed by the current position. In AI mode only the user's
-  turns are restorable. `undoTo` of the current position is a no-op success,
-  because t3core refuses it but the history lists it last.
+  turns are restorable. t3core accepts `undoTo` of the current position as a
+  no-op success, so the history can list it last.
 
 ## Game screen
 

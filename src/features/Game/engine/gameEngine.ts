@@ -17,11 +17,13 @@ import type {
 
 import { TicTacToe } from "t3core";
 
-import { AI_VS_AI_MOVE_DELAY_MS, createAutoPlay } from "./autoPlay";
 import { getHistoryEntries } from "./history";
 import { GAME_MODE } from "./types";
 
 export * from "./types";
+
+/** Pause before each AI-vs-AI move, so the user can follow the game. */
+const AI_VS_AI_MOVE_DELAY_MS = 600;
 
 /** Adapter over a t3core session; the only game API the UI uses. */
 export type GameEngine = {
@@ -88,8 +90,6 @@ const toGameSnapshot = (
   history: getHistoryEntries(session),
 });
 
-const NO_CHANGE: UndoToResult = { status: "success", value: undefined };
-
 type SnapshotSource = {
   getSnapshot: () => SessionSnapshot;
 };
@@ -108,10 +108,6 @@ const createSnapshotReader = (mode: GameMode, session: SnapshotSource) => {
     return snapshot;
   };
 };
-
-// t3core refuses the current position, but the history lists it last.
-const isCurrentPosition = (session: SnapshotSource, ply: number) =>
-  ply === session.getSnapshot().movesCount;
 
 const NOT_HUMAN_TURN: PlayMoveResult = {
   status: "rejected",
@@ -133,19 +129,25 @@ const createHumanEngine = (
     playMove: (index) => session.playMove(index),
     restart: () => session.restart(),
     stop: () => session.stop(),
-    undoTo: (ply) =>
-      isCurrentPosition(session, ply) ? NO_CHANGE : session.undoTo(ply),
+    undoTo: (ply) => session.undoTo(ply),
     dispose: () => session.dispose(),
   };
 };
 
-// AI vs AI has no human turns: start() plays paced steps until the game ends.
+// AI vs AI has no human turns: start() runs the game with a pause before
+// each move. Once started, restart() and undoTo() keep it playing.
 const createAivsAiEngine = (
   config: AivsAiConfig,
   moveDelayMs: number,
 ): GameEngine => {
   const session = new TicTacToe(toAivsAiOptions(config));
-  const autoPlay = createAutoPlay(session, moveDelayMs);
+  let isPlaying = false;
+
+  // A run already in progress refuses a second one with "busy", so moves
+  // never overlap; the result is read from the snapshot.
+  const run = () => {
+    void session.run({ moveDelayMs });
+  };
 
   return {
     subscribe: session.subscribe,
@@ -154,27 +156,27 @@ const createAivsAiEngine = (
       if (session.getSnapshot().phase === "disposed") {
         return Promise.resolve(DISPOSED);
       }
-      autoPlay.play();
+      isPlaying = true;
+      run();
       return Promise.resolve(START_OK);
     },
     playMove: () => Promise.resolve(NOT_HUMAN_TURN),
     restart: async () => {
       const result = await session.restart();
-      autoPlay.resume();
+      if (isPlaying) run();
       return result;
     },
     stop: () => {
-      autoPlay.pause();
+      isPlaying = false;
       return session.stop();
     },
     undoTo: (ply) => {
-      if (isCurrentPosition(session, ply)) return NO_CHANGE;
       const result = session.undoTo(ply);
-      autoPlay.resume();
+      if (isPlaying && result.status === "success") run();
       return result;
     },
     dispose: () => {
-      autoPlay.pause();
+      isPlaying = false;
       session.dispose();
     },
   };
