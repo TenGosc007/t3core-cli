@@ -2,10 +2,18 @@
   "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json",
   "entry": ["scripts/*.test.mjs"],
   "ignoreDependencies": ["eslint-import-resolver-typescript", "vite-tsconfig-paths"],
-  "ignorePatterns": ["./package.json", "vitest.config.mts", "tests/setup.ts"],
+  "ignorePatterns": ["./package.json", "vitest.config.mts", "src/tests/setup.ts"],
   "duplicates": {
     "minOccurrences": 3
   },
+  "overrides": [
+    {
+      "files": ["src/tests/**/*.test.ts"],
+      "rules": {
+        "complexity-crap": "off"
+      }
+    }
+  ],
   "health": {
     "coverage": "coverage/coverage-final.json",
     "ignore": ["scripts/**"]

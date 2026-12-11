@@ -23,7 +23,7 @@ const persist = (state: SettingsState, repository: SettingsRepository) => {
   });
 };
 
-export const createSettingsStore = (
+const createSettingsStore = (
   repository: SettingsRepository = createSettingsRepository(),
 ) =>
   create<SettingsStore>((set) => ({

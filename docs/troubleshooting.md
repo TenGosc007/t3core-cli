@@ -1,0 +1,72 @@
+# Troubleshooting
+
+This guide lists common problems with running and playing t3core-cli, with
+their cause and fix. If your problem is not here, report it as described at
+the end.
+
+## The command does not start on my Node.js version
+
+**Cause.** t3core-cli requires Node.js 22.22.0 or newer. npm prints an
+`EBADENGINE` warning on older versions, and the command can fail to start.
+
+**Fix.** Check `node --version` and upgrade Node.js, then run the command
+again.
+
+## Raw mode is not supported
+
+**Cause.** The game reads key presses directly from the terminal. When input
+is piped or redirected, or the command runs without an interactive terminal
+(for example in CI), Ink stops with
+`Raw mode is not supported on the current process.stdin`.
+
+**Fix.** Run `t3core-cli` directly in an interactive terminal, without `<`,
+`|` or a non-interactive runner.
+
+## Arrow keys do nothing
+
+**Cause.** Some terminals, for example on mobile devices, have no arrow keys
+or do not send them to the game.
+
+**Fix.** Switch to typed input: run `t3core-cli --mobile` or
+`t3core-cli --arrowNav=false`, or turn off **Use Arrow Keys** in Settings.
+Then type option and field numbers and press `Enter`.
+
+## The `h` key does not open the move history
+
+**Cause.** Move history is off by default, and it opens only after at least
+one move. In AI vs AI it opens once the game has ended.
+
+**Fix.** Turn on **Show Game History** in Settings, or run
+`t3core-cli --showHistory=true`. See [Play a game](play-a-game.md#game).
+
+## `--screen` opens the home screen
+
+**Cause.** The value is not one of the screen names, so the game falls back
+to `home`.
+
+**Fix.** Use one of `home`, `settings`, `gameMode`, `difficulty`,
+`firstPlayer`, `game` or `about`. Case and separators are ignored, so
+`game-mode` also works.
+
+## There is no sound
+
+**Cause.** Sound is the terminal bell. It is off when **Sound** is disabled or
+`--sound=false` is set, and many terminals mute the bell or show it only as a
+visual flash.
+
+**Fix.** Turn on **Sound** in Settings and enable the audible bell in your
+terminal's settings.
+
+## I want to reset my settings
+
+**Fix.** Choose **Reset to default** in Settings. To start from a clean state
+without opening the game, delete the settings file listed in
+[Command-line options](command-line-options.md#settings).
+
+## Report a bug
+
+Open a [bug report](https://github.com/TenGosc007/t3core-cli/issues/new?template=bug_report.yml)
+with the t3core-cli version (`t3core-cli --version`), your Node.js version,
+operating system and terminal, the flags you used, and the keys that
+reproduce the problem. Report security problems privately as described in the
+[security policy](../SECURITY.md).

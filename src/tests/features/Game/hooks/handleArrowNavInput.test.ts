@@ -2,12 +2,7 @@ import type { UIState } from "@/features/Game/reducers/gameReducer";
 
 import { describe, expect, it, vi } from "vitest";
 
-import {
-  handleArrowNavInput,
-  handleBoardNav,
-  handleHistoryNav,
-  handleInteractionKeys,
-} from "@/features/Game/hooks/useArrowNavInput/handleArrowNavInput";
+import { handleArrowNavInput } from "@/features/Game/hooks/useArrowNavInput/handleArrowNavInput";
 
 import { makeKey } from "../../../helpers/makeKey";
 
@@ -29,65 +24,69 @@ const makeUi = (overrides: Partial<UIState> = {}): UIState => ({
   ...overrides,
 });
 
-describe("handleInteractionKeys", () => {
+const historyUi = (overrides: Partial<UIState> = {}) =>
+  makeUi({ historyMode: true, ...overrides });
+
+describe("interaction keys", () => {
   it("toggles info on 'i'", () => {
     const commands = makeCommands();
-    handleInteractionKeys("i", commands);
+    handleArrowNavInput("i", makeKey(), makeUi(), commands);
     expect(commands.toggleInfo).toHaveBeenCalledTimes(1);
     expect(commands.toggleHistory).not.toHaveBeenCalled();
   });
 
   it("toggles history on 'h'", () => {
     const commands = makeCommands();
-    handleInteractionKeys("h", commands);
+    handleArrowNavInput("h", makeKey(), makeUi(), commands);
     expect(commands.toggleHistory).toHaveBeenCalledTimes(1);
     expect(commands.toggleInfo).not.toHaveBeenCalled();
   });
 
   it("does nothing on other input", () => {
     const commands = makeCommands();
-    handleInteractionKeys("x", commands);
+    handleArrowNavInput("x", makeKey(), makeUi(), commands);
     expect(commands.toggleInfo).not.toHaveBeenCalled();
     expect(commands.toggleHistory).not.toHaveBeenCalled();
   });
 });
 
-describe("handleHistoryNav", () => {
+describe("history mode", () => {
   it("navigates history up on upArrow", () => {
     const commands = makeCommands();
-    handleHistoryNav("", makeKey({ upArrow: true }), makeUi(), commands);
+    handleArrowNavInput("", makeKey({ upArrow: true }), historyUi(), commands);
     expect(commands.navigateHistory).toHaveBeenCalledWith("up");
     expect(commands.resumeFromHistory).not.toHaveBeenCalled();
   });
 
   it("navigates history down on downArrow", () => {
     const commands = makeCommands();
-    handleHistoryNav("", makeKey({ downArrow: true }), makeUi(), commands);
+    handleArrowNavInput("", makeKey({ downArrow: true }), historyUi(), commands);
     expect(commands.navigateHistory).toHaveBeenCalledWith("down");
   });
 
   it("rolls back to selected index on Enter", () => {
     const commands = makeCommands();
-    const ui = makeUi({ historySelectedIndex: 3 });
-    handleHistoryNav("", makeKey({ return: true }), ui, commands);
+    const ui = historyUi({ historySelectedIndex: 3 });
+    handleArrowNavInput("", makeKey({ return: true }), ui, commands);
     expect(commands.resumeFromHistory).toHaveBeenCalledWith(3);
   });
 
   it("rolls back to selected index on space", () => {
     const commands = makeCommands();
-    handleHistoryNav(" ", makeKey(), makeUi(), commands);
+    handleArrowNavInput(" ", makeKey(), historyUi(), commands);
     expect(commands.resumeFromHistory).toHaveBeenCalledWith(2);
   });
 
   it("does nothing on other keys", () => {
     const commands = makeCommands();
-    handleHistoryNav("x", makeKey(), makeUi(), commands);
+    handleArrowNavInput("x", makeKey(), historyUi(), commands);
     expect(commands.navigateHistory).not.toHaveBeenCalled();
     expect(commands.resumeFromHistory).not.toHaveBeenCalled();
+    expect(commands.makeMove).not.toHaveBeenCalled();
   });
 });
 
-describe("handleBoardNav", () => {
+describe("board mode", () => {
   it.each([
     ["up", { upArrow: true }],
     ["down", { downArrow: true }],
@@ -95,32 +94,32 @@ describe("handleBoardNav", () => {
     ["right", { rightArrow: true }],
   ] as const)("navigates %s on arrow key", (direction, overrides) => {
     const commands = makeCommands();
-    handleBoardNav("", makeKey(overrides), makeUi(), commands);
+    handleArrowNavInput("", makeKey(overrides), makeUi(), commands);
     expect(commands.navigate).toHaveBeenCalledWith(direction);
   });
 
   it("makes a move on Enter at selectedCell", () => {
     const commands = makeCommands();
     const ui = makeUi({ selectedCell: 5 });
-    handleBoardNav("", makeKey({ return: true }), ui, commands);
+    handleArrowNavInput("", makeKey({ return: true }), ui, commands);
     expect(commands.makeMove).toHaveBeenCalledWith(5);
   });
 
   it("makes a move on space at selectedCell", () => {
     const commands = makeCommands();
-    handleBoardNav(" ", makeKey(), makeUi({ selectedCell: 7 }), commands);
+    handleArrowNavInput(" ", makeKey(), makeUi({ selectedCell: 7 }), commands);
     expect(commands.makeMove).toHaveBeenCalledWith(7);
   });
 
   it("does nothing on other keys", () => {
     const commands = makeCommands();
-    handleBoardNav("x", makeKey(), makeUi(), commands);
+    handleArrowNavInput("x", makeKey(), makeUi(), commands);
     expect(commands.navigate).not.toHaveBeenCalled();
     expect(commands.makeMove).not.toHaveBeenCalled();
   });
 });
 
-describe("handleArrowNavInput", () => {
+describe("mode selection", () => {
   it("delegates to history nav when historyMode is on", () => {
     const commands = makeCommands();
     const ui = makeUi({ historyMode: true, historySelectedIndex: 1 });

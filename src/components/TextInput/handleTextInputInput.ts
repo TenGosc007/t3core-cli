@@ -13,12 +13,12 @@ export type TextInputResult =
 const isInsertable = (input: string, key: Key) =>
   input && !key.ctrl && !key.meta;
 
-export const moveLeft = (cursor: number): number => Math.max(0, cursor - 1);
+const moveLeft = (cursor: number): number => Math.max(0, cursor - 1);
 
-export const moveRight = (cursor: number, length: number): number =>
+const moveRight = (cursor: number, length: number): number =>
   Math.min(length, cursor + 1);
 
-export const deleteAtCursor = (
+const deleteAtCursor = (
   value: string,
   cursor: number,
 ): TextInputState => ({
@@ -26,7 +26,7 @@ export const deleteAtCursor = (
   cursor,
 });
 
-export const backspaceAtCursor = (
+const backspaceAtCursor = (
   value: string,
   cursor: number,
 ): TextInputState | null => {
@@ -37,7 +37,7 @@ export const backspaceAtCursor = (
   };
 };
 
-export const insertAtCursor = (
+const insertAtCursor = (
   value: string,
   cursor: number,
   char: string,

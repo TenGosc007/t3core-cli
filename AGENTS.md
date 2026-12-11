@@ -1,28 +1,62 @@
-# Working on t3core-cli
+# Agent guide
 
 `t3core-cli` is an interactive Tic Tac Toe CLI built with Ink. Read
 [ARCHITECTURE.md](ARCHITECTURE.md) for module responsibilities and data flow,
 and [CONTRIBUTING.md](CONTRIBUTING.md) for setup and verification. The root
 `index.ts` is the npm command's entry point.
 
-- Use Node.js from `.nvmrc` and Yarn from `packageManager`. Use
-  `yarn install --frozen-lockfile` to reproduce CI dependencies. Update
-  `package.json` and `yarn.lock` together for dependency changes.
+## Working rules
+
+- Use the Node.js version in `.nvmrc` and Yarn from `packageManager`. Keep the
+  Yarn Classic lockfile; use `yarn install --frozen-lockfile` for setup, and
+  update `package.json` and `yarn.lock` together for dependency changes.
 - Run `yarn hooks:install` for local Git checks. Use Conventional Commit
   messages and PR titles; see [the commit guide](CONTRIBUTING.md#local-git-checks-and-commit-messages).
-  Releases follow [Publishing to npm](.github/PUBLISHING.md).
+  Pre-commit lints staged paths; full checks remain required in CI. Releases
+  follow [Publishing to npm](.github/PUBLISHING.md).
+- Write code comments and new developer documentation in English. Preserve
+  the language and conventions of existing documents; follow
+  [`.editorconfig`](.editorconfig) for whitespace and line endings.
 - Keep terminal rendering and input in the UI. Route changes to game state
-  through the game engine adapter, and keep persistence in the settings
-  repository. Use the navigation wrapper in `src/navigation`.
+  through the game engine adapter in `src/features/Game/engine`, the only
+  module that imports `t3core`, and keep persistence in the settings
+  repository. Use the navigation wrapper in `src/navigation`. Edit sources,
+  not the generated `dist`.
 - Follow the [Rules of React](https://react.dev/reference/rules) enforced by
   `eslint-plugin-react-hooks`. Fix reported code instead of disabling rules
-  inline. Prefer validation and narrowing to unchecked casts or non-null
-  assertions.
-- Write code comments and developer documentation in English. Edit sources,
-  not the generated `dist`.
-- When flags, shortcuts, or settings change, check the corresponding help,
-  README, and relevant tests. For keyboard changes, check the active screen
-  and any competing input handlers.
-- Run `yarn lint`, `yarn ts:check`, and the relevant Vitest suites for code
-  changes. Use `yarn package:check` for changes to the command's entry point,
-  flags, packaging, or runtime dependencies.
+  inline. Fix TypeScript errors with validation and narrowing instead of
+  adding unchecked casts or non-null assertions.
+- When flags, shortcuts, or settings change, update the help text, README,
+  guides in `docs/` and the relevant tests in the same change. Follow the
+  [`cli-docs`](.agents/skills/cli-docs/SKILL.md) skill. For keyboard changes,
+  check the active screen and any competing input handlers.
+- Follow the [CLI contract checklist](CONTRIBUTING.md#cli-contract-and-compatibility)
+  when changing the installed command, flags, defaults or saved settings.
+  Update the architecture document when responsibilities or dependencies
+  change.
+
+## Repository standard
+
+`t3core-cli` follows the same repository standard as its sibling library
+[t3core](https://github.com/TenGosc007/t3core): root community files,
+`.github` templates, a task-oriented `docs/` folder with an index, project
+skills in `.agents/skills` with `.claude/skills` entries, and `scripts/` for
+repository checks. When adding or reorganizing documentation, community
+files, skills or scripts, follow the
+[`repo-structure`](.agents/skills/repo-structure/SKILL.md) skill and use t3core
+as the reference for layout and wording. Keep this project's own facts:
+package name, npm dist-tags, Node.js versions, commands and scope. The
+`repo-structure` skill is identical in both repositories; change it in both.
+
+## Verification
+
+For code changes, run `yarn lint`, `yarn ts:check`, and the relevant Vitest
+suites (`yarn test:cli --run` for the game in `src/tests`, `yarn test:run` for
+the full suite including tooling); keep `yarn fallow:dead-code` clean. Use
+`yarn package:check` for changes to the command's entry point, flags,
+packaging, or runtime dependencies; it also builds. `yarn release:check` runs
+the full quality gate without creating a release.
+
+For documentation-only changes, check accuracy against the implementation,
+run changed commands, and run `yarn docs:check` and `git diff --check`; add
+tests when behavior changes.
