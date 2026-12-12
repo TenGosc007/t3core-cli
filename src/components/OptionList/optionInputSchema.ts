@@ -1,5 +1,5 @@
-import { z } from "zod";
+import * as z from "@/utils/zod";
 
 /** Typed option number, from 1 to `count`. */
 export const createOptionInputSchema = (count: number) =>
-  z.coerce.number().int().min(1).max(count);
+  z.coerce.number().check(z.int(), z.minimum(1), z.maximum(count));

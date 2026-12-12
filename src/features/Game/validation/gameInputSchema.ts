@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "@/utils/zod";
 
 import { BOARD_LENGTH } from "../constants/gameConstants";
 
@@ -6,7 +6,7 @@ import { BOARD_LENGTH } from "../constants/gameConstants";
 const commandInputSchema = z.enum(["i", "h"]);
 
 const gameInputSchema = z.union([
-  z.coerce.number().int().min(1).max(BOARD_LENGTH),
+  z.coerce.number().check(z.int(), z.minimum(1), z.maximum(BOARD_LENGTH)),
   commandInputSchema,
 ]);
 

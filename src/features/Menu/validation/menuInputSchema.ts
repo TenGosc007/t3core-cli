@@ -1,9 +1,7 @@
-import { z } from "zod";
+import * as z from "@/utils/zod";
 
 import { MENU_OPTIONS } from "../constants/menuOptions";
 
 export const menuInputSchema = z.coerce
   .number()
-  .int()
-  .min(1)
-  .max(MENU_OPTIONS.length);
+  .check(z.int(), z.minimum(1), z.maximum(MENU_OPTIONS.length));

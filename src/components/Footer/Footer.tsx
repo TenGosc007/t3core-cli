@@ -1,5 +1,6 @@
+import type * as z from "@/utils/zod";
+
 import { Box, Text } from "ink";
-import { type z } from "zod";
 
 import { useExitConfirm } from "@/hooks/useExitConfirm";
 import { useSettingsArrowNav } from "@/services/settings";
@@ -11,7 +12,7 @@ type Props = {
   onSubmit: (value: string) => void;
   hints?: string[];
   arrowNavHints?: string[];
-  validationSchema?: z.ZodType<unknown>;
+  validationSchema?: z.ZodMiniType<unknown>;
 };
 
 export const Footer = ({

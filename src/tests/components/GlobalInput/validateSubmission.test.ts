@@ -1,14 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
-import { z } from "zod";
 
 import { validateSubmission } from "@/components/GlobalInput/validateSubmission";
 import { beep } from "@/services/settings";
+import * as z from "@/utils/zod";
 
 vi.mock("@/services/settings", () => ({
   beep: vi.fn(),
 }));
 
-const schema = z.coerce.number().int().min(1).max(9);
+const schema = z.coerce.number().check(z.int(), z.minimum(1), z.maximum(9));
 
 describe("validateSubmission", () => {
   it("returns success with input when no schema", () => {
@@ -32,6 +32,13 @@ describe("validateSubmission", () => {
     if (result.type === "error") {
       expect(result.errors.length).toBeGreaterThan(0);
     }
+  });
+
+  it("returns readable English messages", () => {
+    expect(validateSubmission("0", schema)).toEqual({
+      type: "error",
+      errors: ["Too small: expected number to be >=1"],
+    });
   });
 
   it("returns error for non-numeric input", () => {

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import {
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -51,6 +52,19 @@ try {
     timeout: 120_000,
   });
 
+  const installed = readdirSync(path.join(consumer, "node_modules")).filter(
+    (name) => !name.startsWith("."),
+  );
+  assert.deepEqual(
+    installed,
+    ["t3core-cli"],
+    "The package must bundle its runtime packages; keep them in devDependencies",
+  );
+  assert.ok(
+    existsSync(path.join(consumer, "node_modules", "t3core-cli", "dist", "THIRD_PARTY_LICENSES.txt")),
+    "The package must include the notices of the bundled packages",
+  );
+
   const executable = path.join(consumer, "node_modules", ".bin", "t3core-cli");
   assert.match(
     readFileSync(executable, "utf8"),
@@ -71,7 +85,7 @@ try {
   assert.match(help, /\bUsage\b.*\bt3core-cli\b/s, "The installed command must print usage");
   assert.match(help, /--screen\b/, "Help must list the screen flag");
   assert.equal(execFileSync(executable, ["--version"], options).trim(), version);
-  console.log(`Package OK: t3core-cli ${version} (--help, --version)`);
+  console.log(`Package OK: t3core-cli ${version} (no runtime packages, notices, --help, --version)`);
 } finally {
   rmSync(directory, { recursive: true, force: true });
 }

@@ -1,6 +1,5 @@
-import { z } from "zod";
-
 import { beep } from "@/services/settings";
+import * as z from "@/utils/zod";
 
 export type ValidationResult =
   | { type: "success"; value: string }
@@ -9,7 +8,7 @@ export type ValidationResult =
 
 export const validateSubmission = (
   input: string,
-  validationSchema: z.ZodType<unknown> | undefined,
+  validationSchema: z.ZodMiniType<unknown> | undefined,
 ): ValidationResult => {
   if (!validationSchema) {
     return { type: "success", value: input };
