@@ -183,7 +183,9 @@ who starts is resolved when it is chosen, not while rendering.
   current values. `toggle` and `reset` save every value through the
   repository; tests replace the repository with `vi.mock`.
 - CLI flags change the store without saving it, so they apply to the current
-  run. A later toggle saves all current values, including those set by flags.
+  run. An omitted flag stays `undefined` (meow's `booleanDefault`), so the
+  saved value applies. A later toggle saves all current values, including
+  those set by flags.
 - [`beep`](src/services/settings/beep.ts) writes the terminal bell when sound
   is enabled.
 

@@ -11,10 +11,10 @@ t3core-cli [options]
 ```
 
 - `--screen` — initial screen to show (`home`, `settings`, `gameMode`, `difficulty`, `firstPlayer`, `game`, `about`). Case and separators are ignored, so `game-mode` also works. Unknown values open `home`. Setup screens opened this way assume Player vs AI at normal difficulty, and `game` starts Player vs Player. Defaults to `home`.
-- `--sound` — enable or disable sound (`true`/`false`). Defaults to `true`.
-- `--arrowNav` — enable or disable arrow-key navigation (`true`/`false`). Defaults to `true`.
-- `--showHistory` — enable or disable the game history feature (`true`/`false`). Defaults to `false`.
-- `--mobile` — mobile mode, disables arrow-key navigation.
+- `--sound` — enable or disable sound (`true`/`false`). Without it, the saved **Sound** setting applies.
+- `--arrowNav` — enable or disable arrow-key navigation (`true`/`false`). Without it, the saved **Use Arrow Keys** setting applies.
+- `--showHistory` — enable or disable the game history feature (`true`/`false`). Without it, the saved **Show Game History** setting applies.
+- `--mobile` — mobile mode, disables arrow-key navigation for the current run.
 - `--help` and `--version` — print the usage or the installed version and exit.
 
 Examples:
@@ -39,8 +39,9 @@ The Settings screen has three toggles and a reset command:
 **Reset to default** restores the defaults above and saves them.
 
 Flags change the settings for the current run only; they are not saved. A
-toggle in the Settings screen saves all current values, including those set
-by flags.
+setting without a flag keeps its saved value, or the default above if
+nothing is saved yet. A toggle in the Settings screen saves all current
+values, including those set by flags.
 
 The settings file is `config.json` in the `t3core-cli-nodejs` folder of your
 configuration directory:
