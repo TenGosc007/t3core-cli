@@ -1,5 +1,15 @@
 # Changelog
 
+## [2.0.1](https://github.com/TenGosc007/t3core-cli/compare/v2.0.0...v2.0.1) (2026-12-12)
+
+### Bug Fixes
+
+* **settings:** keep saved settings when flags are omitted ([#25](https://github.com/TenGosc007/t3core-cli/issues/25)) ([ce86d44](https://github.com/TenGosc007/t3core-cli/commit/ce86d44de114efe4f1d95e4bc23080690e1dbb42))
+
+### Build System
+
+* bundle runtime dependencies and include third-party license notices ([#26](https://github.com/TenGosc007/t3core-cli/issues/26)) ([d3c9883](https://github.com/TenGosc007/t3core-cli/commit/d3c98831512715c1243f4cd26ca227ac2c427b3f))
+
 ## [2.0.0](https://github.com/TenGosc007/t3core-cli/compare/v1.5.0...v2.0.0) (2026-12-11)
 
 ### Features
