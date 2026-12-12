@@ -35,14 +35,18 @@ The `yarn --version` command should print `1.22.22`.
 The pinned Node.js version is for development and CI. The npm package's
 minimum runtime is declared in `engines.node`; see
 [Users and maintainers](#users-and-maintainers). Keep the Yarn Classic
-lockfile and commit it with changes to dependencies.
+lockfile and commit it with changes to dependencies. Add packages that the
+game uses at run time to `devDependencies`: the build bundles them, and the
+published package has no `dependencies`; see [Package output](#package-output).
 
 `yarn start` and `yarn dev` set `NODE_ENV=development`. This loads React's
 development build, where the app's `StrictMode` renders twice and re-runs
-effects to expose impure code and missing cleanup. The installed
-command defaults `NODE_ENV` to `production` in [`index.ts`](index.ts)
-before React loads. Keep the app behind the dynamic import there: bundlers
-hoist static imports above it.
+effects to expose impure code and missing cleanup. The production build
+replaces `process.env.NODE_ENV` with `"production"` and contains only React's
+production build. Development builds keep the run-time check, and
+[`index.ts`](index.ts) defaults `NODE_ENV` to `production` before React
+loads. Keep the app behind the dynamic import there: bundlers hoist static
+imports above it.
 
 ## Editor settings and GitHub templates
 
@@ -173,10 +177,10 @@ temporary repositories.
 
 `yarn package:check` runs on macOS and Linux. It builds the bundle via
 `npm pack` and the `prepack` hook, installs the archive in a temporary
-directory, and calls the installed `t3core-cli` with `--help` and
-`--version`. The check needs npm registry access to install runtime
-dependencies. Publication passes its existing archive to
-`yarn package:check <archive>` and publishes that checked file.
+directory, checks that no other package was installed and that
+`dist/THIRD_PARTY_LICENSES.txt` is included, and calls the installed
+`t3core-cli` with `--help` and `--version`. Publication passes its existing
+archive to `yarn package:check <archive>` and publishes that checked file.
 
 For documentation-only changes, check claims against the implementation,
 run changed commands, and run `yarn docs:check` and `git diff --check`.
@@ -244,10 +248,20 @@ the language and formatting of existing documents.
 
 ## Package output
 
-[tsup](tsup.config.ts) bundles [`index.ts`](index.ts) into minified ESM for
-Node.js 22, with code splitting so `index.ts` sets `NODE_ENV` before the app
-loads; `conf` stays external. The package publishes only `dist/*.js` and
-exposes the `t3core-cli` command through `bin`.
+[tsup](tsup.config.ts) bundles [`index.ts`](index.ts) and the runtime
+packages into minified ESM for Node.js 22, with code splitting so `index.ts`
+sets `NODE_ENV` before the app loads. Runtime packages are `devDependencies`,
+which tsup bundles, so `npx t3core-cli` downloads a single package. Only
+Ink's optional `react-devtools-core` stays external. The package publishes
+`dist/*.js` and `dist/THIRD_PARTY_LICENSES.txt`, which a build plugin in
+[`scripts/third-party-licenses.mjs`](scripts/third-party-licenses.mjs) writes
+from the bundled packages' license files, and exposes the `t3core-cli`
+command through `bin`.
+
+Import zod in source files with `import * as z from "@/utils/zod"`, not from
+`zod` or `zod/mini`: [`src/utils/zod.ts`](src/utils/zod.ts) loads the English
+error messages, and a namespace import keeps the unused zod locales out of
+the bundle.
 
 `npm pack` and `npm publish` build through `prepack` so a missing or stale
 `dist` is refreshed before packaging. There is no `prepare` hook: installing

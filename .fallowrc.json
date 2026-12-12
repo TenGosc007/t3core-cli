@@ -1,6 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json",
   "entry": ["scripts/*.test.mjs"],
+  "supportEntry": ["scripts/third-party-licenses.mjs"],
   "ignoreDependencies": ["eslint-import-resolver-typescript", "vite-tsconfig-paths"],
   "ignorePatterns": ["./package.json", "vitest.config.mts", "src/tests/setup.ts"],
   "duplicates": {
@@ -17,5 +18,8 @@
   "health": {
     "coverage": "coverage/coverage-final.json",
     "ignore": ["scripts/**"]
+  },
+  "rules": {
+    "dev-dependencies-in-production": "off"
   }
 }

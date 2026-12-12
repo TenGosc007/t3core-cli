@@ -37,7 +37,7 @@ flowchart LR
 | Module | Responsibility | Boundary |
 | --- | --- | --- |
 | [`index.ts`](index.ts), [`src/main.tsx`](src/main.tsx) | Command entry, environment and first render. | No game or screen logic. |
-| [`src/utils`](src/utils) | CLI flag parsing, startup, app version, shared arrow-key helpers. | Pure helpers and startup only. |
+| [`src/utils`](src/utils) | CLI flag parsing, startup, app version, shared arrow-key helpers, the zod entry point. | Pure helpers and startup only. |
 | [`src/navigation`](src/navigation) | Route paths, typed navigation with route state, `--screen` resolution, game setup flow, validation of route state. | The only place that wraps the router's `useNavigate`; ESLint rejects importing it from `react-router` elsewhere. |
 | [`src/screens`](src/screens) | One component per route. Composes features, footers and shared hooks. | Thin: no game rules, persistence or input parsing. |
 | [`src/features/<Feature>`](src/features) | `Menu`, `GameMode`, `Difficulty`, `FirstPlayer`, `Settings` and `Game`: feature views, options, input and navigation hooks, and zod input schemas. The setup features hold only options and navigation hooks and render the shared `OptionScreen`. | Features import each other only for shared types: the setup features and `navigation` use the game config types and constants from `Game/engine`, and the settings service uses the `Settings` constants. |
@@ -189,12 +189,26 @@ who starts is resolved when it is chosen, not while rendering.
 
 ## Build and package
 
-[tsup](tsup.config.ts) bundles `index.ts` into minified ESM for Node.js 22,
-with code splitting for the startup order above; `conf` stays external. The
-package publishes only `dist/*.js` with `bin.t3core-cli`.
+[tsup](tsup.config.ts) bundles `index.ts` and every runtime package into
+minified ESM for Node.js 22, with code splitting for the startup order above.
+Runtime packages are `devDependencies`, so installing the command, for
+example with `npx`, downloads one package with no dependencies. The
+production build replaces `process.env.NODE_ENV` with `"production"`, which
+leaves React's development build out of the bundle. Only Ink's optional
+`react-devtools-core` stays external; Ink loads it only when `DEV=true`.
+A build plugin, [`third-party-licenses.mjs`](scripts/third-party-licenses.mjs),
+writes the license notices of the bundled packages to
+`dist/THIRD_PARTY_LICENSES.txt`. The package publishes `dist/*.js` and that
+file, with `bin.t3core-cli`.
+
+Schemas import zod through [`src/utils/zod.ts`](src/utils/zod.ts) as
+`import * as z`. It re-exports `zod/mini`, which the bundler can tree-shake,
+and loads the English error messages that players see.
+
 [`yarn package:check`](scripts/check-package.mjs) packs the tarball, installs
-it in a temporary directory and runs the installed command with `--help` and
-`--version`.
+it in a temporary directory, checks that no other package was installed and
+that the notices are included, and runs the installed command with `--help`
+and `--version`.
 
 ## Tests
 

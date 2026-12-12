@@ -11,6 +11,12 @@ import { fileURLToPath } from "url";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+const reactRouterNavigateImport = {
+  name: "react-router",
+  importNames: ["useNavigate"],
+  message: "Please import it from '@navigation'",
+};
+
 export default defineConfig([
   {
     ignores: ["dist/**", "node_modules/**"],
@@ -69,11 +75,11 @@ export default defineConfig([
         "error",
         {
           paths: [
-            {
-              name: "react-router",
-              importNames: ["useNavigate"],
-              message: "Please import it from '@navigation'",
-            },
+            reactRouterNavigateImport,
+            ...["zod", "zod/mini"].map((name) => ({
+              name,
+              message: 'Use `import * as z from "@/utils/zod"`',
+            })),
           ],
         },
       ],
@@ -102,6 +108,16 @@ export default defineConfig([
           ignoreExternal: true,
           maxDepth: 10,
         },
+      ],
+    },
+  },
+  {
+    // The zod entry point configures zod/mini for the rest of the app.
+    files: ["src/utils/zod.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        { paths: [reactRouterNavigateImport] },
       ],
     },
   },

@@ -1,11 +1,10 @@
-import { z } from "zod";
-
 import {
   CLI_DIFFICULTIES,
   DEFAULT_DIFFICULTY,
   GAME_MODE,
   PLAYER_SYMBOLS,
 } from "@/features/Game/engine/types";
+import * as z from "@/utils/zod";
 
 const difficultySchema = z.enum(CLI_DIFFICULTIES);
 
@@ -20,7 +19,9 @@ const firstPlayerRouteStateSchema = z.object({
 
 const gameRouteStateSchema = z.discriminatedUnion("mode", [
   z.object({ mode: z.literal(GAME_MODE.pvp) }),
-  firstPlayerRouteStateSchema.extend({ humanSymbol: z.enum(PLAYER_SYMBOLS) }),
+  z.extend(firstPlayerRouteStateSchema, {
+    humanSymbol: z.enum(PLAYER_SYMBOLS),
+  }),
   z.object({ mode: z.literal(GAME_MODE.aivsai), difficulty: difficultySchema }),
 ]);
 
@@ -32,7 +33,7 @@ export type FirstPlayerRouteState = z.infer<typeof firstPlayerRouteStateSchema>;
 export type GameRouteState = z.infer<typeof gameRouteStateSchema>;
 
 const parseOr =
-  <T>(schema: z.ZodType<T>, fallback: T) =>
+  <T>(schema: z.ZodMiniType<T>, fallback: T) =>
   (state: unknown): T => {
     const result = schema.safeParse(state);
     return result.success ? result.data : fallback;

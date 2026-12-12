@@ -1,4 +1,4 @@
-import type { z } from "zod";
+import type * as z from "@/utils/zod";
 
 import { Box, Text } from "ink";
 import { useState } from "react";
@@ -13,7 +13,7 @@ type Props = {
   onChange?: (value: string) => void;
   placeholder?: string;
   hints?: string[];
-  validationSchema?: z.ZodType<unknown>;
+  validationSchema?: z.ZodMiniType<unknown>;
   error?: GlobalInputError;
 };
 
