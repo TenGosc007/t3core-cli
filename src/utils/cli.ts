@@ -13,10 +13,10 @@ export type CliFlags = {
 
 type MeowType = {
   screen: { type: "string"; default: keyof typeof ROUTES };
-  sound: { type: "boolean"; default: boolean };
-  arrowNav: { type: "boolean"; default: boolean };
-  showHistory: { type: "boolean"; default: boolean };
-  mobile: { type: "boolean"; default: boolean };
+  sound: { type: "boolean" };
+  arrowNav: { type: "boolean" };
+  showHistory: { type: "boolean" };
+  mobile: { type: "boolean" };
 };
 
 const cli = meow<MeowType>(
@@ -40,6 +40,8 @@ const cli = meow<MeowType>(
 `,
   {
     importMeta: import.meta,
+    // Omitted boolean flags stay undefined, so the saved settings apply.
+    booleanDefault: undefined,
     flags: {
       screen: {
         type: "string",
@@ -47,19 +49,15 @@ const cli = meow<MeowType>(
       },
       sound: {
         type: "boolean",
-        default: true,
       },
       arrowNav: {
         type: "boolean",
-        default: true,
       },
       showHistory: {
         type: "boolean",
-        default: false,
       },
       mobile: {
         type: "boolean",
-        default: false,
       },
     },
   },
