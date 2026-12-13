@@ -15,6 +15,8 @@ const END_MESSAGES: Partial<Record<GamePhase, string>> = {
 
 type GameFooterProps = {
   phase: GamePhase;
+  /** Number of board cells; fields are numbered from 1. */
+  cellCount: number;
   historyLength: number;
   isHistoryModeOn?: boolean;
   showHistory?: boolean;
@@ -26,6 +28,7 @@ type GameFooterProps = {
 
 export const GameFooter = ({
   phase,
+  cellCount,
   historyLength,
   isHistoryModeOn,
   showHistory,
@@ -40,6 +43,7 @@ export const GameFooter = ({
   }
 
   const { hints, arrowNavHints } = getGameFooterHints(
+    cellCount,
     historyLength,
     isHistoryModeOn,
     showHistory,
@@ -54,7 +58,7 @@ export const GameFooter = ({
       validationSchema={
         isHistoryModeOn
           ? historyInputSchema(historyLength - 1)
-          : getGameInputSchema(canSelectFields)
+          : getGameInputSchema(canSelectFields, cellCount)
       }
     />
   );

@@ -4,9 +4,12 @@ import { Text } from "ink";
 import { memo } from "react";
 
 import { SYMBOL_COLORS } from "../../../constants/gameConstants";
+import { formatCell } from "../boardAdapter";
 
 type BoardItemProps = {
   cell: CellViewModel;
+  /** Width of the widest label on the board, so cells line up. */
+  labelWidth: number;
   dimColor?: boolean;
 };
 
@@ -22,19 +25,19 @@ const getColor = ({ isHighlighted, value }: CellViewModel) => {
   return "gray";
 };
 
-export const BoardItem = memo(({ cell, dimColor: isDim }: BoardItemProps) => {
-  const isBold = cell.isHighlighted || typeof cell.value === "string";
-  const color = getColor(cell);
-  const content = cell.isSelected ? `[${cell.value}]` : ` ${cell.value} `;
+export const BoardItem = memo(
+  ({ cell, labelWidth, dimColor: isDim }: BoardItemProps) => {
+    const isBold = cell.isHighlighted || typeof cell.value === "string";
 
-  return (
-    <Text
-      bold={isBold}
-      color={color}
-      dimColor={isDim}
-      inverse={cell.isWinning}
-    >
-      {content}
-    </Text>
-  );
-});
+    return (
+      <Text
+        bold={isBold}
+        color={getColor(cell)}
+        dimColor={isDim}
+        inverse={cell.isWinning}
+      >
+        {formatCell(cell, labelWidth)}
+      </Text>
+    );
+  },
+);

@@ -5,19 +5,28 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   CLI_DIFFICULTIES,
+  CLI_VARIANTS,
   DEFAULT_DIFFICULTY,
+  DEFAULT_VARIANT,
   createGameEngine,
 } from "@/features/Game/engine/gameEngine";
 
-const PVP: GameConfig = { mode: "pvp" };
+const VARIANT = DEFAULT_VARIANT;
+const PVP: GameConfig = { mode: "pvp", variant: VARIANT };
 const AI_AS_O: GameConfig = {
   mode: "ai",
+  variant: VARIANT,
   humanSymbol: "O",
   difficulty: "normal",
   seed: 1,
 };
 const AI_AS_X: GameConfig = { ...AI_AS_O, humanSymbol: "X" };
-const AI_VS_AI: GameConfig = { mode: "aivsai", difficulty: "normal", seed: 1 };
+const AI_VS_AI: GameConfig = {
+  mode: "aivsai",
+  variant: VARIANT,
+  difficulty: "normal",
+  seed: 1,
+};
 const MOVE_DELAY = 100;
 
 const engines: GameEngine[] = [];
@@ -79,6 +88,50 @@ describe("CLI_DIFFICULTIES", () => {
 
     expect(ai.getSnapshot().movesCount).toBe(1);
     expect(aivsai.getSnapshot().phase).toBe("idle");
+  });
+});
+
+describe("CLI_VARIANTS", () => {
+  it("lists every t3core variant in its order", () => {
+    const listed = TicTacToe.getVariants({ mode: "singleplayer" }).map(
+      (variant) => variant.id,
+    );
+    expect(CLI_VARIANTS).toEqual(listed);
+  });
+
+  it("preselects the t3core default variant", () => {
+    expect(TicTacToe.getCapabilities().variant.id).toBe(DEFAULT_VARIANT);
+  });
+
+  it.each(CLI_VARIANTS)("plays every mode on %s", async (variant) => {
+    const { rows, columns } = TicTacToe.getCapabilities({ variant }).variant;
+    const pvp = await createStartedEngine({ ...PVP, variant });
+    const ai = await createStartedEngine({ ...AI_AS_X, variant });
+    const aivsai = createEngine({ ...AI_VS_AI, variant });
+
+    for (const engine of [pvp, ai, aivsai]) {
+      const snapshot = engine.getSnapshot();
+      expect(snapshot.variant.id).toBe(variant);
+      expect(snapshot.board).toHaveLength(rows * columns);
+    }
+    expect(ai.getSnapshot().movesCount).toBe(1);
+  });
+
+  it("ends a larger board in a draw while cells are still empty", async () => {
+    // A t3core AI vs AI game; after these 16 moves nobody can make four.
+    const engine = await createStartedEngine({
+      ...PVP,
+      variant: "four-in-row-5x5",
+    });
+    await playMoves(
+      engine,
+      [12, 8, 3, 18, 13, 11, 17, 7, 6, 9, 19, 1, 23, 21, 10, 15],
+    );
+    const { phase, gameStatus, board } = engine.getSnapshot();
+
+    expect(phase).toBe("finished");
+    expect(gameStatus.status).toBe("draw");
+    expect(board.some((field) => typeof field === "number")).toBe(true);
   });
 });
 

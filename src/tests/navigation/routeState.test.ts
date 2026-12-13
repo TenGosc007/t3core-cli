@@ -1,16 +1,26 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  parseBoardRouteState,
   parseDifficultyRouteState,
   parseFirstPlayerRouteState,
   parseGameRouteState,
 } from "@/navigation/routeState";
 
+const CLASSIC = "classic-3x3";
+
 describe("parseGameRouteState", () => {
   it.each([
-    ["PvP", { mode: "pvp" }],
-    ["AI", { mode: "ai", difficulty: "hard", humanSymbol: "X" }],
-    ["AI vs AI", { mode: "aivsai", difficulty: "easy" }],
+    ["PvP", { mode: "pvp", variant: CLASSIC }],
+    ["PvP on 7x7", { mode: "pvp", variant: "five-in-row-7x7" }],
+    [
+      "AI",
+      { mode: "ai", variant: CLASSIC, difficulty: "hard", humanSymbol: "X" },
+    ],
+    [
+      "AI vs AI",
+      { mode: "aivsai", variant: "four-in-row-5x5", difficulty: "easy" },
+    ],
   ])("accepts a complete %s setup", (_, state) => {
     expect(parseGameRouteState(state)).toEqual(state);
   });
@@ -18,40 +28,77 @@ describe("parseGameRouteState", () => {
   it.each([
     ["missing state", null],
     ["state without a mode", {}],
-    ["an unknown mode", { mode: "online" }],
+    ["an unknown mode", { mode: "online", variant: CLASSIC }],
     ["a non-object state", "ai"],
-    ["AI without a symbol", { mode: "ai", difficulty: "hard" }],
-    ["AI without a difficulty", { mode: "ai", humanSymbol: "O" }],
-    ["an unknown symbol", { mode: "ai", difficulty: "hard", humanSymbol: "Z" }],
-    ["a level the CLI does not offer", { mode: "aivsai", difficulty: "expert" }],
-  ])("falls back to PvP for %s", (_, state) => {
-    expect(parseGameRouteState(state)).toEqual({ mode: "pvp" });
+    ["PvP without a variant", { mode: "pvp" }],
+    ["an unknown variant", { mode: "pvp", variant: "nine-in-row-15x15" }],
+    ["AI without a symbol", { mode: "ai", variant: CLASSIC, difficulty: "hard" }],
+    [
+      "AI without a difficulty",
+      { mode: "ai", variant: CLASSIC, humanSymbol: "O" },
+    ],
+    [
+      "an unknown symbol",
+      { mode: "ai", variant: CLASSIC, difficulty: "hard", humanSymbol: "Z" },
+    ],
+    [
+      "a level the CLI does not offer",
+      { mode: "aivsai", variant: CLASSIC, difficulty: "expert" },
+    ],
+  ])("falls back to PvP on the classic board for %s", (_, state) => {
+    expect(parseGameRouteState(state)).toEqual({
+      mode: "pvp",
+      variant: CLASSIC,
+    });
   });
+});
+
+describe("parseBoardRouteState", () => {
+  it.each(["pvp", "ai", "aivsai"] as const)("accepts the %s mode", (mode) => {
+    expect(parseBoardRouteState({ mode })).toEqual({ mode });
+  });
+
+  it.each([null, { mode: "online" }])(
+    "falls back to the AI mode for %j",
+    (state) => {
+      expect(parseBoardRouteState(state)).toEqual({ mode: "ai" });
+    },
+  );
 });
 
 describe("parseDifficultyRouteState", () => {
   it.each(["ai", "aivsai"] as const)("accepts the %s mode", (mode) => {
-    expect(parseDifficultyRouteState({ mode })).toEqual({ mode });
+    const state = { mode, variant: "four-in-row-5x5" };
+    expect(parseDifficultyRouteState(state)).toEqual(state);
   });
 
-  it.each([null, { mode: "pvp" }])("falls back to the AI mode for %j", (state) => {
-    expect(parseDifficultyRouteState(state)).toEqual({ mode: "ai" });
-  });
-});
-
-describe("parseFirstPlayerRouteState", () => {
-  it("accepts the AI mode with a difficulty", () => {
-    const state = { mode: "ai", difficulty: "easy" };
-    expect(parseFirstPlayerRouteState(state)).toEqual(state);
-  });
-
-  it.each([null, { mode: "aivsai", difficulty: "easy" }, { mode: "ai" }])(
-    "falls back to a normal AI for %j",
+  it.each([null, { mode: "pvp", variant: CLASSIC }, { mode: "ai" }])(
+    "falls back to the AI mode on the classic board for %j",
     (state) => {
-      expect(parseFirstPlayerRouteState(state)).toEqual({
+      expect(parseDifficultyRouteState(state)).toEqual({
         mode: "ai",
-        difficulty: "normal",
+        variant: CLASSIC,
       });
     },
   );
+});
+
+describe("parseFirstPlayerRouteState", () => {
+  it("accepts the AI mode with a board and a difficulty", () => {
+    const state = { mode: "ai", variant: "five-in-row-7x7", difficulty: "easy" };
+    expect(parseFirstPlayerRouteState(state)).toEqual(state);
+  });
+
+  it.each([
+    null,
+    { mode: "aivsai", variant: CLASSIC, difficulty: "easy" },
+    { mode: "ai", variant: CLASSIC },
+    { mode: "ai", difficulty: "easy" },
+  ])("falls back to a normal AI on the classic board for %j", (state) => {
+    expect(parseFirstPlayerRouteState(state)).toEqual({
+      mode: "ai",
+      variant: CLASSIC,
+      difficulty: "normal",
+    });
+  });
 });

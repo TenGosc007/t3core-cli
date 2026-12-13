@@ -7,12 +7,14 @@ type BorderType = "top" | "mid" | "bot";
 
 type Props = {
   type: BorderType;
-  cols?: number;
+  cols: number;
+  /** Width of a cell label; a cell adds a space or bracket on each side. */
+  labelWidth: number;
 };
 
-export const Border = memo(({ type, cols = 3 }: Props) => {
+export const Border = memo(({ type, cols, labelWidth }: Props) => {
   const chars = BORDER_CHARS[type];
-  const dash = "───";
+  const dash = "─".repeat(labelWidth + 2);
 
   const middleChars = useMemo(
     () =>

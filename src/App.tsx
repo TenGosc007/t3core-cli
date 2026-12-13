@@ -3,6 +3,7 @@ import { MemoryRouter, Route, Routes } from "react-router";
 import { Layout } from "./components/Layout";
 import { ROUTES, type RoutePath } from "./navigation";
 import { About } from "./screens/About";
+import { BoardVariant } from "./screens/BoardVariant";
 import { Difficulty } from "./screens/Difficulty";
 import { FirstPlayer } from "./screens/FirstPlayer";
 import { Game } from "./screens/Game";
@@ -22,6 +23,7 @@ export const App = ({ initialScreen = ROUTES.home }: AppProps) => {
           <Route path={ROUTES.home} element={<Home />} />
           <Route path={ROUTES.settings} element={<Settings />} />
           <Route path={ROUTES.gameMode} element={<GameMode />} />
+          <Route path={ROUTES.board} element={<BoardVariant />} />
           <Route path={ROUTES.difficulty} element={<Difficulty />} />
           <Route path={ROUTES.firstPlayer} element={<FirstPlayer />} />
           <Route path={ROUTES.game} element={<Game />} />

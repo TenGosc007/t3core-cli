@@ -5,6 +5,8 @@ import type {
   GameStatus,
   PlayerSymbol,
   SessionPhase,
+  VariantDescriptor,
+  VariantId,
 } from "t3core";
 
 export { PLAYER_SYMBOLS } from "t3core";
@@ -23,6 +25,8 @@ export type {
   StartResult,
   StopResult,
   UndoToResult,
+  VariantDescriptor,
+  VariantId,
 } from "t3core";
 
 /** Game modes offered by the CLI; the adapter maps them to t3core modes. */
@@ -49,10 +53,26 @@ export type CliDifficulty = (typeof CLI_DIFFICULTIES)[number];
 /** Preselected level; also the t3core default. */
 export const DEFAULT_DIFFICULTY: CliDifficulty = "normal";
 
+/**
+ * Boards offered by the CLI, in the t3core order; a test keeps the list in
+ * sync with `TicTacToe.getVariants()`.
+ */
+export const CLI_VARIANTS = [
+  "classic-3x3",
+  "four-in-row-5x5",
+  "five-in-row-7x7",
+] as const satisfies readonly VariantId[];
+
+export type CliVariant = (typeof CLI_VARIANTS)[number];
+
+/** Preselected board; also the t3core default. */
+export const DEFAULT_VARIANT: CliVariant = "classic-3x3";
+
 export type GameConfig =
-  | { mode: typeof GAME_MODE.pvp }
+  | { mode: typeof GAME_MODE.pvp; variant: VariantId }
   | {
       mode: typeof GAME_MODE.ai;
+      variant: VariantId;
       humanSymbol: PlayerSymbol;
       difficulty: AIDifficulty;
       /** Finite seed for reproducible AI moves; omitted means random. */
@@ -60,6 +80,7 @@ export type GameConfig =
     }
   | {
       mode: typeof GAME_MODE.aivsai;
+      variant: VariantId;
       /** Level of both AI players. */
       difficulty: AIDifficulty;
       /** Finite seed for O; X uses the next integer. Omitted means random. */
@@ -79,6 +100,9 @@ export type HistoryEntry = {
 export type GameSnapshot = {
   readonly mode: GameMode;
   readonly phase: GamePhase;
+  /** Board size, winning line length and draw rule; fixed for a game. */
+  readonly variant: VariantDescriptor;
+  /** Row-major cells; `variant.columns` cells per row. */
   readonly board: BoardSnapshot;
   readonly currentPlayer: PlayerSymbol;
   readonly gameStatus: GameStatus;

@@ -1,9 +1,9 @@
-import { BOARD_LENGTH } from "../../constants/gameConstants";
-
 /**
+ * @param cellCount - Number of board cells; fields are numbered from 1.
  * @param canSelectFields - False in AI vs AI, where the user only watches.
  */
 export const getGameFooterHints = (
+  cellCount: number,
   historyLength: number,
   isHistoryModeOn?: boolean,
   showHistory?: boolean,
@@ -14,7 +14,7 @@ export const getGameFooterHints = (
   const selectHint = isBrowsingHistory
     ? `Select a move to return to (0-${historyLength - 1})`
     : canSelectFields
-      ? `Select the number of the field (1-${BOARD_LENGTH})`
+      ? `Select the number of the field (1-${cellCount})`
       : null;
 
   const toggleHistoryHint =

@@ -40,7 +40,7 @@ flowchart LR
 | [`src/utils`](src/utils) | CLI flag parsing, startup, app version, shared arrow-key helpers, the zod entry point. | Pure helpers and startup only. |
 | [`src/navigation`](src/navigation) | Route paths, typed navigation with route state, `--screen` resolution, game setup flow, validation of route state. | The only place that wraps the router's `useNavigate`; ESLint rejects importing it from `react-router` elsewhere. |
 | [`src/screens`](src/screens) | One component per route. Composes features, footers and shared hooks. | Thin: no game rules, persistence or input parsing. |
-| [`src/features/<Feature>`](src/features) | `Menu`, `GameMode`, `Difficulty`, `FirstPlayer`, `Settings` and `Game`: feature views, options, input and navigation hooks, and zod input schemas. The setup features hold only options and navigation hooks and render the shared `OptionScreen`. | Features import each other only for shared types: the setup features and `navigation` use the game config types and constants from `Game/engine`, and the settings service uses the `Settings` constants. |
+| [`src/features/<Feature>`](src/features) | `Menu`, `GameMode`, `BoardVariant`, `Difficulty`, `FirstPlayer`, `Settings` and `Game`: feature views, options, input and navigation hooks, and zod input schemas. The setup features hold only options and navigation hooks and render the shared `OptionScreen`. | Features import each other only for shared types: the setup features and `navigation` use the game config types and constants from `Game/engine`, and the settings service uses the `Settings` constants. |
 | [`src/features/Game/engine`](src/features/Game/engine) | Adapter over a t3core session and derived history entries. | The only module that imports `t3core`. |
 | [`src/components`](src/components) | Shared Ink components: layout, header, footer, lists, option screens, text input. | Presentation and generic input; no feature state. |
 | [`src/hooks`](src/hooks) | Shared input hooks: going back, exit confirmation, option lists, delayed indicators. | Navigation and app services only. |
@@ -86,6 +86,11 @@ t3core `TicTacToe` session and exposes `GameEngine`: `subscribe`,
   alpha-beta at the chosen difficulty, and `aivsai` to two alpha-beta players
   at the same difficulty. `CLI_DIFFICULTIES` offers a subset of the t3core
   presets; a test keeps it in sync with `TicTacToe.getCapabilities()`.
+- **Boards.** Every `GameConfig` names a t3core variant: `classic-3x3`,
+  `four-in-row-5x5` or `five-in-row-7x7`, listed in `CLI_VARIANTS`, which a
+  test keeps in sync with `TicTacToe.getVariants()`. The snapshot carries the
+  variant descriptor, so the board, the cursor, field input and game info take
+  their size, line length and draw rule from it instead of assuming 3×3.
 - **AI vs AI.** t3core has no `start()` or `playMove()` in this mode, so
   `start()` calls t3core `run({ moveDelayMs })`, which pauses
   `AI_VS_AI_MOVE_DELAY_MS` before each move. `stop()` and `dispose()` end
@@ -147,8 +152,8 @@ the decisions are unit-tested without a terminal.
 
 ## Navigation
 
-[`ROUTES`](src/navigation/types.ts) lists the seven screens: home, settings,
-game mode, difficulty, first player, game and about. The typed
+[`ROUTES`](src/navigation/types.ts) lists the eight screens: home, settings,
+game mode, board, difficulty, first player, game and about. The typed
 [`useNavigate`](src/navigation/useNavigate.ts) requires route state where a
 route declares it and rings the bell when enabled; `useNavigateTo` takes a
 `RouteTarget` chosen at runtime.
@@ -157,8 +162,9 @@ Game setup passes its choices from screen to screen as route state:
 
 ```mermaid
 flowchart LR
-    Mode[game mode] -->|pvp| Game[game]
-    Mode -->|ai, aivsai| Difficulty[difficulty]
+    Mode[game mode] --> Board[board]
+    Board -->|pvp| Game[game]
+    Board -->|ai, aivsai| Difficulty[difficulty]
     Difficulty -->|ai| First[first player]
     Difficulty -->|aivsai| Game
     First --> Game
@@ -169,8 +175,9 @@ setup screens render [`OptionScreen`](src/components/OptionScreen/OptionScreen.t
 [`useRouteState`](src/navigation/useRouteState.ts) validates each route's
 state with the zod schemas in [`routeState.ts`](src/navigation/routeState.ts),
 so the game route receives a complete `GameConfig`. A missing or invalid
-state, such as after `--screen`, falls back to Player vs AI at normal
-difficulty on the setup screens and to Player vs Player in game. "Random" in
+state, such as after `--screen`, falls back to Player vs AI on the 3×3 board
+at normal difficulty on the setup screens and to Player vs Player on 3×3 in
+game. "Random" in
 who starts is resolved when it is chosen, not while rendering.
 
 ## Settings and persistence

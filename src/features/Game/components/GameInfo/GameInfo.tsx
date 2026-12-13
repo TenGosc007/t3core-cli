@@ -1,12 +1,17 @@
+import type { VariantDescriptor } from "../../engine/gameEngine";
+
 import { Box, Newline, Text } from "ink";
 
 import { Container } from "@/components/Container";
 
+import { getGameInfoText } from "./getGameInfoText";
+
 type GameInfoProps = {
   showInfo: boolean;
+  variant: VariantDescriptor;
 };
 
-export const GameInfo = ({ showInfo }: GameInfoProps) => {
+export const GameInfo = ({ showInfo, variant }: GameInfoProps) => {
   return (
     <Box
       flexDirection="column"
@@ -20,11 +25,7 @@ export const GameInfo = ({ showInfo }: GameInfoProps) => {
         {showInfo ? (
           <>
             <Text dimColor italic>
-              Tic-tac-toe is a simple two-player game played on a 3x3 grid.
-              Players take turns marking a square with X or O, trying to get
-              three in a row horizontally, vertically, or diagonally. The game
-              ends when one player wins or all squares are filled, resulting in
-              a draw.
+              {getGameInfoText(variant)}
             </Text>
             <Newline />
             <Text italic={false} dimColor>

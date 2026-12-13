@@ -44,7 +44,7 @@ one move. In AI vs AI it opens once the game has ended.
 **Cause.** The value is not one of the screen names, so the game falls back
 to `home`.
 
-**Fix.** Use one of `home`, `settings`, `gameMode`, `difficulty`,
+**Fix.** Use one of `home`, `settings`, `gameMode`, `board`, `difficulty`,
 `firstPlayer`, `game` or `about`. Case and separators are ignored, so
 `game-mode` also works.
 

@@ -1,5 +1,10 @@
+import { TicTacToe } from "t3core";
 import { describe, expect, it } from "vitest";
 
+import {
+  BOARD_VARIANT_OPTIONS,
+  DEFAULT_BOARD_VARIANT_INDEX,
+} from "@/features/BoardVariant";
 import {
   DEFAULT_DIFFICULTY_INDEX,
   DIFFICULTY_OPTIONS,
@@ -15,6 +20,35 @@ describe("GAME_MODE_OPTIONS", () => {
       "aivsai",
     ]);
   });
+});
+
+describe("BOARD_VARIANT_OPTIONS", () => {
+  it("offers 3x3, 5x5 and 7x7, smallest first", () => {
+    expect(BOARD_VARIANT_OPTIONS.map((option) => option.label)).toEqual([
+      "3×3",
+      "5×5",
+      "7×7",
+    ]);
+  });
+
+  it("preselects the classic board", () => {
+    expect(BOARD_VARIANT_OPTIONS[DEFAULT_BOARD_VARIANT_INDEX].variant).toBe(
+      "classic-3x3",
+    );
+  });
+
+  const WORDS = ["", "", "", "three", "four", "five"];
+
+  it.each(BOARD_VARIANT_OPTIONS)(
+    "describes the size and line length of $variant",
+    ({ variant, label, description }) => {
+      const { rows, columns, winLength } = TicTacToe.getCapabilities({
+        variant,
+      }).variant;
+      expect(label).toBe(`${rows}×${columns}`);
+      expect(description?.toLowerCase()).toContain(`${WORDS[winLength]} in a row`);
+    },
+  );
 });
 
 describe("DIFFICULTY_OPTIONS", () => {

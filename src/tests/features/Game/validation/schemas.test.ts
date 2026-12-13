@@ -6,7 +6,7 @@ import { settingsInputSchema } from "@/features/Settings/validation/settingsInpu
 
 describe("getGameInputSchema", () => {
   describe("while the user plays", () => {
-    const schema = getGameInputSchema(true);
+    const schema = getGameInputSchema(true, 9);
 
     it("accepts numbers 1-9", () => {
       for (let i = 1; i <= 9; i++) {
@@ -33,8 +33,21 @@ describe("getGameInputSchema", () => {
     });
   });
 
+  describe.each([25, 49])("on a board with %i cells", (cells) => {
+    const schema = getGameInputSchema(true, cells);
+
+    it("accepts every field number", () => {
+      expect(schema.safeParse("1").success).toBe(true);
+      expect(schema.safeParse(String(cells)).success).toBe(true);
+    });
+
+    it("rejects the number after the last field", () => {
+      expect(schema.safeParse(String(cells + 1)).success).toBe(false);
+    });
+  });
+
   describe("while the user watches", () => {
-    const schema = getGameInputSchema(false);
+    const schema = getGameInputSchema(false, 9);
 
     it("accepts 'i' and 'h'", () => {
       expect(schema.safeParse("i").success).toBe(true);

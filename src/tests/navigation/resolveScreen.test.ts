@@ -10,6 +10,7 @@ describe("resolveScreen", () => {
     ["game", ROUTES.game],
     ["about", ROUTES.about],
     ["gameMode", ROUTES.gameMode],
+    ["board", ROUTES.board],
     ["difficulty", ROUTES.difficulty],
     ["firstPlayer", ROUTES.firstPlayer],
   ])("resolves %s", (name, route) => {

@@ -4,10 +4,7 @@ import type {
   GameSnapshot,
 } from "../../engine/gameEngine";
 
-import {
-  BOARD_SIZE,
-  NO_SELECTION,
-} from "@/features/Game/constants/gameConstants";
+import { NO_SELECTION } from "@/features/Game/constants/gameConstants";
 
 export type CellViewModel = {
   index: number;
@@ -49,18 +46,36 @@ export const getSelectedCell = (
 ): number => (game.mode === "aivsai" ? NO_SELECTION : selectedCell);
 
 /**
+ * Characters of the widest cell label, so every cell of a board has the same
+ * width: 1 on 3×3, 2 on 5×5 and 7×7.
+ */
+export const getCellLabelWidth = (cellCount: number): number =>
+  String(cellCount).length;
+
+/** A cell's label, right-aligned to `width` and bracketed when selected. */
+export const formatCell = (
+  { value, isSelected }: Pick<CellViewModel, "value" | "isSelected">,
+  width: number,
+): string => {
+  const label = String(value).padStart(width);
+  return isSelected ? `[${label}]` : ` ${label} `;
+};
+
+/**
+ * @param columns - Cells per row; the board has `board.length / columns` rows.
  * @param highlightSelection - False in history mode: the selected cell keeps
  *   its brackets but not the cursor color.
  */
 export const toGrid = (
   board: readonly BoardField[],
+  columns: number,
   selectedCell: number,
   winningLines: WinningLines = NO_LINES,
   highlightSelection = true,
 ): CellViewModel[][] =>
-  Array.from({ length: BOARD_SIZE }, (_, row) =>
-    Array.from({ length: BOARD_SIZE }, (_, col) => {
-      const index = row * BOARD_SIZE + col;
+  Array.from({ length: Math.ceil(board.length / columns) }, (_, row) =>
+    Array.from({ length: columns }, (_, col) => {
+      const index = row * columns + col;
       const isSelected = index === selectedCell;
       const isWinning = winningLines.some((line) => line.includes(index));
       return {

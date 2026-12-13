@@ -1,4 +1,5 @@
 import type {
+  BoardRouteState,
   DifficultyRouteState,
   FirstPlayerRouteState,
   GameRouteState,
@@ -8,6 +9,7 @@ export const ROUTES = {
   home: "/",
   settings: "/settings",
   gameMode: "/game-mode",
+  board: "/board",
   difficulty: "/difficulty",
   firstPlayer: "/first-player",
   game: "/game",
@@ -18,6 +20,7 @@ export type RoutePath = (typeof ROUTES)[keyof typeof ROUTES];
 
 /** Navigation state required by a route. */
 export type RouteState = {
+  [ROUTES.board]: BoardRouteState;
   [ROUTES.difficulty]: DifficultyRouteState;
   [ROUTES.firstPlayer]: FirstPlayerRouteState;
   [ROUTES.game]: GameRouteState;

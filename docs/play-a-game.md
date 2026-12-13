@@ -1,7 +1,7 @@
 # Play a game
 
-This guide describes the game modes, the AI difficulty levels and every key
-on the board, including move history and game info. It assumes you can start
+This guide describes the game modes, the boards, the AI difficulty levels and
+every key on the board, including move history and game info. It assumes you can start
 the game; see [Getting started](getting-started.md) if you cannot.
 
 ## Game mode
@@ -9,14 +9,28 @@ the game; see [Getting started](getting-started.md) if you cannot.
 Choosing **New Game** opens the game mode screen:
 
 - **Player vs Player** — two players take turns on one terminal. The game
-  starts right away.
-- **Player vs AI** — choose the difficulty, then who starts. The AI answers
-  each of your moves. If it takes noticeably long, a spinner is shown and the
-  board is dimmed until it moves.
-- **AI vs AI** — choose the difficulty of both AI players, then watch them
-  play one move at a time.
+  starts right after you choose the board.
+- **Player vs AI** — choose the board, the difficulty, then who starts. The AI
+  answers each of your moves. If it takes noticeably long, a spinner is shown
+  and the board is dimmed until it moves.
+- **AI vs AI** — choose the board and the difficulty of both AI players, then
+  watch them play one move at a time.
 
 ![Game mode screen](img/game-mode.png)
+
+## Board
+
+After the game mode, choose the board:
+
+| Board | Fields | To win | Draw |
+| --- | --- | --- | --- |
+| **3×3** (preselected) | `1`–`9` | Three in a row | When every field is taken |
+| **5×5** | `1`–`25` | Four in a row | As soon as neither player can complete a line |
+| **7×7** | `1`–`49` | Five in a row | As soon as neither player can complete a line |
+
+A row, a column or a diagonal counts, and a longer line also wins. On 5×5 and
+7×7 the game can end in a draw while some fields are still empty. Press `i`
+during a game to show the rules of the current board.
 
 Difficulty levels:
 
@@ -36,11 +50,12 @@ arrow-key navigation is enabled. `q` or `Esc` returns to the previous screen.
 ## Game
 
 - When arrow-key navigation is enabled (the default), use arrow keys to choose a field and `Enter` to confirm.
-- When it is disabled, enter a field number from `1` to `9` to place a move. In AI vs AI, the board only shows the game.
+- When it is disabled, enter a field number to place a move: `1`–`9` on 3×3, `1`–`25` on 5×5 or `1`–`49` on 7×7. Fields are numbered row by row from the top left. In AI vs AI, the board only shows the game.
+- With arrow keys, the selection starts in the center of the board and wraps around at its edges.
 - Press `h` to show or hide move history after at least one move (only when Show Game History is enabled). In AI vs AI, history opens once the game has ended, and continuing from an earlier position lets the AI players play on from there.
 - History opens on the current position. Use `↑`/`↓` (or type the entry number) to preview earlier positions, and `Enter` to continue the game from the selected one. `0` is the first listed position.
 - Rolling back removes the later moves. Against the AI, only positions where it is your turn are listed, and returning to one also removes the AI's reply.
-- Press `i` to show or hide game info.
+- Press `i` to show or hide game info: the rules of the current board.
 - Press `q` or `Esc` to return to the previous setup screen.
 
 When the game ends, the winning line is highlighted. Press `Enter` to play

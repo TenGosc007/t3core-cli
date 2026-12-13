@@ -70,7 +70,7 @@ describe("createEngineLifecycle with a real engine", () => {
   const nextTick = () => new Promise((resolve) => setTimeout(resolve, 0));
 
   it("resumes the same game after a StrictMode remount", async () => {
-    const engine = createGameEngine({ mode: "pvp" });
+    const engine = createGameEngine({ mode: "pvp", variant: "classic-3x3" });
     const lifecycle = createEngineLifecycle(engine);
 
     lifecycle.mount();
@@ -86,6 +86,7 @@ describe("createEngineLifecycle with a real engine", () => {
   it("disposes the game after a real unmount", async () => {
     const engine = createGameEngine({
       mode: "ai",
+      variant: "classic-3x3",
       humanSymbol: "X",
       difficulty: "normal",
       seed: 1,
