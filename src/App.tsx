@@ -1,7 +1,7 @@
 import { MemoryRouter, Route, Routes } from "react-router";
 
 import { Layout } from "./components/Layout";
-import { ROUTES, type RoutePath } from "./navigation";
+import { getInitialEntries, ROUTES, type RoutePath } from "./navigation";
 import { About } from "./screens/About";
 import { BoardVariant } from "./screens/BoardVariant";
 import { Difficulty } from "./screens/Difficulty";
@@ -18,7 +18,7 @@ type AppProps = {
 export const App = ({ initialScreen = ROUTES.home }: AppProps) => {
   return (
     <Layout>
-      <MemoryRouter initialEntries={[initialScreen]}>
+      <MemoryRouter initialEntries={getInitialEntries(initialScreen)}>
         <Routes>
           <Route path={ROUTES.home} element={<Home />} />
           <Route path={ROUTES.settings} element={<Settings />} />

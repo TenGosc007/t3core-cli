@@ -3,7 +3,7 @@ import type {
   DifficultyRouteState,
   FirstPlayerRouteState,
 } from "./routeState";
-import type { RouteTarget } from "./types";
+import type { RoutePath, RouteTarget } from "./types";
 import type {
   CliDifficulty,
   CliVariant,
@@ -11,7 +11,11 @@ import type {
   PlayerSymbol,
 } from "@/features/Game/engine/types";
 
-import { GAME_MODE } from "@/features/Game/engine/types";
+import {
+  DEFAULT_DIFFICULTY,
+  DEFAULT_VARIANT,
+  GAME_MODE,
+} from "@/features/Game/engine/types";
 
 import { ROUTES } from "./types";
 
@@ -64,3 +68,50 @@ export const getFirstPlayerTarget = (
   state: FirstPlayerRouteState,
   humanSymbol: PlayerSymbol,
 ): RouteTarget => ({ path: ROUTES.game, state: { ...state, humanSymbol } });
+
+/** A router history entry. */
+type HistoryEntry = { pathname: RoutePath; state?: unknown };
+
+const toHistoryEntry = (target: RouteTarget): HistoryEntry => ({
+  pathname: target.path,
+  state: "state" in target ? target.state : undefined,
+});
+
+// The setup a screen opened with --screen assumes, with the defaults its
+// route state falls back to: the AI mode on setup screens, PvP in game.
+const AI_BOARD: BoardRouteState = { mode: GAME_MODE.ai };
+const AI_DIFFICULTY: DifficultyRouteState = {
+  mode: GAME_MODE.ai,
+  variant: DEFAULT_VARIANT,
+};
+const PVP_BOARD: BoardRouteState = { mode: GAME_MODE.pvp };
+
+const AI_SETUP: readonly RouteTarget[] = [
+  { path: ROUTES.gameMode },
+  getModeTarget(AI_BOARD.mode),
+  getBoardTarget(AI_BOARD, DEFAULT_VARIANT),
+  getDifficultyTarget(AI_DIFFICULTY, DEFAULT_DIFFICULTY),
+];
+
+const PVP_SETUP: readonly RouteTarget[] = [
+  { path: ROUTES.gameMode },
+  getModeTarget(PVP_BOARD.mode),
+  getBoardTarget(PVP_BOARD, DEFAULT_VARIANT),
+];
+
+/**
+ * Router history for the initial screen. A screen opened with --screen gets
+ * the screens that normally lead to it, so going back walks through the
+ * setup to home instead of doing nothing.
+ */
+export const getInitialEntries = (screen: RoutePath): HistoryEntry[] => {
+  if (screen === ROUTES.home) return [{ pathname: ROUTES.home }];
+
+  const setup = screen === ROUTES.game ? PVP_SETUP : AI_SETUP;
+  const index = setup.findIndex((target) => target.path === screen);
+  const steps =
+    index === -1
+      ? [{ pathname: screen }]
+      : setup.slice(0, index + 1).map(toHistoryEntry);
+  return [{ pathname: ROUTES.home }, ...steps];
+};
