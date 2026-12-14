@@ -12,6 +12,7 @@
     "build:dev": "tsup --no-minify --sourcemap",
     "prepack": "yarn build",
     "package:check": "node scripts/check-package.mjs",
+    "size:check": "node scripts/check-size.mjs",
     "docs:check": "node scripts/check-docs.mjs",
     "lint": "eslint src scripts index.ts \"*.{js,mjs,cjs,ts,mts,cts}\"",
     "commitlint": "commitlint",
@@ -25,7 +26,7 @@
     "fallow": "fallow health --coverage coverage/coverage-final.json",
     "fallow:dead-code": "fallow dead-code --production",
     "release": "release-it",
-    "release:check": "yarn lint && yarn docs:check && yarn ts:check && yarn test:coverage && yarn fallow && yarn fallow:dead-code && yarn package:check",
+    "release:check": "yarn lint && yarn docs:check && yarn ts:check && yarn test:coverage && yarn fallow && yarn fallow:dead-code && yarn package:check && yarn size:check",
     "release:preview": "release-it --dry-run"
   },
   "keywords": [

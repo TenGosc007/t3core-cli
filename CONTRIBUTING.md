@@ -89,6 +89,8 @@ guide to the documentation index and images to `docs/img/`.
 | [`fallow`](.agents/skills/fallow/SKILL.md) | Investigate code health, unused code, duplication, and import cycles with the pinned Fallow version. |
 | [`pr-description`](.agents/skills/pr-description/SKILL.md) | Draft an English Conventional Commit title and PR description from the current branch and the PR template. |
 | [`cli-docs`](.agents/skills/cli-docs/SKILL.md) | Write or update documentation for a change, or audit the README, guides and help text against the code. |
+| [`cli-perf`](.agents/skills/cli-perf/SKILL.md) | Check the package size limits, find which bundled package grew, and measure startup time and rendering on large boards. |
+| [`cli-leaks-and-races`](.agents/skills/cli-leaks-and-races/SKILL.md) | Review a change for games and timers that outlive the screen, stale asynchronous results and extra renders. |
 | [`repo-structure`](.agents/skills/repo-structure/SKILL.md) | Audit or align the repository layout, README, docs index and community files with the standard shared with t3core. |
 
 In Codex, mention the skill with `$`, e.g. `$cli-contract-review`. In Claude
@@ -153,6 +155,7 @@ yarn docs:check
 yarn ts:check
 yarn test:run
 yarn package:check
+yarn size:check
 ```
 
 Use `yarn test` for watch mode or `yarn test:run <path>` for a specific
@@ -163,8 +166,8 @@ on the game; run the full suite before opening a pull request.
 To refresh the coverage that Fallow uses, run `yarn test:coverage` before
 `yarn fallow`. `yarn fallow:dead-code` reports code that only tests use.
 `yarn release:check` runs lint, the documentation check, TypeScript checks,
-tests with coverage, Fallow health, the dead-code check and the package check
-in order, stopping on the first failure. CI and local checks use the exact
+tests with coverage, Fallow health, the dead-code check, the package check
+and the size check in order, stopping on the first failure. CI and local checks use the exact
 Fallow version declared in `package.json`. Fallow skips estimated CRAP
 findings for `src/tests/**/*.test.ts` and still checks their cyclomatic and
 cognitive complexity.
@@ -181,6 +184,19 @@ directory, checks that no other package was installed and that
 `dist/THIRD_PARTY_LICENSES.txt` is included, and calls the installed
 `t3core-cli` with `--help` and `--version`. Publication passes its existing
 archive to `yarn package:check <archive>` and publishes that checked file.
+
+`yarn size:check` packs and installs the command the same way and measures
+what `npx t3core-cli` downloads: the npm archive, the installed files, and
+the JavaScript in `dist` raw and after gzip and brotli. The bundle contains
+every runtime package, so a dependency update can grow it without a change
+in this repository. Chunk names carry a content hash, so the JavaScript is
+summed over all chunks. The check fails when a metric exceeds its limit in
+[`scripts/package-limits.json`](scripts/package-limits.json); the limits
+allow about 5% growth. It also reports the median time of
+`t3core-cli --version`, which loads the whole bundle, without a limit,
+because time depends on the machine. When a change grows the package on
+purpose, run `yarn size:check --update` and explain the growth in the pull
+request. CI and `release:check` run this check.
 
 For documentation-only changes, check claims against the implementation,
 run changed commands, and run `yarn docs:check` and `git diff --check`.

@@ -218,7 +218,10 @@ and loads the English error messages that players see.
 [`yarn package:check`](scripts/check-package.mjs) packs the tarball, installs
 it in a temporary directory, checks that no other package was installed and
 that the notices are included, and runs the installed command with `--help`
-and `--version`.
+and `--version`. [`yarn size:check`](scripts/check-size.mjs) installs the
+tarball the same way and compares its size with the limits in
+[`scripts/package-limits.json`](scripts/package-limits.json). Both share the
+pack and install helpers in [`scripts/lib/package.mjs`](scripts/lib/package.mjs).
 
 ## Tests
 
