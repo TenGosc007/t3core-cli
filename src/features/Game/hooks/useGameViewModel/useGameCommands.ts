@@ -52,6 +52,10 @@ export const useGameCommands = ({
     [dispatch],
   );
 
+  // Clearing an error that is not shown would still render the game screen
+  // once more after every move.
+  const hasInputError = ui.inputError !== null;
+
   const makeMove = useCallback(
     (index: number) => {
       if (!engine.getSnapshot().canPlay) return;
@@ -59,14 +63,14 @@ export const useGameCommands = ({
       void engine.playMove(index).then((result) => {
         if (result.status === "success") {
           beep();
-          dispatch({ type: "SET_ERROR", error: null });
+          if (hasInputError) dispatch({ type: "SET_ERROR", error: null });
           return;
         }
         const error = getMoveError(result, index);
         if (error) dispatch({ type: "SET_ERROR", error });
       });
     },
-    [engine, dispatch],
+    [engine, dispatch, hasInputError],
   );
 
   const resumeFromHistory = useCallback(
