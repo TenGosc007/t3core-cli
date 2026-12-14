@@ -1,56 +1,24 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  readdirSync,
-  realpathSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import path from "node:path";
 import process from "node:process";
-import { fileURLToPath } from "node:url";
 
-const projectRoot = fileURLToPath(new URL("../", import.meta.url));
+import {
+  createTempDirectory,
+  installPackage,
+  packProject,
+  projectRoot,
+  publicInstallEnv,
+} from "./lib/package.mjs";
+
 const { version } = JSON.parse(readFileSync(path.join(projectRoot, "package.json"), "utf8"));
-const directory = realpathSync(mkdtempSync(path.join(tmpdir(), "t3core-cli-package-")));
-
-function pack() {
-  execFileSync("npm", ["pack", "--loglevel=error", "--pack-destination", directory], {
-    cwd: projectRoot,
-    stdio: "inherit",
-    timeout: 120_000,
-  });
-  const archives = readdirSync(directory).filter((filename) => filename.endsWith(".tgz"));
-  assert.equal(archives.length, 1, "npm pack must create one archive");
-  return path.join(directory, archives[0]);
-}
+const directory = createTempDirectory("t3core-cli-package-");
 
 try {
-  const archive = process.argv[2] ? path.resolve(process.argv[2]) : pack();
+  const archive = process.argv[2] ? path.resolve(process.argv[2]) : packProject(directory);
   const consumer = path.join(directory, "consumer");
-  mkdirSync(consumer);
-  writeFileSync(path.join(consumer, "package.json"), JSON.stringify({ private: true }));
-  const userConfig = path.join(consumer, ".npmrc");
-  writeFileSync(userConfig, "");
-  // Publish jobs may use a different registry configuration and share this process's environment.
-  const publicInstallEnv = Object.fromEntries(
-    Object.entries(process.env).filter(([key]) => !/^(?:npm_config_|node_auth_token$|npm_token$)/i.test(key)),
-  );
-  execFileSync("npm", [
-    "install", "--engine-strict", "--no-package-lock", "--no-audit", "--no-fund",
-    "--userconfig", userConfig, "--registry", "https://registry.npmjs.org/",
-    "--loglevel=error", archive,
-  ], {
-    cwd: consumer,
-    env: publicInstallEnv,
-    stdio: "inherit",
-    timeout: 120_000,
-  });
+  installPackage(consumer, archive);
 
   const installed = readdirSync(path.join(consumer, "node_modules")).filter(
     (name) => !name.startsWith("."),

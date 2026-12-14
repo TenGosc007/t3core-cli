@@ -1,0 +1,9 @@
+{
+  "$comment": "Byte limits checked by `yarn size:check`. Update them with `yarn size:check --update` and explain the growth in the pull request.",
+  "limits": {
+    "archive": 314180,
+    "unpacked": 1014510,
+    "js:gzip": 306580,
+    "js:brotli": 261320
+  }
+}

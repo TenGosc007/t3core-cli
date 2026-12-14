@@ -48,6 +48,9 @@ jobs:
       - name: Build and check packed CLI
         run: yarn package:check
 
+      - name: Package size limits
+        run: yarn size:check
+
       - name: Code used only by tests
         run: yarn fallow:dead-code
 

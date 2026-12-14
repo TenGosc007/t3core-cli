@@ -54,7 +54,8 @@ For code changes, run `yarn lint`, `yarn ts:check`, and the relevant Vitest
 suites (`yarn test:cli --run` for the game in `src/tests`, `yarn test:run` for
 the full suite including tooling); keep `yarn fallow:dead-code` clean. Use
 `yarn package:check` for changes to the command's entry point, flags,
-packaging, or runtime dependencies; it also builds. `yarn release:check` runs
+packaging, or runtime dependencies; it also builds. Run `yarn size:check`
+for dependency, build or packaging changes. `yarn release:check` runs
 the full quality gate without creating a release.
 
 For documentation-only changes, check accuracy against the implementation,
