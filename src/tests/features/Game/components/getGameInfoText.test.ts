@@ -28,4 +28,16 @@ describe("getGameInfoText", () => {
     expect(text).toContain("5 in a row");
     expect(text).toContain("as soon as neither player can complete a line");
   });
+
+  it("describes the Gomoku board", () => {
+    const text = getGameInfoText({
+      rows: 15,
+      columns: 15,
+      winLength: 5,
+      drawRule: "no-winnable-line",
+    });
+
+    expect(text).toContain("15x15 grid");
+    expect(text).toContain("5 in a row");
+  });
 });

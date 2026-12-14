@@ -61,6 +61,7 @@ export const CLI_VARIANTS = [
   "classic-3x3",
   "four-in-row-5x5",
   "five-in-row-7x7",
+  "gomoku-15x15",
 ] as const satisfies readonly VariantId[];
 
 export type CliVariant = (typeof CLI_VARIANTS)[number];

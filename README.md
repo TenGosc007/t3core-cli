@@ -13,8 +13,9 @@ Interactive Tic Tac Toe game for your terminal, powered by [t3core](https://gith
 
 - **Three game modes**: Player vs Player on one terminal, Player vs AI with
   three difficulty levels and a choice of who starts, or AI vs AI to watch.
-- **Three boards**: classic 3×3, four in a row on 5×5, or five in a row on
-  7×7. The larger boards end in a draw as soon as nobody can complete a line.
+- **Four boards**: classic 3×3, four in a row on 5×5, five in a row on 7×7,
+  or Gomoku on 15×15. The larger boards end in a draw as soon as nobody can
+  complete a line.
 - **Keyboard control**: field numbers, or optional arrow-key navigation in
   interactive terminals.
 - **Move history**: board preview and rollback to an earlier position (opt-in).
@@ -56,11 +57,12 @@ Requires Node.js 22.22.0 or newer and an interactive terminal.
 
 1. Run `npx t3core-cli` and choose **New Game**.
 2. Pick **Player vs Player**, **Player vs AI** or **AI vs AI**, then the board:
-   **3×3**, **5×5** or **7×7**. Against the AI, choose the difficulty and who
+   **3×3**, **5×5**, **7×7** or **15×15**. Against the AI, choose the difficulty and who
    starts.
 3. Choose a field with the arrow keys and press `Enter`. With arrow-key
    navigation disabled (`--arrowNav=false` or `--mobile`), enter a field
-   number instead: `1`–`9` on 3×3, `1`–`25` on 5×5 or `1`–`49` on 7×7.
+   number instead: `1`–`9` on 3×3, `1`–`25` on 5×5, `1`–`49` on 7×7 or
+   `1`–`225` on 15×15.
 
 Continue with [Getting started](docs/getting-started.md) for the full walkthrough.
 

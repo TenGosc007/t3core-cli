@@ -87,10 +87,11 @@ t3core `TicTacToe` session and exposes `GameEngine`: `subscribe`,
   at the same difficulty. `CLI_DIFFICULTIES` offers a subset of the t3core
   presets; a test keeps it in sync with `TicTacToe.getCapabilities()`.
 - **Boards.** Every `GameConfig` names a t3core variant: `classic-3x3`,
-  `four-in-row-5x5` or `five-in-row-7x7`, listed in `CLI_VARIANTS`, which a
-  test keeps in sync with `TicTacToe.getVariants()`. The snapshot carries the
-  variant descriptor, so the board, the cursor, field input and game info take
-  their size, line length and draw rule from it instead of assuming 3×3.
+  `four-in-row-5x5`, `five-in-row-7x7` or `gomoku-15x15`, listed in
+  `CLI_VARIANTS`, which a test keeps in sync with `TicTacToe.getVariants()`.
+  The snapshot carries the variant descriptor, so the board, the cursor, field
+  input and game info take their size, line length and draw rule from it
+  instead of assuming 3×3.
 - **AI vs AI.** t3core has no `start()` or `playMove()` in this mode, so
   `start()` calls t3core `run({ moveDelayMs })`, which pauses
   `AI_VS_AI_MOVE_DELAY_MS` before each move. `stop()` and `dispose()` end

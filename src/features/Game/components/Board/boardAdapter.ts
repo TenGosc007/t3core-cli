@@ -47,17 +47,29 @@ export const getSelectedCell = (
 
 /**
  * Characters of the widest cell label, so every cell of a board has the same
- * width: 1 on 3×3, 2 on 5×5 and 7×7.
+ * width: 1 on 3×3, 2 on 5×5 and 7×7, 3 on 15×15.
  */
 export const getCellLabelWidth = (cellCount: number): number =>
   String(cellCount).length;
 
-/** A cell's label, right-aligned to `width` and bracketed when selected. */
+/**
+ * Pads a label to `width`: numbers align right, like a column of digits;
+ * symbols sit in the middle, one space right of it when the width is even.
+ */
+const padLabel = (value: BoardField, width: number): string => {
+  if (typeof value === "number") {
+    return String(value).padStart(width);
+  }
+  const left = Math.ceil((width - value.length) / 2);
+  return value.padStart(value.length + left).padEnd(width);
+};
+
+/** A cell's label, padded to `width` and bracketed when selected. */
 export const formatCell = (
   { value, isSelected }: Pick<CellViewModel, "value" | "isSelected">,
   width: number,
 ): string => {
-  const label = String(value).padStart(width);
+  const label = padLabel(value, width);
   return isSelected ? `[${label}]` : ` ${label} `;
 };
 

@@ -15,6 +15,10 @@ const VARIANT_DETAILS: Record<CliVariant, ListOption> = {
     label: "7×7",
     description: "Five in a row; a draw once no line can be completed",
   },
+  "gomoku-15x15": {
+    label: "15×15",
+    description: "Gomoku: five in a row; a draw once no line can be completed",
+  },
 };
 
 export type BoardVariantOption = ListOption & { variant: CliVariant };

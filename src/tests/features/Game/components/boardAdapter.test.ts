@@ -79,6 +79,7 @@ describe("formatCell", () => {
     [9, 1],
     [25, 2],
     [49, 2],
+    [225, 3],
   ])("sizes labels of a board with %i cells to %i characters", (cells, width) => {
     expect(getCellLabelWidth(cells)).toBe(width);
   });
@@ -98,6 +99,18 @@ describe("formatCell", () => {
   it("keeps the 3x3 cells unchanged", () => {
     expect(formatCell({ value: 5, isSelected: false }, 1)).toBe(" 5 ");
     expect(formatCell({ value: "O", isSelected: true }, 1)).toBe("[O]");
+  });
+
+  it("centers symbols in the 3-character labels of 15x15", () => {
+    const width = getCellLabelWidth(225);
+    const contents = [
+      formatCell({ value: 123, isSelected: false }, width),
+      formatCell({ value: 7, isSelected: true }, width),
+      formatCell({ value: "X", isSelected: false }, width),
+      formatCell({ value: "O", isSelected: true }, width),
+    ];
+
+    expect(contents).toEqual([" 123 ", "[  7]", "  X  ", "[ O ]"]);
   });
 });
 

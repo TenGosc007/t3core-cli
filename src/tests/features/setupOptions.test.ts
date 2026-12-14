@@ -23,11 +23,12 @@ describe("GAME_MODE_OPTIONS", () => {
 });
 
 describe("BOARD_VARIANT_OPTIONS", () => {
-  it("offers 3x3, 5x5 and 7x7, smallest first", () => {
+  it("offers 3x3, 5x5, 7x7 and 15x15, smallest first", () => {
     expect(BOARD_VARIANT_OPTIONS.map((option) => option.label)).toEqual([
       "3×3",
       "5×5",
       "7×7",
+      "15×15",
     ]);
   });
 

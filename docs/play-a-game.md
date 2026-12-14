@@ -27,10 +27,14 @@ After the game mode, choose the board:
 | **3×3** (preselected) | `1`–`9` | Three in a row | When every field is taken |
 | **5×5** | `1`–`25` | Four in a row | As soon as neither player can complete a line |
 | **7×7** | `1`–`49` | Five in a row | As soon as neither player can complete a line |
+| **15×15** | `1`–`225` | Five in a row (Gomoku) | As soon as neither player can complete a line |
 
-A row, a column or a diagonal counts, and a longer line also wins. On 5×5 and
-7×7 the game can end in a draw while some fields are still empty. Press `i`
-during a game to show the rules of the current board.
+A row, a column or a diagonal counts, and a longer line also wins. On the
+boards larger than 3×3 the game can end in a draw while some fields are still
+empty. Press `i` during a game to show the rules of the current board.
+
+The 15×15 board needs a terminal at least 97 columns wide and about 47 rows
+tall; in a smaller window the board does not fit in the frame.
 
 Difficulty levels:
 
@@ -50,7 +54,7 @@ arrow-key navigation is enabled. `q` or `Esc` returns to the previous screen.
 ## Game
 
 - When arrow-key navigation is enabled (the default), use arrow keys to choose a field and `Enter` to confirm.
-- When it is disabled, enter a field number to place a move: `1`–`9` on 3×3, `1`–`25` on 5×5 or `1`–`49` on 7×7. Fields are numbered row by row from the top left. In AI vs AI, the board only shows the game.
+- When it is disabled, enter a field number to place a move: `1`–`9` on 3×3, `1`–`25` on 5×5, `1`–`49` on 7×7 or `1`–`225` on 15×15. Fields are numbered row by row from the top left. In AI vs AI, the board only shows the game.
 - With arrow keys, the selection starts in the center of the board and wraps around at its edges.
 - Press `h` to show or hide move history after at least one move (only when Show Game History is enabled). In AI vs AI, history opens once the game has ended, and continuing from an earlier position lets the AI players play on from there.
 - History opens on the current position. Use `↑`/`↓` (or type the entry number) to preview earlier positions, and `Enter` to continue the game from the selected one. `0` is the first listed position.
