@@ -100,6 +100,21 @@ describe("moving while the AI is thinking", () => {
   });
 });
 
+describe("an error shown while the AI is thinking", () => {
+  it("disappears when the move completes with the AI reply", async () => {
+    // Who starts → "You"; the move waits for the AI reply.
+    app = renderApp("/first-player");
+    await app.press(KEYS.enter, KEYS.enter);
+    await app.press("h");
+    expect(app.frame()).toContain("History is disabled");
+
+    controlledAI.respond();
+    await flush();
+
+    expect(app.frame()).not.toContain("History is disabled");
+  });
+});
+
 describe("leaving AI vs AI", () => {
   beforeEach(() => {
     fakeGameTimers();

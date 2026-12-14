@@ -4,7 +4,8 @@
 // affect both alike. Run it on a quiet machine before a release:
 //
 //   yarn bench:compare --baseline 2.0.1 [--rounds 5] [--runs 5] [--out report.md]
-import { readFileSync, rmSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import process from "node:process";
@@ -42,7 +43,10 @@ if (!Number.isInteger(rounds) || rounds < 1 || !Number.isInteger(runs) || runs <
   process.exit(2);
 }
 
-const { version } = JSON.parse(readFileSync(path.join(projectRoot, "package.json"), "utf8"));
+// package.json keeps the previous version until `yarn release`, so the
+// working tree is named by its commit instead.
+const git = (...args) => execFileSync("git", args, { cwd: projectRoot, encoding: "utf8" }).trim();
+const workingTree = `working tree (${git("rev-parse", "--short", "HEAD")}${git("status", "--porcelain") ? ", uncommitted changes" : ""})`;
 const baselineSpec = `t3core-cli@${options.baseline}`;
 
 /** Packs and installs one package and prepares to time its command. */
@@ -89,7 +93,7 @@ try {
     }
   }
 
-  const header = ["Metric", options.baseline, `${version} (working tree)`, "Change"];
+  const header = ["Metric", options.baseline, workingTree, "Change"];
   const sizeRows = baseline.size.map((metric, index) => {
     const after = current.size[index].value;
     return [metric.label, formatValue(metric.value, metric.unit), formatValue(after, metric.unit), formatChange(metric.value, after, metric.unit)];
@@ -105,7 +109,7 @@ try {
 
   const cpu = os.cpus()[0]?.model ?? "unknown CPU";
   const report = [
-    `## t3core-cli ${version} (working tree) compared with ${options.baseline}`,
+    `## t3core-cli ${workingTree} compared with ${options.baseline}`,
     "",
     `Measured on ${cpu}, ${os.platform()} ${os.release()}, Node.js ${process.version}; ` +
       `${rounds} rounds of ${runs} runs per command and package.`,
