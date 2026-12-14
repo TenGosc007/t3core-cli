@@ -232,7 +232,9 @@ helpers in `src/tests/helpers` and console output silenced in
   [`cli-input-regression`](.agents/skills/cli-input-regression/SKILL.md) map
   before adding a file.
 
-`yarn package:check` is the end-to-end layer for the installed command.
+`yarn package:check` is the end-to-end layer for the installed command, and
+`scripts/check-min-node.mjs` runs the build on the minimum supported Node.js
+version; see [Users and maintainers](#users-and-maintainers).
 Behavior that depends on Ink dispatch, focus or a TTY still needs a check in a
 real terminal.
 
@@ -291,8 +293,14 @@ before running `dist/index.js`.
 ## Users and maintainers
 
 The published package declares its minimum Node.js version in `engines.node`.
-That declaration describes users of the installed command. Raise it only in a
-major release, and describe the change as breaking. The pinned Node.js and
+That declaration describes users of the installed command. CI builds the
+command with the pinned version, then runs
+[`scripts/check-min-node.mjs`](scripts/check-min-node.mjs) on the
+`engines.node` minimum: it runs the built `dist/index.js` with `--help` and
+`--version`, which load the whole bundle, without the development tools, so a
+bundled package that needs a newer Node.js fails there. Locally, run
+`yarn build`, then `nvm exec 22.22.0 node scripts/check-min-node.mjs`. Raise
+`engines.node` only in a major release, and describe the change as breaking. The pinned Node.js and
 Yarn versions above describe contributors, CI, and release tooling; users do
 not need to install this project's development tools.
 
