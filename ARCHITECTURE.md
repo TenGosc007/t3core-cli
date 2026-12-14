@@ -214,7 +214,10 @@ Runtime packages are `devDependencies`, so installing the command, for
 example with `npx`, downloads one package with no dependencies. The
 production build replaces `process.env.NODE_ENV` with `"production"`, which
 leaves React's development build out of the bundle. Only Ink's optional
-`react-devtools-core` stays external; Ink loads it only when `DEV=true`.
+`react-devtools-core` stays external; Ink loads its devtools module only
+when `DEV=true` and that package resolves, which it never does for the
+installed command, so the build replaces the module, and the `ws` client it
+bundles, with an empty one.
 A build plugin, [`third-party-licenses.mjs`](scripts/third-party-licenses.mjs),
 writes the license notices of the bundled packages to
 `dist/THIRD_PARTY_LICENSES.txt`. The package publishes `dist/*.js` and that

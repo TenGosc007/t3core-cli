@@ -269,7 +269,9 @@ the language and formatting of existing documents.
 packages into minified ESM for Node.js 22, with code splitting so `index.ts`
 sets `NODE_ENV` before the app loads. Runtime packages are `devDependencies`,
 which tsup bundles, so `npx t3core-cli` downloads a single package. Only
-Ink's optional `react-devtools-core` stays external. The package publishes
+Ink's optional `react-devtools-core` stays external, and a plugin in
+[`tsup.config.ts`](tsup.config.ts) replaces Ink's devtools module, which
+needs it, with an empty one. The package publishes
 `dist/*.js` and `dist/THIRD_PARTY_LICENSES.txt`, which a build plugin in
 [`scripts/third-party-licenses.mjs`](scripts/third-party-licenses.mjs) writes
 from the bundled packages' license files, and exposes the `t3core-cli`
