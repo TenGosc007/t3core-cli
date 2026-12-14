@@ -22,12 +22,15 @@ flowchart LR
    `production` before React loads, then imports the app dynamically. The
    bundle keeps the app in a separate chunk, so a static import cannot be
    hoisted above that line.
-2. [`src/main.tsx`](src/main.tsx) clears the terminal, runs
-   [`appInit`](src/utils/appInit.ts) and renders `<App>` in `StrictMode`.
+2. [`src/main.tsx`](src/main.tsx) prints the usage or the version when
+   `--help` or `--version` is the only argument. Otherwise it clears the
+   terminal, runs [`appInit`](src/utils/appInit.ts) and renders `<App>` in
+   `StrictMode`.
    StrictMode checks run only in the development build that `yarn start`
    and `yarn dev` select.
 3. `appInit` loads saved settings, then applies CLI flags
-   ([`utils/cli.ts`](src/utils/cli.ts), parsed with meow) to the settings store.
+   ([`utils/cli.ts`](src/utils/cli.ts), a small parser over `process.argv`) to
+   the settings store.
 4. [`App`](src/App.tsx) wraps a `MemoryRouter` in the shared `Layout`. The
    `--screen` flag selects its initial screen through
    [`resolveScreen`](src/navigation/resolveScreen.ts), and `getInitialEntries`
@@ -195,9 +198,8 @@ when it is chosen, not while rendering.
   current values. `toggle` and `reset` save every value through the
   repository; tests replace the repository with `vi.mock`.
 - CLI flags change the store without saving it, so they apply to the current
-  run. An omitted flag stays `undefined` (meow's `booleanDefault`), so the
-  saved value applies. A later toggle saves all current values, including
-  those set by flags.
+  run. An omitted flag stays `undefined`, so the saved value applies. A
+  later toggle saves all current values, including those set by flags.
 - [`beep`](src/services/settings/beep.ts) writes the terminal bell when sound
   is enabled.
 

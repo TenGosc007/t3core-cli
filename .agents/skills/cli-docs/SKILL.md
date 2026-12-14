@@ -37,7 +37,7 @@ Never edit `CHANGELOG.md`; release tooling generates it from commits.
   to do. Each starts with a one-paragraph summary and ends with
   `## Next steps`. `getting-started.md` and `troubleshooting.md` always exist.
 - **docs/README.md**: the index, grouped by reader task. Every guide is listed.
-- **`--help`**: the meow help text in `src/utils/cli.ts`; keep it in step with
+- **`--help`**: the help text in `src/utils/cli.ts`; keep it in step with
   the guides.
 
 The package publishes only `dist/*.js` (plus the README, LICENSE and
