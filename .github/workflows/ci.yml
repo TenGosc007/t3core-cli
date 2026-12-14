@@ -18,7 +18,7 @@ jobs:
       security-events: write
       pull-requests: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -54,10 +54,14 @@ jobs:
       - name: Code used only by tests
         run: yarn fallow:dead-code
 
+      # Code scanning receives only functions over the complexity and CRAP
+      # thresholds. Refactoring targets are ranked advice without a threshold,
+      # so they stay in the local `yarn fallow` report instead of opening alerts.
       - uses: fallow-rs/fallow@v3
         with:
           command: health
           coverage: coverage/coverage-final.json
+          args: --complexity
           format: sarif
           auto-changed-since: true
           comment: true
@@ -67,3 +71,4 @@ jobs:
         if: always()
         with:
           sarif_file: fallow-results.sarif
+
