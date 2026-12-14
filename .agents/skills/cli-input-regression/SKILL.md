@@ -25,8 +25,9 @@ Start with the closest existing suite:
   for editing, Enter, validation, or quitting.
 
 - Use [going back after `--screen`](../../../src/tests/navigation/screenFlagBack.test.ts)
-  for key sequences across screens: it renders `App` in Ink with a fake
-  stdin and stdout and reads the latest frame after each key.
+  for key sequences across screens. It renders the app with
+  [`renderApp`](../../../src/tests/helpers/renderApp.ts), which writes keys to
+  a fake stdin and reads the latest frame after each key.
 
 Reuse [makeKey](../../../src/tests/helpers/makeKey.ts) for handler tests.
 Assert the resulting action, state, or navigation. When the bug depends on

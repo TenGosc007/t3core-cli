@@ -1,13 +1,8 @@
-import type { RoutePath } from "@/navigation";
-
-import { render } from "ink";
-import { PassThrough } from "node:stream";
-import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { App } from "@/App";
 import { ROUTES } from "@/navigation";
-import { useSettingsStore } from "@/services/settings/useSettingsStore";
+
+import { flush, type RenderedApp, renderApp } from "../helpers/renderApp";
 
 // The store creates its repository on load; keep the user's settings file untouched.
 vi.mock("@/services/settings/SettingsRepository", () => ({
@@ -17,44 +12,7 @@ vi.mock("@/services/settings/SettingsRepository", () => ({
   }),
 }));
 
-// Renders the app as `t3core-cli --screen=<screen>` would, in a fake terminal.
-const renderApp = (initialScreen: RoutePath) => {
-  useSettingsStore.setState({ beep: false, arrowNav: true, showHistory: false });
-  const stdout = Object.assign(new PassThrough(), { columns: 100, rows: 40 });
-  const stdin = Object.assign(new PassThrough(), {
-    isTTY: true,
-    setRawMode: () => {},
-    ref: () => {},
-    unref: () => {},
-  });
-  let frame = "";
-  stdout.on("data", (chunk: Buffer) => {
-    frame = chunk.toString();
-  });
-  const instance = render(createElement(App, { initialScreen }), {
-    stdout: stdout as unknown as NodeJS.WriteStream,
-    stdin: stdin as unknown as NodeJS.ReadStream,
-    debug: true,
-    patchConsole: false,
-  });
-  return {
-    frame: () => frame,
-    press: async (input: string) => {
-      stdin.write(input);
-      await flush();
-    },
-    unmount: () => instance.unmount(),
-  };
-};
-
-// React commits with setImmediate; a few macrotasks let input and renders settle.
-const flush = async () => {
-  for (let i = 0; i < 5; i++) {
-    await new Promise((resolve) => setImmediate(resolve));
-  }
-};
-
-let app: ReturnType<typeof renderApp>;
+let app: RenderedApp;
 
 afterEach(() => {
   app.unmount();

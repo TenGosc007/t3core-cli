@@ -156,6 +156,10 @@ describe("gameReducer", () => {
     expect(next.inputError).toBe("bad");
   });
 
+  it("SET_ERROR keeps the same state when the error does not change", () => {
+    expect(uiReducer(initial, { type: "SET_ERROR", error: null })).toBe(initial);
+  });
+
   it("RESET returns initial state", () => {
     const state: UIState = {
       ...initial,

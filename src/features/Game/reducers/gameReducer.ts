@@ -107,7 +107,11 @@ export const uiReducer = (state: UIState, action: UIAction): UIState => {
     }
 
     case "SET_ERROR":
-      return { ...state, inputError: action.error };
+      // Keep the same state when nothing changes, so clearing an empty error
+      // after every move does not render the game screen again.
+      return state.inputError === action.error
+        ? state
+        : { ...state, inputError: action.error };
 
     case "RESET":
       return createInitialUIState(action.board);

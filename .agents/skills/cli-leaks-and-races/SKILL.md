@@ -29,6 +29,15 @@ A new resource follows the same pattern: create it in an effect or in the
 engine adapter, release it in the cleanup or in `dispose()`, and never keep a
 session in module scope.
 
+[`leaks.test.ts`](../../../src/tests/memory/leaks.test.ts) checks this in the
+running app: it plays and leaves games, including while the AI thinks and
+during AI vs AI, and counts the t3core sessions still reachable after garbage
+collection with [`countRetained`](../../../src/tests/helpers/memory.ts). The
+budget is zero, so the result does not depend on the machine. The tests run
+in the `memory` Vitest project, which starts Node.js with `--expose-gc`
+(`yarn test:memory --run`). Add a scenario there when a change adds a new way
+to leave or replace a game, or a resource that could hold one.
+
 ## 2. Races
 
 Every awaited engine call can finish after the player restarted, undid a
@@ -52,7 +61,16 @@ move, opened the history or left the screen.
 Write the regression with fake timers or a deferred promise, never a sleep:
 start the operation, restart, stop or dispose the game, let the old work
 finish, then assert that the snapshot and the UI state did not change.
-Existing suites:
+
+For races the player can trigger, test the running app:
+[`races.test.ts`](../../../src/tests/app/races.test.ts) renders it with
+[`renderApp`](../../../src/tests/helpers/renderApp.ts) (frames, React commits,
+terminal bells) and replaces the AI with
+[`controlledAI`](../../../src/tests/helpers/controlledAI.ts), a t3core
+provider that answers only when the test calls `respond()`.
+`setIgnoreAbort(true)` imitates an engine that keeps calculating after its
+signal aborts, so the late answer still arrives. `fakeGameTimers()` controls
+the AI vs AI pause and the deferred disposal. Other suites:
 [`gameEngine.test.ts`](../../../src/tests/features/Game/engine/gameEngine.test.ts)
 (AI moves, AI vs AI pause, restart and dispose),
 [`createEngineLifecycle.test.ts`](../../../src/tests/features/Game/hooks/createEngineLifecycle.test.ts)
@@ -67,18 +85,22 @@ Existing suites:
   `gameEngine.test.ts` asserts it. A new field belongs in `toGameSnapshot`,
   computed once per session snapshot, never in `getSnapshot` itself.
 - Memoized components (`BoardRow`, `BoardItem`, `Border`) only skip work when
-  their props keep their identity; check what a change passes them.
+  their props compare equal; `BoardRow` and `BoardItem` compare cells by
+  value, so a new cell field must join `isSameCell`.
+- [`renderBudget.test.ts`](../../../src/tests/app/renderBudget.test.ts)
+  counts React commits per action; a change that renders more raises its
+  budget there and names the action in the pull request.
 - Indicators that depend on time, such as the AI thinking indicator, wait
   `AI_THINKING_INDICATOR_DELAY_MS` so quick replies do not flicker; keep new
   indicators behind `useShowAfterDelay`.
 
 ## 4. Verify and report
 
-Run `yarn test:cli --run src/tests/features/Game src/tests/hooks`. Then check
-the path in a real terminal with `yarn start`, which runs React's development
-build and `StrictMode`: leave the game screen while the AI is thinking and
-during AI vs AI, restart during an AI move, and return from the history.
-Nothing may move, beep or print after the screen is gone.
+Run `yarn test:cli --run src/tests/app src/tests/features/Game src/tests/hooks`
+and `yarn test:memory --run`. Then check the path in a real terminal with
+`yarn start`, which runs React's development build and `StrictMode`: leave
+the game screen while the AI is thinking and during AI vs AI, and return
+from the history. Nothing may move, beep or print after the screen is gone.
 
 State what the change creates and where it is released, which continuation
 could see a newer game and how it is guarded, and whether the number of

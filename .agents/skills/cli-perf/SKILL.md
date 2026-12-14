@@ -1,6 +1,6 @@
 ---
 name: cli-perf
-description: Measure what t3core-cli costs players to download, start and render, check the package size limits, and find which bundled package or component grew. Use when a change touches dependencies, tsup.config.ts, package.json files or bin, the entry point, or board rendering; when upgrading t3core, Ink, React or another bundled package; or when asked about package size, startup time or slow rendering on large boards.
+description: Measure what t3core-cli costs players to download, start and render, check the package size limits and render budget, compare with a published release, and find which bundled package or component grew. Use when a change touches dependencies, tsup.config.ts, package.json files or bin, the entry point, or board rendering; when upgrading t3core, Ink, React or another bundled package; or when asked about package size, startup time or slow rendering on large boards.
 ---
 
 # Measure performance
@@ -18,8 +18,8 @@ bundle.
 | --- | --- |
 | A runtime package added, removed or upgraded (they are `devDependencies`) | `yarn size:check`, then section 3 if it grew |
 | `tsup.config.ts`, `index.ts`, `package.json` `files` or `bin` | `yarn package:check`, `yarn size:check` |
-| `src/features/Game/components/Board`, the game view model or the engine snapshot | Section 4 on the 15×15 board |
-| Release preparation | `yarn release:check`, which includes `yarn size:check` |
+| Screens, game components, the game view model or the engine snapshot | The render budget and board render tests (section 4) |
+| Release preparation | `yarn release:check`, then `yarn bench:compare --baseline <previous>` |
 
 ## 2. Read the results
 
@@ -31,6 +31,11 @@ bundle.
   It has no limit, because it depends on the machine and its load. Treat
   changes under 10% as noise; rerun before reporting a regression and name the
   machine.
+- `yarn bench:compare --baseline <version>` puts the working tree next to a
+  published version: the same sizes, and the median and p75 startup time of
+  `--version` and `--help`. The packages take turns in every round, so
+  background load affects both alike; timing changes under 10% are marked as
+  noise. Use the latest release (`npm view t3core-cli version`) as baseline.
 - `tsup.config.ts` replaces Ink's devtools module with an empty chunk of a
   few bytes. If `ws` or `react-devtools-core` code shows up in `dist`, that
   plugin no longer matches Ink's import.
@@ -61,24 +66,27 @@ pulls in a whole package, a namespace or locale import that defeats tree
 shaking (zod goes through [`src/utils/zod.ts`](../../../src/utils/zod.ts)),
 or React's development build when `process.env.NODE_ENV` is not replaced.
 
-## 4. Rendering cost on large boards
+## 4. Rendering cost
 
-Ink re-renders the React tree and rewrites the frame on every commit, so the
-work per keypress grows with the board: the 15×15 variant has 225 cells.
+Ink re-renders the React tree and rewrites the frame on every commit, so
+every extra commit redraws the whole screen, and the work per commit grows
+with the board: the 15×15 variant has 225 cells.
 
+- [`renderBudget.test.ts`](../../../src/tests/app/renderBudget.test.ts)
+  renders the whole app in Ink and counts React commits per action: screen
+  change, cursor move, move, rejected move, AI reply, AI vs AI move and
+  setting toggle. When a change needs more commits, raise the budget there
+  and name the action in the pull request.
+- [`boardRenders.test.ts`](../../../src/tests/features/Game/components/boardRenders.test.ts)
+  counts cell renders on 15×15: a cursor move renders two cells. `BoardRow`
+  and `BoardItem` compare cells by value with `isSameCell` and `isSameRow`
+  in [`boardAdapter.ts`](../../../src/features/Game/components/Board/boardAdapter.ts);
+  a new cell field must join those comparisons.
+- A `dispatch` that leaves the state unchanged can still render the
+  component once before React notices; skip it when nothing changes, as
+  `makeMove` does for the input error.
 - `useGameStore` renders once per published snapshot; the engine adapter's
   `getSnapshot()` must return the same object until the session publishes.
-- `BoardRow`, `BoardItem` and `Border` are memoized, which helps only when
-  their props keep their identity. `toGrid()` in
-  [`boardAdapter.ts`](../../../src/features/Game/components/Board/boardAdapter.ts)
-  builds new rows and cell objects whenever the board, the cursor or the
-  winning lines change, so a change there decides how many cells re-render
-  when the cursor moves.
-- To count renders, wrap `<Board>` temporarily in React's `<Profiler>` and log
-  from `onRender`, run `yarn start` (development build), play on 15×15 and
-  count commits per arrow key. Remove the profiler before committing.
-  Development mode renders twice under `StrictMode`, so compare counts, not
-  absolute times.
 
 ## 5. Act on a regression
 

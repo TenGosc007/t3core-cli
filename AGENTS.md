@@ -52,8 +52,8 @@ package name, npm dist-tags, Node.js versions, commands and scope. The
 
 For code changes, run `yarn lint`, `yarn ts:check`, and the relevant Vitest
 suites (`yarn test:cli --run` for the game in `src/tests`, `yarn test:run` for
-the full suite including tooling); keep `yarn fallow:dead-code` clean. Use
-`yarn package:check` for changes to the command's entry point, flags,
+the full suite including the leak checks and tooling); keep
+`yarn fallow:dead-code` clean. Use `yarn package:check` for changes to the command's entry point, flags,
 packaging, or runtime dependencies; it also builds. Run `yarn size:check`
 for dependency, build or packaging changes, as the
 [`cli-perf`](.agents/skills/cli-perf/SKILL.md) skill describes, and review new

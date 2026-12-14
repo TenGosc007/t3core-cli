@@ -28,6 +28,7 @@ export function createTempDirectory(prefix) {
  * prepack builds dist. Returns the absolute path of the archive.
  */
 export function packProject(destination) {
+  mkdirSync(destination, { recursive: true });
   execFileSync("npm", ["pack", "--loglevel=error", "--pack-destination", destination], {
     cwd: projectRoot,
     stdio: "inherit",
@@ -58,4 +59,24 @@ export function installPackage(consumer, archive) {
     timeout: 120_000,
   });
   return path.join(consumer, "node_modules", "t3core-cli");
+}
+
+/**
+ * Downloads the archive of a published version, such as `t3core-cli@2.0.1`,
+ * from the public registry into `destination`. Returns its absolute path.
+ */
+export function packPublished(destination, spec) {
+  mkdirSync(destination, { recursive: true });
+  execFileSync("npm", [
+    "pack", spec, "--loglevel=error", "--pack-destination", destination,
+    "--registry", "https://registry.npmjs.org/",
+  ], {
+    cwd: destination,
+    env: publicInstallEnv,
+    stdio: ["ignore", "ignore", "inherit"],
+    timeout: 120_000,
+  });
+  const archives = readdirSync(destination).filter((filename) => filename.endsWith(".tgz"));
+  assert.equal(archives.length, 1, `npm pack ${spec} must download one archive`);
+  return path.join(destination, archives[0]);
 }

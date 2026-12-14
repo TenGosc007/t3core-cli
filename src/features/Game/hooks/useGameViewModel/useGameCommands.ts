@@ -3,7 +3,7 @@ import type { Direction, UIAction, UIState } from "../../reducers/gameReducer";
 import type { GameCommands } from "./types";
 import type { Dispatch } from "react";
 
-import { useCallback } from "react";
+import { useCallback, useEffect, useRef } from "react";
 
 import { beep } from "@/services/settings";
 import { useSettingsStore } from "@/services/settings/useSettingsStore";
@@ -52,6 +52,15 @@ export const useGameCommands = ({
     [dispatch],
   );
 
+  // The error shown now. A move against the AI completes with the AI reply,
+  // so it reads the error at that point: one shown while the AI was thinking
+  // is cleared too. Clearing an error that is not shown would render the game
+  // screen once more after every move.
+  const inputError = useRef(ui.inputError);
+  useEffect(() => {
+    inputError.current = ui.inputError;
+  }, [ui.inputError]);
+
   const makeMove = useCallback(
     (index: number) => {
       if (!engine.getSnapshot().canPlay) return;
@@ -59,7 +68,9 @@ export const useGameCommands = ({
       void engine.playMove(index).then((result) => {
         if (result.status === "success") {
           beep();
-          dispatch({ type: "SET_ERROR", error: null });
+          if (inputError.current !== null) {
+            dispatch({ type: "SET_ERROR", error: null });
+          }
           return;
         }
         const error = getMoveError(result, index);
