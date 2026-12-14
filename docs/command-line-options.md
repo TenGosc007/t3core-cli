@@ -10,7 +10,7 @@ settings are stored. `t3core-cli --help` prints the same flags.
 t3core-cli [options]
 ```
 
-- `--screen` — initial screen to show (`home`, `settings`, `gameMode`, `board`, `difficulty`, `firstPlayer`, `game`, `about`). Case and separators are ignored, so `game-mode` also works. Unknown values open `home`. Setup screens opened this way assume Player vs AI on the 3×3 board at normal difficulty, and `game` starts Player vs Player on 3×3. Defaults to `home`.
+- `--screen` — initial screen to show (`home`, `settings`, `gameMode`, `board`, `difficulty`, `firstPlayer`, `game`, `about`). Case and separators are ignored, so `game-mode` also works. Unknown values open `home`. Setup screens opened this way assume Player vs AI on the 3×3 board at normal difficulty, and `game` starts Player vs Player on 3×3. `q` or `Esc` then goes back through the screens that lead there, as if you had chosen those options, to the home screen. Defaults to `home`.
 - `--sound` — enable or disable sound (`true`/`false`). Without it, the saved **Sound** setting applies.
 - `--arrowNav` — enable or disable arrow-key navigation (`true`/`false`). Without it, the saved **Use Arrow Keys** setting applies.
 - `--showHistory` — enable or disable the game history feature (`true`/`false`). Without it, the saved **Show Game History** setting applies.

@@ -29,8 +29,10 @@ flowchart LR
 3. `appInit` loads saved settings, then applies CLI flags
    ([`utils/cli.ts`](src/utils/cli.ts), parsed with meow) to the settings store.
 4. [`App`](src/App.tsx) wraps a `MemoryRouter` in the shared `Layout`. The
-   `--screen` flag selects its initial entry through
-   [`resolveScreen`](src/navigation/resolveScreen.ts).
+   `--screen` flag selects its initial screen through
+   [`resolveScreen`](src/navigation/resolveScreen.ts), and `getInitialEntries`
+   in [`setupFlow.ts`](src/navigation/setupFlow.ts) puts the screens that
+   normally lead to it in the router history.
 
 ## Modules
 
@@ -178,8 +180,10 @@ state with the zod schemas in [`routeState.ts`](src/navigation/routeState.ts),
 so the game route receives a complete `GameConfig`. A missing or invalid
 state, such as after `--screen`, falls back to Player vs AI on the 3×3 board
 at normal difficulty on the setup screens and to Player vs Player on 3×3 in
-game. "Random" in
-who starts is resolved when it is chosen, not while rendering.
+game. A screen opened with `--screen` starts with the history of that
+assumed setup, built with the same `get*Target` functions, so going back
+walks through the setup screens to home. "Random" in who starts is resolved
+when it is chosen, not while rendering.
 
 ## Settings and persistence
 

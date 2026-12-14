@@ -1,9 +1,16 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  parseBoardRouteState,
+  parseDifficultyRouteState,
+  parseFirstPlayerRouteState,
+  parseGameRouteState,
+} from "@/navigation/routeState";
+import {
   getBoardTarget,
   getDifficultyTarget,
   getFirstPlayerTarget,
+  getInitialEntries,
   getModeTarget,
   getSetupBreadcrumbs,
 } from "@/navigation/setupFlow";
@@ -100,5 +107,62 @@ describe("getSetupBreadcrumbs", () => {
       title: "Who Starts",
       trail: ["Game Mode", "Board", "Difficulty"],
     });
+  });
+});
+
+describe("getInitialEntries", () => {
+  it("starts at home without history", () => {
+    expect(getInitialEntries(ROUTES.home)).toEqual([{ pathname: ROUTES.home }]);
+  });
+
+  it.each([ROUTES.settings, ROUTES.about, ROUTES.gameMode])(
+    "goes back from %s to home",
+    (screen) => {
+      expect(getInitialEntries(screen).map((entry) => entry.pathname)).toEqual([
+        ROUTES.home,
+        screen,
+      ]);
+    },
+  );
+
+  it("walks back through the AI setup from who starts", () => {
+    expect(getInitialEntries(ROUTES.firstPlayer)).toEqual([
+      { pathname: ROUTES.home },
+      { pathname: ROUTES.gameMode, state: undefined },
+      { pathname: ROUTES.board, state: { mode: "ai" } },
+      { pathname: ROUTES.difficulty, state: { mode: "ai", variant: "classic-3x3" } },
+      {
+        pathname: ROUTES.firstPlayer,
+        state: { mode: "ai", variant: "classic-3x3", difficulty: "normal" },
+      },
+    ]);
+  });
+
+  it.each([ROUTES.board, ROUTES.difficulty])(
+    "ends the AI setup at %s",
+    (screen) => {
+      const entries = getInitialEntries(screen);
+      expect(entries[entries.length - 1]?.pathname).toBe(screen);
+      expect(entries).toEqual(getInitialEntries(ROUTES.firstPlayer).slice(0, entries.length));
+    },
+  );
+
+  it("walks back from the game through the PvP setup", () => {
+    expect(getInitialEntries(ROUTES.game)).toEqual([
+      { pathname: ROUTES.home },
+      { pathname: ROUTES.gameMode, state: undefined },
+      { pathname: ROUTES.board, state: { mode: "pvp" } },
+      { pathname: ROUTES.game, state: { mode: "pvp", variant: "classic-3x3" } },
+    ]);
+  });
+
+  // The opened screen keeps the setup it assumed before it had a history.
+  it.each([
+    [ROUTES.board, parseBoardRouteState],
+    [ROUTES.difficulty, parseDifficultyRouteState],
+    [ROUTES.firstPlayer, parseFirstPlayerRouteState],
+    [ROUTES.game, parseGameRouteState],
+  ] as const)("gives %s the state it falls back to", (screen, parse) => {
+    expect(getInitialEntries(screen).slice(-1)[0]?.state).toEqual(parse(undefined));
   });
 });
