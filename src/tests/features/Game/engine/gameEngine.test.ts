@@ -9,6 +9,7 @@ import {
   DEFAULT_DIFFICULTY,
   DEFAULT_VARIANT,
   createGameEngine,
+  getHistoryBoard,
 } from "@/features/Game/engine/gameEngine";
 
 const VARIANT = DEFAULT_VARIANT;
@@ -203,23 +204,23 @@ describe("gameEngine — PvP", () => {
     const engine = await createStartedEngine(PVP);
     await playMoves(engine, [0, 4, 8]);
 
-    const { history } = engine.getSnapshot();
-    expect(history.map((entry) => entry.ply)).toEqual([0, 1, 2, 3]);
-    expect(history[1].board[0]).toBe("O");
-    expect(history[2].board[4]).toBe("X");
+    const snapshot = engine.getSnapshot();
+    expect(snapshot.history.map((entry) => entry.ply)).toEqual([0, 1, 2, 3]);
+    expect(getHistoryBoard(snapshot, 1)[0]).toBe("O");
+    expect(getHistoryBoard(snapshot, 2)[4]).toBe("X");
   });
 
   it("undoes moves back to a history position", async () => {
     const engine = await createStartedEngine(PVP);
     await playMoves(engine, [0, 4, 8]);
-    const target = engine.getSnapshot().history[1];
+    const previewed = getHistoryBoard(engine.getSnapshot(), 1);
 
     const result = engine.undoTo(1);
 
     const snapshot = engine.getSnapshot();
     expect(result.status).toBe("success");
     expect(snapshot.movesCount).toBe(1);
-    expect(snapshot.board).toEqual(target.board);
+    expect(snapshot.board).toEqual(previewed);
     expect(snapshot.currentPlayer).toBe("X");
     expect(plies(engine)).toEqual([0, 1]);
   });

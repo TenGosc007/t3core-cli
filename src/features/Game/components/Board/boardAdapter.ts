@@ -6,6 +6,8 @@ import type {
 
 import { NO_SELECTION } from "@/features/Game/constants/gameConstants";
 
+import { getHistoryBoard } from "../../engine/gameEngine";
+
 export type CellViewModel = {
   index: number;
   value: BoardField;
@@ -125,9 +127,9 @@ export const toGrid = (
 
 /** Board to render: a history preview when one is selected, else the game. */
 export const getDisplayedBoard = (
-  game: Pick<GameSnapshot, "board" | "history">,
+  game: Pick<GameSnapshot, "board" | "history" | "moves" | "movesCount" | "variant">,
   previewIndex: number | null,
-): BoardSnapshot =>
-  previewIndex === null
-    ? game.board
-    : (game.history[previewIndex]?.board ?? game.board);
+): BoardSnapshot => {
+  const entry = previewIndex === null ? undefined : game.history[previewIndex];
+  return entry === undefined ? game.board : getHistoryBoard(game, entry.ply);
+};

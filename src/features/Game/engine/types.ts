@@ -2,6 +2,7 @@ import type {
   AIDifficulty,
   BoardSnapshot,
   EngineError,
+  GameMove,
   GameStatus,
   PlayerSymbol,
   SessionPhase,
@@ -91,10 +92,12 @@ export type GameConfig =
 /** Session lifecycle phase reported by t3core. */
 export type GamePhase = SessionPhase;
 
-/** Board position after a given number of moves (ply). */
+/**
+ * A position the game can return to: the number of moves (ply) played to
+ * reach it. `getHistoryBoard` builds its board when it is previewed.
+ */
 export type HistoryEntry = {
   readonly ply: number;
-  readonly board: BoardSnapshot;
 };
 
 /** Render state exposed to the UI; stable until the game changes. */
@@ -111,6 +114,8 @@ export type GameSnapshot = {
   readonly humanSymbol: PlayerSymbol | null;
   readonly canPlay: boolean;
   readonly movesCount: number;
+  /** Moves that led to `board`, oldest first; the same array until it changes. */
+  readonly moves: readonly GameMove[];
   readonly error: EngineError | null;
   /** Positions the game can return to; the last entry is the current one. */
   readonly history: readonly HistoryEntry[];
