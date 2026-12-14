@@ -20,9 +20,6 @@ const repo = vi.hoisted(() => {
     save: vi.fn((state: SettingsState) => {
       saved = { ...state };
     }),
-    clear: vi.fn(() => {
-      saved = undefined;
-    }),
   };
 });
 

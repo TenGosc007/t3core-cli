@@ -222,7 +222,8 @@ helpers in `src/tests/helpers` and console output silenced in
 - Test game behavior through the [engine adapter](src/features/Game/engine/gameEngine.ts),
   not through t3core internals.
 - Test settings through `useSettingsStore` with the settings repository
-  mocked by `vi.mock`; never write to the user's real settings file.
+  mocked by `vi.mock`, and the repository itself with a temporary home
+  folder; never write to the user's real settings file.
 - Control timing with fake timers or deferred promises, never with sleeps.
 - Remove code together with its tests when only tests use it, and do not
   export a helper only so a test can reach it; CI runs `yarn fallow:dead-code`

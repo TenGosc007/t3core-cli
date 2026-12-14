@@ -49,7 +49,7 @@ flowchart LR
 | [`src/features/Game/engine`](src/features/Game/engine) | Adapter over a t3core session and derived history entries. | The only module that imports `t3core`. |
 | [`src/components`](src/components) | Shared Ink components: layout, header, footer, lists, option screens, text input. | Presentation and generic input; no feature state. |
 | [`src/hooks`](src/hooks) | Shared input hooks: going back, exit confirmation, option lists, delayed indicators. | Navigation and app services only. |
-| [`src/services/settings`](src/services/settings) | Settings store (zustand), persistence repository (conf) and the terminal bell. | The only module that reads or writes the settings file. |
+| [`src/services/settings`](src/services/settings) | Settings store (zustand), persistence repository (a JSON file) and the terminal bell. | The only module that reads or writes the settings file. |
 | [`src/services/app`](src/services/app) | Exit confirmation state shared by the footer and the home menu. | No rendering. |
 
 ## Dependency direction
@@ -191,9 +191,12 @@ when it is chosen, not while rendering.
 ## Settings and persistence
 
 - [`SettingsRepository`](src/services/settings/SettingsRepository.ts) reads
-  and writes three booleans (`beep`, `arrowNav`, `showHistory`) with `conf`,
-  in the user's configuration directory under the package name. Defaults
-  come from [`settingsOptions.ts`](src/features/Settings/constants/settingsOptions.ts).
+  and writes three booleans (`beep`, `arrowNav`, `showHistory`) in a JSON
+  file in the user's configuration directory, in the folder that earlier
+  versions created through `conf`. It replaces the file with a temporary
+  file and a rename, keeps keys it does not know, and falls back to the
+  default of every missing or invalid value. Defaults come from
+  [`settingsOptions.ts`](src/features/Settings/constants/settingsOptions.ts).
 - [`useSettingsStore`](src/services/settings/useSettingsStore.ts) holds the
   current values. `toggle` and `reset` save every value through the
   repository; tests replace the repository with `vi.mock`.
