@@ -159,10 +159,12 @@ yarn size:check
 ```
 
 Use `yarn test` for watch mode or `yarn test:run <path>` for a specific
-suite. Both run two Vitest projects: `cli`, the game's tests in `src/tests`,
-which take under a second, and `tooling`, the Git hook and release tests in
-`scripts`, which take most of the run. Use `yarn test:cli --run` while working
-on the game; run the full suite before opening a pull request.
+suite. Both run three Vitest projects: `cli`, the game's tests in
+`src/tests`, which take a few seconds; `memory`, the leak checks in
+`src/tests/memory`, which need Node.js `--expose-gc`; and `tooling`, the Git
+hook and release tests in `scripts`, which take most of the run. Use
+`yarn test:cli --run` while working on the game and `yarn test:memory --run`
+for the leak checks; run the full suite before opening a pull request.
 To refresh the coverage that Fallow uses, run `yarn test:coverage` before
 `yarn fallow`. `yarn fallow:dead-code` reports code that only tests use.
 `yarn release:check` runs lint, the documentation check, TypeScript checks,
@@ -198,6 +200,41 @@ because time depends on the machine. When a change grows the package on
 purpose, run `yarn size:check --update` and explain the growth in the pull
 request. CI and `release:check` run this check.
 
+### Performance, memory and race checks
+
+Players notice four costs: what `npx t3core-cli` downloads, how long it
+takes to start, how often the screen redraws, and games or AI work that
+outlive the screen. The size check above covers the first; tests in the
+running app cover the rest. They render the whole app in Ink with a fake
+terminal through [`renderApp`](src/tests/helpers/renderApp.ts), which also
+counts React commits and terminal bells, and replace the AI with
+[`controlledAI`](src/tests/helpers/controlledAI.ts), a t3core provider that
+answers only when a test calls `respond()`.
+
+| Check | What fails it |
+| --- | --- |
+| [Render budget](src/tests/app/renderBudget.test.ts) | An action, such as a cursor move, a move, an AI reply or a setting toggle, makes more React commits than its budget. Each commit redraws the whole frame. |
+| [Board renders](src/tests/features/Game/components/boardRenders.test.ts) | A cursor move on 15×15 renders more than the two cells it changes. |
+| [Races](src/tests/app/races.test.ts) | After the player leaves a game while the AI thinks or AI vs AI waits, the AI keeps working, or its late answer redraws, rings the bell or changes the game. |
+| [Leaks](src/tests/memory/leaks.test.ts) | A game the player has left is still reachable after garbage collection. The budget is zero, so the result does not depend on the machine. |
+
+All of them run in CI with the other tests. When a change needs more
+commits for an action, raise its budget in the same pull request and name
+the action in the description. The
+[`cli-perf`](.agents/skills/cli-perf/SKILL.md) and
+[`cli-leaks-and-races`](.agents/skills/cli-leaks-and-races/SKILL.md) skills
+describe how to read and extend them.
+
+`yarn bench:compare --baseline <version>` compares the working tree with a
+published version: download and install sizes, and the median and p75
+startup time of `t3core-cli --version` and `--help`. The two packages take
+turns in every round (`--rounds`, default 5, each with `--runs` runs,
+default 5), so warm-up and background load affect both alike; timing changes
+under 10% are marked as noise. `--out <file>` writes the Markdown report. It
+needs network access, so CI does not run it; see
+[Publishing to npm](.github/PUBLISHING.md#create-a-stable-release) for when
+to run it.
+
 For documentation-only changes, check claims against the implementation,
 run changed commands, and run `yarn docs:check` and `git diff --check`.
 `yarn docs:check` verifies relative links and heading anchors in the root
@@ -225,6 +262,9 @@ helpers in `src/tests/helpers` and console output silenced in
   mocked by `vi.mock`, and the repository itself with a temporary home
   folder; never write to the user's real settings file.
 - Control timing with fake timers or deferred promises, never with sleeps.
+- Test behavior that spans screens, keys and AI timing in the running app,
+  with `renderApp` and `controlledAI`, as the tests in
+  [`src/tests/app`](src/tests/app) do.
 - Remove code together with its tests when only tests use it, and do not
   export a helper only so a test can reach it; CI runs `yarn fallow:dead-code`
   to catch both.

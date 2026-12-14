@@ -241,7 +241,10 @@ Vitest tests live in [`src/tests`](src/tests) and mirror `src/`
 (components, features, hooks, navigation, services, utils), with shared
 helpers in `src/tests/helpers` and console output silenced in
 [`src/tests/setup.ts`](src/tests/setup.ts). The `cli` Vitest project runs
-them; the `tooling` project runs the Git hook and release tests in
-`scripts/`. tsup bundles only what `index.ts` imports, so tests never reach
+them; the `memory` project runs the leak checks in `src/tests/memory` with
+`--expose-gc`; the `tooling` project runs the Git hook and release tests in
+`scripts/`. Tests in `src/tests/app` render the whole app in Ink with a fake
+terminal and replace the AI with a t3core provider that answers on demand,
+to check render budgets and races; the leak checks use the same setup. tsup bundles only what `index.ts` imports, so tests never reach
 `dist`. Keep decisions in pure functions where possible and test them
 directly; test hooks and components where their wiring matters.

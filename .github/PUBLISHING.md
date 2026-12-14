@@ -99,6 +99,19 @@ changelog. A failed check stops the release.
 
 ## Create a stable release
 
+Before `yarn release`, compare the release with the previous one on the
+`release/v<VERSION>` branch, so its notes can show what it costs players:
+
+```bash
+yarn bench:compare --baseline <PREVIOUS> --out /tmp/t3core-cli-v<VERSION>.md
+```
+
+Run it on a quiet machine, plugged in, with other applications closed; the
+report names the machine. Use the previous stable version as `<PREVIOUS>`. In
+the draft GitHub Release, add the size and startup tables, especially any
+growth. The comparison downloads the previous version and takes a minute or
+two, so `release:check` does not run it.
+
 ```bash
 # Use the recommendation from Conventional Commits and interactive prompts
 yarn release
