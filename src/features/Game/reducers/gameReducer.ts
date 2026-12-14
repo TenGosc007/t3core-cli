@@ -1,12 +1,13 @@
+import type { VariantDescriptor } from "../engine/gameEngine";
+
 import { getArrowNavState } from "@/services/settings";
 
-import {
-  BOARD_SIZE,
-  INITIAL_BOARD_POSITION,
-  NO_SELECTION,
-} from "../constants/gameConstants";
+import { NO_SELECTION } from "../constants/gameConstants";
 
 export type Direction = "up" | "down" | "left" | "right";
+
+/** Board size of the game, from its variant. */
+export type BoardDimensions = Pick<VariantDescriptor, "rows" | "columns">;
 
 export type UIState = {
   selectedCell: number;
@@ -17,36 +18,45 @@ export type UIState = {
 };
 
 export type UIAction =
-  | { type: "NAVIGATE"; direction: Direction }
+  | { type: "NAVIGATE"; direction: Direction; board: BoardDimensions }
   | { type: "NAVIGATE_HISTORY"; direction: Direction; count: number }
   | { type: "TOGGLE_INFO" }
   /** `count` is the number of history entries; the last one is current. */
   | { type: "TOGGLE_HISTORY"; count: number }
   | { type: "EXIT_HISTORY" }
   | { type: "SET_ERROR"; error: string | null }
-  | { type: "RESET" };
+  | { type: "RESET"; board: BoardDimensions };
 
-export const createInitialUIState = (): UIState => ({
-  selectedCell: getArrowNavState() ? INITIAL_BOARD_POSITION : NO_SELECTION,
+/** The center cell, where arrow-key navigation starts. */
+const getCenterCell = ({ rows, columns }: BoardDimensions): number =>
+  Math.floor(rows / 2) * columns + Math.floor(columns / 2);
+
+export const createInitialUIState = (board: BoardDimensions): UIState => ({
+  selectedCell: getArrowNavState() ? getCenterCell(board) : NO_SELECTION,
   showInfo: false,
   historyMode: false,
   inputError: null,
   historySelectedIndex: 0,
 });
 
-const navigate = (current: number, direction: Direction): number => {
-  const row = Math.floor(current / BOARD_SIZE);
-  const col = current % BOARD_SIZE;
+// Moves the cursor one cell, wrapping around at the edges of the board.
+const navigate = (
+  current: number,
+  direction: Direction,
+  { rows, columns }: BoardDimensions,
+): number => {
+  const row = Math.floor(current / columns);
+  const col = current % columns;
 
   switch (direction) {
     case "up":
-      return ((row - 1 + BOARD_SIZE) % BOARD_SIZE) * BOARD_SIZE + col;
+      return ((row - 1 + rows) % rows) * columns + col;
     case "down":
-      return ((row + 1) % BOARD_SIZE) * BOARD_SIZE + col;
+      return ((row + 1) % rows) * columns + col;
     case "left":
-      return row * BOARD_SIZE + ((col - 1 + BOARD_SIZE) % BOARD_SIZE);
+      return row * columns + ((col - 1 + columns) % columns);
     case "right":
-      return row * BOARD_SIZE + ((col + 1) % BOARD_SIZE);
+      return row * columns + ((col + 1) % columns);
   }
 };
 
@@ -55,7 +65,11 @@ export const uiReducer = (state: UIState, action: UIAction): UIState => {
     case "NAVIGATE":
       return {
         ...state,
-        selectedCell: navigate(state.selectedCell, action.direction),
+        selectedCell: navigate(
+          state.selectedCell,
+          action.direction,
+          action.board,
+        ),
         inputError: null,
       };
 
@@ -96,7 +110,7 @@ export const uiReducer = (state: UIState, action: UIAction): UIState => {
       return { ...state, inputError: action.error };
 
     case "RESET":
-      return createInitialUIState();
+      return createInitialUIState(action.board);
 
     default:
       return state;

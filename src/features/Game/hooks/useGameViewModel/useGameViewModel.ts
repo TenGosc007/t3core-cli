@@ -9,7 +9,11 @@ import { useGameCommands } from "./useGameCommands";
 
 export const useGameViewModel = (engine: GameEngine) => {
   const gameState = useGameStore(engine);
-  const [ui, dispatch] = useReducer(uiReducer, undefined, createInitialUIState);
+  const [ui, dispatch] = useReducer(
+    uiReducer,
+    gameState.variant,
+    createInitialUIState,
+  );
 
   const commands = useGameCommands({ engine, ui, dispatch });
 

@@ -1,10 +1,12 @@
 import type {
+  BoardRouteState,
   DifficultyRouteState,
   FirstPlayerRouteState,
 } from "./routeState";
 import type { RouteTarget } from "./types";
 import type {
   CliDifficulty,
+  CliVariant,
   GameMode,
   PlayerSymbol,
 } from "@/features/Game/engine/types";
@@ -13,10 +15,12 @@ import { GAME_MODE } from "@/features/Game/engine/types";
 
 import { ROUTES } from "./types";
 
-// Setup order: mode → difficulty (AI modes) → who starts (AI mode) → game.
+// Setup order: mode → board → difficulty (AI modes) → who starts (AI mode)
+// → game.
 
 const SETUP_STEPS = [
   { path: ROUTES.gameMode, label: "Game Mode" },
+  { path: ROUTES.board, label: "Board" },
   { path: ROUTES.difficulty, label: "Difficulty" },
   { path: ROUTES.firstPlayer, label: "Who Starts" },
 ] as const;
@@ -35,18 +39,26 @@ export const getSetupBreadcrumbs = (path: SetupStepPath) => {
   };
 };
 
-export const getModeTarget = (mode: GameMode): RouteTarget =>
+export const getModeTarget = (mode: GameMode): RouteTarget => ({
+  path: ROUTES.board,
+  state: { mode },
+});
+
+export const getBoardTarget = (
+  { mode }: BoardRouteState,
+  variant: CliVariant,
+): RouteTarget =>
   mode === GAME_MODE.pvp
-    ? { path: ROUTES.game, state: { mode } }
-    : { path: ROUTES.difficulty, state: { mode } };
+    ? { path: ROUTES.game, state: { mode, variant } }
+    : { path: ROUTES.difficulty, state: { mode, variant } };
 
 export const getDifficultyTarget = (
-  { mode }: DifficultyRouteState,
+  { mode, variant }: DifficultyRouteState,
   difficulty: CliDifficulty,
 ): RouteTarget =>
   mode === GAME_MODE.ai
-    ? { path: ROUTES.firstPlayer, state: { mode, difficulty } }
-    : { path: ROUTES.game, state: { mode, difficulty } };
+    ? { path: ROUTES.firstPlayer, state: { mode, variant, difficulty } }
+    : { path: ROUTES.game, state: { mode, variant, difficulty } };
 
 export const getFirstPlayerTarget = (
   state: FirstPlayerRouteState,

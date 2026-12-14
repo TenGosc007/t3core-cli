@@ -3,6 +3,7 @@ import type { RouteState } from "./types";
 import { useLocation } from "react-router";
 
 import {
+  parseBoardRouteState,
   parseDifficultyRouteState,
   parseFirstPlayerRouteState,
   parseGameRouteState,
@@ -12,6 +13,7 @@ import { ROUTES } from "./types";
 const ROUTE_STATE_PARSERS: {
   [P in keyof RouteState]: (state: unknown) => RouteState[P];
 } = {
+  [ROUTES.board]: parseBoardRouteState,
   [ROUTES.difficulty]: parseDifficultyRouteState,
   [ROUTES.firstPlayer]: parseFirstPlayerRouteState,
   [ROUTES.game]: parseGameRouteState,

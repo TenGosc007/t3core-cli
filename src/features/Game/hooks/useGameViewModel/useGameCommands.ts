@@ -26,7 +26,7 @@ export const useGameCommands = ({
 }: UseGameCommandsProps): GameCommands => {
   const restart = useCallback(() => {
     void engine.restart();
-    dispatch({ type: "RESET" });
+    dispatch({ type: "RESET", board: engine.getSnapshot().variant });
   }, [engine, dispatch]);
 
   const toggleHistory = useCallback(() => {
@@ -85,8 +85,13 @@ export const useGameCommands = ({
   );
 
   const navigate = useCallback(
-    (direction: Direction) => dispatch({ type: "NAVIGATE", direction }),
-    [dispatch],
+    (direction: Direction) =>
+      dispatch({
+        type: "NAVIGATE",
+        direction,
+        board: engine.getSnapshot().variant,
+      }),
+    [engine, dispatch],
   );
 
   const navigateHistory = useCallback(

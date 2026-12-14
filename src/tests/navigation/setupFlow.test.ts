@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  getBoardTarget,
   getDifficultyTarget,
   getFirstPlayerTarget,
   getModeTarget,
@@ -9,43 +10,65 @@ import {
 import { ROUTES } from "@/navigation/types";
 
 describe("setup flow", () => {
-  it("starts PvP right after the mode", () => {
-    expect(getModeTarget("pvp")).toEqual({
-      path: ROUTES.game,
-      state: { mode: "pvp" },
-    });
-  });
-
-  it.each(["ai", "aivsai"] as const)(
-    "asks for the difficulty in the %s mode",
+  it.each(["pvp", "ai", "aivsai"] as const)(
+    "asks for the board in the %s mode",
     (mode) => {
       expect(getModeTarget(mode)).toEqual({
-        path: ROUTES.difficulty,
+        path: ROUTES.board,
         state: { mode },
       });
     },
   );
 
+  it("starts PvP right after the board", () => {
+    expect(getBoardTarget({ mode: "pvp" }, "four-in-row-5x5")).toEqual({
+      path: ROUTES.game,
+      state: { mode: "pvp", variant: "four-in-row-5x5" },
+    });
+  });
+
+  it.each(["ai", "aivsai"] as const)(
+    "asks for the difficulty after the board in the %s mode",
+    (mode) => {
+      expect(getBoardTarget({ mode }, "five-in-row-7x7")).toEqual({
+        path: ROUTES.difficulty,
+        state: { mode, variant: "five-in-row-7x7" },
+      });
+    },
+  );
+
   it("asks who starts against the AI", () => {
-    expect(getDifficultyTarget({ mode: "ai" }, "hard")).toEqual({
+    expect(
+      getDifficultyTarget({ mode: "ai", variant: "classic-3x3" }, "hard"),
+    ).toEqual({
       path: ROUTES.firstPlayer,
-      state: { mode: "ai", difficulty: "hard" },
+      state: { mode: "ai", variant: "classic-3x3", difficulty: "hard" },
     });
   });
 
   it("starts AI vs AI right after the difficulty", () => {
-    expect(getDifficultyTarget({ mode: "aivsai" }, "easy")).toEqual({
+    expect(
+      getDifficultyTarget({ mode: "aivsai", variant: "four-in-row-5x5" }, "easy"),
+    ).toEqual({
       path: ROUTES.game,
-      state: { mode: "aivsai", difficulty: "easy" },
+      state: { mode: "aivsai", variant: "four-in-row-5x5", difficulty: "easy" },
     });
   });
 
   it("starts the AI game with the user's symbol", () => {
     expect(
-      getFirstPlayerTarget({ mode: "ai", difficulty: "normal" }, "X"),
+      getFirstPlayerTarget(
+        { mode: "ai", variant: "five-in-row-7x7", difficulty: "normal" },
+        "X",
+      ),
     ).toEqual({
       path: ROUTES.game,
-      state: { mode: "ai", difficulty: "normal", humanSymbol: "X" },
+      state: {
+        mode: "ai",
+        variant: "five-in-row-7x7",
+        difficulty: "normal",
+        humanSymbol: "X",
+      },
     });
   });
 });
@@ -58,17 +81,24 @@ describe("getSetupBreadcrumbs", () => {
     });
   });
 
-  it("leads to the difficulty through the game mode", () => {
+  it("leads to the board through the game mode", () => {
+    expect(getSetupBreadcrumbs(ROUTES.board)).toEqual({
+      title: "Board",
+      trail: ["Game Mode"],
+    });
+  });
+
+  it("leads to the difficulty through the game mode and the board", () => {
     expect(getSetupBreadcrumbs(ROUTES.difficulty)).toEqual({
       title: "Difficulty",
-      trail: ["Game Mode"],
+      trail: ["Game Mode", "Board"],
     });
   });
 
   it("lists every earlier step on the who starts screen", () => {
     expect(getSetupBreadcrumbs(ROUTES.firstPlayer)).toEqual({
       title: "Who Starts",
-      trail: ["Game Mode", "Difficulty"],
+      trail: ["Game Mode", "Board", "Difficulty"],
     });
   });
 });

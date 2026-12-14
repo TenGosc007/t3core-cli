@@ -34,7 +34,7 @@ export const Game = ({ gameState, ui }: GameProps) => {
 
   return (
     <Box flexDirection="column" width="100%">
-      <GameInfo showInfo={ui.showInfo} />
+      <GameInfo showInfo={ui.showInfo} variant={gameState.variant} />
 
       <Container justifyContent="center" marginTop={1} paddingBottom={0}>
         <PlayerPrompt
@@ -44,6 +44,7 @@ export const Game = ({ gameState, ui }: GameProps) => {
         />
         <Board
           board={board}
+          columns={gameState.variant.columns}
           selectedCell={getSelectedCell(gameState, ui.selectedCell)}
           winningLines={getWinningLines(gameState, board)}
           highlightSelection={!ui.historyMode}

@@ -56,18 +56,21 @@ const toSessionOptions = (
   config: HumanConfig,
 ): HumanOptions =>
   config.mode === GAME_MODE.pvp
-    ? { mode: "pvp" }
+    ? { mode: "pvp", variant: config.variant }
     : {
         mode: "singleplayer",
+        variant: config.variant,
         humanSymbol: config.humanSymbol,
         ai: toAIConfig(config.difficulty, config.seed),
       };
 
 const toAivsAiOptions = ({
+  variant,
   difficulty,
   seed,
 }: AivsAiConfig): AivsAiOptions => ({
   mode: "aivsai",
+  variant,
   aiPlayers: [
     toAIConfig(difficulty, seed),
     toAIConfig(difficulty, seed === undefined ? undefined : seed + 1),
@@ -80,6 +83,7 @@ const toGameSnapshot = (
 ): GameSnapshot => ({
   mode,
   phase: session.phase,
+  variant: session.variant,
   board: session.board,
   currentPlayer: session.currentPlayer,
   gameStatus: session.gameStatus,

@@ -4,10 +4,7 @@ import type {
   GameSnapshot,
 } from "../../engine/gameEngine";
 
-import {
-  BOARD_SIZE,
-  NO_SELECTION,
-} from "@/features/Game/constants/gameConstants";
+import { NO_SELECTION } from "@/features/Game/constants/gameConstants";
 
 export type CellViewModel = {
   index: number;
@@ -49,18 +46,48 @@ export const getSelectedCell = (
 ): number => (game.mode === "aivsai" ? NO_SELECTION : selectedCell);
 
 /**
+ * Characters of the widest cell label, so every cell of a board has the same
+ * width: 1 on 3×3, 2 on 5×5 and 7×7, 3 on 15×15.
+ */
+export const getCellLabelWidth = (cellCount: number): number =>
+  String(cellCount).length;
+
+/**
+ * Pads a label to `width`: numbers align right, like a column of digits;
+ * symbols sit in the middle, one space right of it when the width is even.
+ */
+const padLabel = (value: BoardField, width: number): string => {
+  if (typeof value === "number") {
+    return String(value).padStart(width);
+  }
+  const left = Math.ceil((width - value.length) / 2);
+  return value.padStart(value.length + left).padEnd(width);
+};
+
+/** A cell's label, padded to `width` and bracketed when selected. */
+export const formatCell = (
+  { value, isSelected }: Pick<CellViewModel, "value" | "isSelected">,
+  width: number,
+): string => {
+  const label = padLabel(value, width);
+  return isSelected ? `[${label}]` : ` ${label} `;
+};
+
+/**
+ * @param columns - Cells per row; the board has `board.length / columns` rows.
  * @param highlightSelection - False in history mode: the selected cell keeps
  *   its brackets but not the cursor color.
  */
 export const toGrid = (
   board: readonly BoardField[],
+  columns: number,
   selectedCell: number,
   winningLines: WinningLines = NO_LINES,
   highlightSelection = true,
 ): CellViewModel[][] =>
-  Array.from({ length: BOARD_SIZE }, (_, row) =>
-    Array.from({ length: BOARD_SIZE }, (_, col) => {
-      const index = row * BOARD_SIZE + col;
+  Array.from({ length: Math.ceil(board.length / columns) }, (_, row) =>
+    Array.from({ length: columns }, (_, col) => {
+      const index = row * columns + col;
       const isSelected = index === selectedCell;
       const isWinning = winningLines.some((line) => line.includes(index));
       return {

@@ -42,6 +42,7 @@ export const Game = () => {
 
       <GameFooter
         phase={gameState.phase}
+        cellCount={gameState.board.length}
         historyLength={gameState.history.length}
         isHistoryModeOn={ui.historyMode}
         showHistory={canShowHistory}
