@@ -55,8 +55,11 @@ suites (`yarn test:cli --run` for the game in `src/tests`, `yarn test:run` for
 the full suite including tooling); keep `yarn fallow:dead-code` clean. Use
 `yarn package:check` for changes to the command's entry point, flags,
 packaging, or runtime dependencies; it also builds. Run `yarn size:check`
-for dependency, build or packaging changes. `yarn release:check` runs
-the full quality gate without creating a release.
+for dependency, build or packaging changes, as the
+[`cli-perf`](.agents/skills/cli-perf/SKILL.md) skill describes, and review new
+effects, timers, subscriptions and awaited engine calls with the
+[`cli-leaks-and-races`](.agents/skills/cli-leaks-and-races/SKILL.md) skill.
+`yarn release:check` runs the full quality gate without creating a release.
 
 For documentation-only changes, check accuracy against the implementation,
 run changed commands, and run `yarn docs:check` and `git diff --check`; add
