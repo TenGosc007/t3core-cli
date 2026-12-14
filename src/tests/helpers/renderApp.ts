@@ -20,18 +20,28 @@ export const KEYS = {
 
 const BELL = "\u0007";
 
+// Captured before a test fakes timers, so `flush` works in both modes.
+const realSetTimeout = globalThis.setTimeout;
+
 /**
  * Lets input, effects and renders settle: React commits with setImmediate,
  * Ink reads input in its own macrotask, and leaving the game disposes it in
- * a zero-delay timer.
+ * a zero-delay timer. With faked timers, advance them to run that disposal.
  */
 export const flush = async () => {
   for (let i = 0; i < 5; i++) {
     await new Promise((resolve) => setImmediate(resolve));
   }
-  await new Promise((resolve) => setTimeout(resolve, 0));
+  await new Promise((resolve) => realSetTimeout(resolve, 0));
   await new Promise((resolve) => setImmediate(resolve));
 };
+
+/**
+ * Fakes the timers that pace AI vs AI and defer disposal; React and Ink keep
+ * their real immediates. `vi.waitFor` advances faked time while it polls.
+ */
+export const fakeGameTimers = () =>
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
 
 /**
  * Renders the app as `t3core-cli --screen=<screen>` would, in a fake

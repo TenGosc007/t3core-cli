@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { controlledAI } from "../helpers/controlledAI";
-import { flush, KEYS, type RenderedApp, renderApp } from "../helpers/renderApp";
+import { fakeGameTimers, flush, KEYS, type RenderedApp, renderApp } from "../helpers/renderApp";
 
 // Every React commit makes Ink redraw the whole frame, so each action has a
 // budget of commits. A change that renders more must raise the budget here
@@ -47,6 +47,7 @@ const waitForAIRequest = () =>
 afterEach(() => {
   app.unmount();
   controlledAI.reset();
+  vi.useRealTimers();
 });
 
 describe("render budget", () => {
@@ -81,6 +82,7 @@ describe("render budget", () => {
   });
 
   it("watches AI vs AI", async () => {
+    fakeGameTimers();
     // Difficulty after Game mode → AI vs AI → 3×3.
     app = renderApp("/game-mode");
     await app.press(KEYS.down, KEYS.down, KEYS.enter, KEYS.enter);

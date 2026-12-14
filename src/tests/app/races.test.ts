@@ -1,7 +1,7 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { controlledAI } from "../helpers/controlledAI";
-import { flush, KEYS, type RenderedApp, renderApp } from "../helpers/renderApp";
+import { fakeGameTimers, flush, KEYS, type RenderedApp, renderApp } from "../helpers/renderApp";
 
 // The AI answers asynchronously and AI vs AI plays on a timer, so its work
 // can finish after the player has moved on. The controlled engine answers
@@ -53,6 +53,7 @@ const openAIvsAI = async () => {
 afterEach(() => {
   app.unmount();
   controlledAI.reset();
+  vi.useRealTimers();
 });
 
 describe("leaving the game while the AI is thinking", () => {
@@ -100,13 +101,19 @@ describe("moving while the AI is thinking", () => {
 });
 
 describe("leaving AI vs AI", () => {
+  beforeEach(() => {
+    fakeGameTimers();
+  });
+
   it("starts no AI move after the player leaves during the pause", async () => {
     await openAIvsAI();
     await app.press("q");
+    await vi.advanceTimersByTimeAsync(0); // The deferred disposal.
+    await flush();
     const left = observe();
 
     // Longer than the pause before each AI vs AI move.
-    await new Promise((resolve) => setTimeout(resolve, 1000));
+    await vi.advanceTimersByTimeAsync(5000);
     await flush();
 
     expect(controlledAI.stats().requests).toBe(0);
@@ -121,7 +128,7 @@ describe("leaving AI vs AI", () => {
     const left = observe();
 
     controlledAI.respond();
-    await new Promise((resolve) => setTimeout(resolve, 1000));
+    await vi.advanceTimersByTimeAsync(5000);
     await flush();
 
     expect(controlledAI.stats().requests).toBe(1);

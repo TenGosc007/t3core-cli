@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { controlledAI } from "../helpers/controlledAI";
 import { countRetained } from "../helpers/memory";
-import { KEYS, type RenderedApp, renderApp } from "../helpers/renderApp";
+import { fakeGameTimers, KEYS, type RenderedApp, renderApp } from "../helpers/renderApp";
 
 // Games that the player has left must become garbage while the app keeps
 // running: a long session plays many games. Every t3core session the engine
@@ -25,6 +25,7 @@ let app: RenderedApp;
 afterEach(() => {
   app.unmount();
   controlledAI.reset();
+  vi.useRealTimers();
 });
 
 describe("games the player has left", () => {
@@ -55,16 +56,20 @@ describe("games the player has left", () => {
   });
 
   it("are collected when the player leaves AI vs AI between and during moves", async () => {
+    fakeGameTimers();
     // Game mode → AI vs AI → 3×3 → Normal.
     app = renderApp("/game-mode");
     await app.press(KEYS.down, KEYS.down, KEYS.enter, KEYS.enter, KEYS.enter);
     // Wait for the first AI request, then leave while it is pending.
-    await vi.waitFor(() => expect(controlledAI.pendingCount()).toBe(1), { timeout: 2000 });
+    await vi.waitFor(() => expect(controlledAI.pendingCount()).toBe(1));
     await app.press("q");
     // Leave the following games during the pause before the first move.
     for (let game = 1; game < GAMES; game++) {
       await app.press(KEYS.enter, "q");
     }
+    // Run the deferred disposals, then measure with real timers.
+    await vi.advanceTimersByTimeAsync(0);
+    vi.useRealTimers();
 
     expect(controlledAI.sessions()).toHaveLength(GAMES);
     expect(await countRetained(controlledAI.sessions())).toBe(0);
