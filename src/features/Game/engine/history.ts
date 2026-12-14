@@ -1,26 +1,11 @@
 import type {
-  BoardField,
   BoardSnapshot,
-  GameMove,
+  GameSnapshot,
   HistoryEntry,
   SessionSnapshot,
 } from "./types";
 
-/**
- * Board after the first `ply` moves, in the t3core format: empty cells hold
- * their one-based label and occupied cells hold the player symbol.
- */
-const replayMoves = (
-  moves: readonly GameMove[],
-  ply: number,
-  size: number,
-): BoardSnapshot => {
-  const board: BoardField[] = Array.from({ length: size }, (_, i) => i + 1);
-  for (const { player, position } of moves.slice(0, ply)) {
-    board[position] = player;
-  }
-  return Object.freeze(board);
-};
+import { replayBoard } from "t3core";
 
 /**
  * Positions the game can return to, followed by the current position.
@@ -29,10 +14,18 @@ const replayMoves = (
  */
 export const getHistoryEntries = (
   session: SessionSnapshot,
-): readonly HistoryEntry[] => [
-  ...session.undoTargets.map((ply) => ({
-    ply,
-    board: replayMoves(session.moves, ply, session.board.length),
-  })),
-  { ply: session.movesCount, board: session.board },
-];
+): readonly HistoryEntry[] =>
+  [...session.undoTargets, session.movesCount].map((ply) => ({ ply }));
+
+/**
+ * Board after the first `ply` moves of the game, in the format of `board`.
+ * t3core replays the moves; only the previewed position is built, so a long
+ * game does not rebuild every earlier board after each move.
+ */
+export const getHistoryBoard = (
+  game: Pick<GameSnapshot, "board" | "moves" | "movesCount" | "variant">,
+  ply: number,
+): BoardSnapshot =>
+  ply === game.movesCount
+    ? game.board
+    : replayBoard(game.variant, game.moves.slice(0, ply));

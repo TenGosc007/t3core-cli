@@ -106,10 +106,13 @@ t3core `TicTacToe` session and exposes `GameEngine`: `subscribe`,
   session snapshot and reuses it until the session publishes a new one, so
   `useSyncExternalStore` sees stable references.
 - **History.** [`getHistoryEntries`](src/features/Game/engine/history.ts)
-  lists the positions t3core can restore (`undoTargets`), rebuilt from the
-  move list, followed by the current position. In AI mode only the user's
-  turns are restorable. t3core accepts `undoTo` of the current position as a
-  no-op success, so the history can list it last.
+  lists the positions t3core can restore (`undoTargets`), followed by the
+  current position. In AI mode only the user's turns are restorable. t3core
+  accepts `undoTo` of the current position as a no-op success, so the history
+  can list it last. `getHistoryBoard` builds the board of the previewed
+  position with t3core's `replayBoard`, which validates the moves; the game
+  screen memoizes it, so a long game does not rebuild every earlier board
+  after each move.
 
 ## Game screen
 

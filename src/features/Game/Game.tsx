@@ -2,6 +2,7 @@ import type { GameSnapshot } from "./engine/gameEngine";
 import type { UIState } from "./reducers/gameReducer";
 
 import { Box } from "ink";
+import { useMemo } from "react";
 
 import { Container } from "@/components/Container";
 import { useSettingsArrowNav } from "@/services/settings";
@@ -26,9 +27,13 @@ type GameProps = {
 export const Game = ({ gameState, ui }: GameProps) => {
   const arrowNav = useSettingsArrowNav();
   // Typed input selects an entry directly, so only arrow navigation previews.
-  const board = getDisplayedBoard(
-    gameState,
-    ui.historyMode && arrowNav ? ui.historySelectedIndex : null,
+  const previewIndex =
+    ui.historyMode && arrowNav ? ui.historySelectedIndex : null;
+  // A preview replays its moves; rebuild it only when the game or the
+  // selected entry changes, so other renders keep the same board.
+  const board = useMemo(
+    () => getDisplayedBoard(gameState, previewIndex),
+    [gameState, previewIndex],
   );
   const isAIThinking = useAIThinkingIndicator(gameState);
 

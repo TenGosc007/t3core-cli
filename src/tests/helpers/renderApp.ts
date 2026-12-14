@@ -51,10 +51,10 @@ export const fakeGameTimers = () =>
  */
 export const renderApp = (
   initialScreen: RoutePath,
-  { sound = false }: { sound?: boolean } = {},
+  { sound = false, showHistory = false }: { sound?: boolean; showHistory?: boolean } = {},
 ) => {
   // Module-level stores outlive an app; a real process runs only one.
-  useSettingsStore.setState({ beep: sound, arrowNav: true, showHistory: false });
+  useSettingsStore.setState({ beep: sound, arrowNav: true, showHistory });
   useExitAppStore.setState({ confirming: false });
   const stdout = Object.assign(new PassThrough(), { columns: 100, rows: 40 });
   const stdin = Object.assign(new PassThrough(), {

@@ -21,6 +21,7 @@ import { getHistoryEntries } from "./history";
 import { GAME_MODE } from "./types";
 
 export * from "./types";
+export { getHistoryBoard } from "./history";
 
 /** Pause before each AI-vs-AI move, so the user can follow the game. */
 const AI_VS_AI_MOVE_DELAY_MS = 600;
@@ -30,6 +31,11 @@ export type GameEngine = {
   subscribe: (callback: () => void) => () => void;
   getSnapshot: () => GameSnapshot;
   start: () => Promise<StartResult>;
+  /**
+   * Plays the user's move. Against the AI the result arrives only after the
+   * AI's reply, while snapshots show `ai-thinking`; read the current state
+   * when it arrives, not the state from when the move was made.
+   */
   playMove: (index: number) => Promise<PlayMoveResult>;
   restart: () => Promise<RestartResult>;
   /** Pauses the game and cancels pending AI work; `start()` resumes it. */
@@ -90,6 +96,7 @@ const toGameSnapshot = (
   humanSymbol: session.humanSymbol,
   canPlay: session.canPlay,
   movesCount: session.movesCount,
+  moves: session.moves,
   error: session.error,
   history: getHistoryEntries(session),
 });
@@ -139,7 +146,9 @@ const createHumanEngine = (
 };
 
 // AI vs AI has no human turns: start() runs the game with a pause before
-// each move. Once started, restart() and undoTo() keep it playing.
+// each move. Once started, restart() and undoTo() keep it playing: t3core
+// returns to ai-ready after them, so this follows its "Keep AI vs AI running
+// after restart and undo" recipe in docs/game-modes.md.
 const createAivsAiEngine = (
   config: AivsAiConfig,
   moveDelayMs: number,
