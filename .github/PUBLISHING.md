@@ -116,13 +116,28 @@ the commit and tag to the release branch. It then creates a draft GitHub
 Release using the generated notes, or opens its prefilled form when no
 GitHub token is available.
 
+release-it compares with the latest release tag, which the changelog and the
+recommended version start from. Release pull requests are squash merged, so
+release tags stay on their release branches, outside the history of `main`.
+`.release-it.json` therefore sets `git.getLatestTagFromAllRefs`: release-it
+takes the highest version among all local tags instead of the latest tag in
+the branch history. Fetch the tags first (`git fetch --tags`), so a missing
+tag does not make it compare with an older release. The latest tag can be a
+prerelease: after `v2.1.0-rc.1`, the 2.1.0 notes list only the changes since
+that release candidate. To list every change since the previous stable
+release instead, name its tag:
+
+```bash
+yarn release:preview 2.1.0 --git.tagMatch=v2.0.1
+yarn release 2.1.0 --git.tagMatch=v2.0.1
+```
+
 Then finish the release on GitHub:
 
 1. Open a pull request from `release/v<VERSION>` to `main` with the title
    `chore: release v<VERSION>`.
-2. Merge it with **Create a merge commit**. Do not squash or rebase: both
-   create new commits, so the tag would stay outside the history of `main`
-   and the next release would compare against an older tag.
+2. Squash merge it, keeping the title. The tag keeps the release commit, and
+   `git.getLatestTagFromAllRefs` finds it for the next release.
 3. Publish the draft GitHub Release. This triggers the npm workflow.
 
 Pushing the tag alone does not publish the package. The previous Bash release scripts and
@@ -210,7 +225,8 @@ it does not move npm dist-tags.
   and tag before creating the draft GitHub Release. Resolve the push
   failure, for example a release branch that already exists on GitHub,
   before publishing that release.
-- **Release pull request was squashed or rebased:** the tag is not in the
-  history of `main`, so the next release compares against an older tag and
-  its changelog repeats earlier entries. Do not move a published tag; pass
-  an explicit version and review the generated notes for the next release.
+- **Notes repeat entries of an earlier release:** release-it compared with
+  an older tag, usually because the latest tag was not fetched. Run
+  `git fetch --tags`, check `git tag --sort=-v:refname | head`, and preview
+  the release again; name the previous tag with `--git.tagMatch=<tag>` when
+  needed. Do not move a published tag.
