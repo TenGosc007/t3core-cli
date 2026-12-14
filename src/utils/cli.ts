@@ -50,6 +50,76 @@ const NO_FLAGS: CliFlags = {
   mobile: undefined,
 };
 
+/** A `--name` or `--name=value` argument, with the name normalized. */
+type Option = { name: string; value: string | undefined };
+
+const toOption = (arg: string): Option | null => {
+  if (!arg.startsWith("--")) return null;
+  const separator = arg.indexOf("=");
+  return separator === -1
+    ? { name: normalizeName(arg.slice(2)), value: undefined }
+    : {
+        name: normalizeName(arg.slice(2, separator)),
+        value: arg.slice(separator + 1),
+      };
+};
+
+// Each reader stores the option in `parsed` and returns how many of the
+// following arguments it used as the option's value: 0 or 1.
+
+const readScreen = (
+  value: string | undefined,
+  next: string | undefined,
+  parsed: ParsedArgs,
+): number => {
+  if (value !== undefined) {
+    parsed.screen = value;
+    return 0;
+  }
+  if (next === undefined || next.startsWith("--")) return 0;
+  parsed.screen = next;
+  return 1;
+};
+
+const readBoolean = (
+  flag: BooleanFlag,
+  value: string | undefined,
+  next: string | undefined,
+  parsed: ParsedArgs,
+): number => {
+  if (value !== undefined) {
+    parsed.flags[flag] = value === "true";
+    return 0;
+  }
+  if (next !== undefined && BOOLEAN_VALUES.has(next)) {
+    parsed.flags[flag] = next === "true";
+    return 1;
+  }
+  parsed.flags[flag] = true;
+  return 0;
+};
+
+/** `--no-<flag>` without a value turns the flag off. */
+const readNegated = ({ name, value }: Option, parsed: ParsedArgs): number => {
+  const flag = name.startsWith("no")
+    ? BOOLEAN_FLAG_NAMES.get(name.slice(2))
+    : undefined;
+  if (flag !== undefined && value === undefined) parsed.flags[flag] = false;
+  return 0;
+};
+
+const readOption = (
+  option: Option,
+  next: string | undefined,
+  parsed: ParsedArgs,
+): number => {
+  if (option.name === SCREEN_FLAG) return readScreen(option.value, next, parsed);
+  const flag = BOOLEAN_FLAG_NAMES.get(option.name);
+  return flag === undefined
+    ? readNegated(option, parsed)
+    : readBoolean(flag, option.value, next, parsed);
+};
+
 /**
  * Reads the flags from the command-line arguments. Omitted boolean flags stay
  * undefined, so the saved settings apply. A boolean flag is true alone, takes
@@ -58,49 +128,14 @@ const NO_FLAGS: CliFlags = {
  * arguments and everything after `--` are ignored.
  */
 const parseArgs = (args: readonly string[]): ParsedArgs => {
-  const flags: CliFlags = { ...NO_FLAGS };
-  let screen = "home";
-
+  const parsed: ParsedArgs = { flags: { ...NO_FLAGS }, screen: "home" };
   for (let index = 0; index < args.length; index += 1) {
     const arg = args[index] ?? "";
     if (arg === "--") break;
-    if (!arg.startsWith("--")) continue;
-
-    const separator = arg.indexOf("=");
-    const name = normalizeName(arg.slice(2, separator === -1 ? undefined : separator));
-    const inlineValue = separator === -1 ? undefined : arg.slice(separator + 1);
-    const next = args[index + 1];
-
-    if (name === SCREEN_FLAG) {
-      if (inlineValue !== undefined) {
-        screen = inlineValue;
-      } else if (next !== undefined && !next.startsWith("--")) {
-        screen = next;
-        index += 1;
-      }
-      continue;
-    }
-
-    const flag = BOOLEAN_FLAG_NAMES.get(name);
-    if (flag !== undefined) {
-      if (inlineValue !== undefined) {
-        flags[flag] = inlineValue === "true";
-      } else if (next !== undefined && BOOLEAN_VALUES.has(next)) {
-        flags[flag] = next === "true";
-        index += 1;
-      } else {
-        flags[flag] = true;
-      }
-      continue;
-    }
-
-    const negated = name.startsWith("no") ? BOOLEAN_FLAG_NAMES.get(name.slice(2)) : undefined;
-    if (negated !== undefined && inlineValue === undefined) {
-      flags[negated] = false;
-    }
+    const option = toOption(arg);
+    if (option !== null) index += readOption(option, args[index + 1], parsed);
   }
-
-  return { flags, screen };
+  return parsed;
 };
 
 const args = process.argv.slice(2);
