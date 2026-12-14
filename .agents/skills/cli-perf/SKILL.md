@@ -31,8 +31,9 @@ bundle.
   It has no limit, because it depends on the machine and its load. Treat
   changes under 10% as noise; rerun before reporting a regression and name the
   machine.
-- Ink's devtools chunk ships in `dist` but loads only with `DEV=true`; it
-  counts towards the download, not the startup time.
+- `tsup.config.ts` replaces Ink's devtools module with an empty chunk of a
+  few bytes. If `ws` or `react-devtools-core` code shows up in `dist`, that
+  plugin no longer matches Ink's import.
 
 ## 3. Find what grew
 

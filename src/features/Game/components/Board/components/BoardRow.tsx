@@ -3,6 +3,7 @@ import type { CellViewModel } from "../boardAdapter";
 import { Box, Text } from "ink";
 import { Fragment, memo } from "react";
 
+import { isSameRow } from "../boardAdapter";
 import { BoardItem } from "./BoardItem";
 
 type BoardRowProps = {
@@ -28,4 +29,8 @@ export const BoardRow = memo(
       </Box>
     );
   },
+  (previous, next) =>
+    previous.labelWidth === next.labelWidth &&
+    previous.dimColor === next.dimColor &&
+    isSameRow(previous.cells, next.cells),
 );

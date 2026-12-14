@@ -52,6 +52,10 @@ configuration directory:
 | Linux | `$XDG_CONFIG_HOME/t3core-cli-nodejs/config.json`, by default `~/.config/t3core-cli-nodejs/config.json` |
 | Windows | `%APPDATA%\t3core-cli-nodejs\Config\config.json` |
 
+A file that is not valid JSON, or a value that is not `true` or `false`,
+counts as not saved: the default applies, and the next change in the
+Settings screen rewrites the file.
+
 ## Next steps
 
 - [Play a game](play-a-game.md): the keys each setting affects.

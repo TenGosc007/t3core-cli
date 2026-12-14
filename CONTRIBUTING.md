@@ -222,7 +222,8 @@ helpers in `src/tests/helpers` and console output silenced in
 - Test game behavior through the [engine adapter](src/features/Game/engine/gameEngine.ts),
   not through t3core internals.
 - Test settings through `useSettingsStore` with the settings repository
-  mocked by `vi.mock`; never write to the user's real settings file.
+  mocked by `vi.mock`, and the repository itself with a temporary home
+  folder; never write to the user's real settings file.
 - Control timing with fake timers or deferred promises, never with sleeps.
 - Remove code together with its tests when only tests use it, and do not
   export a helper only so a test can reach it; CI runs `yarn fallow:dead-code`
@@ -268,7 +269,9 @@ the language and formatting of existing documents.
 packages into minified ESM for Node.js 22, with code splitting so `index.ts`
 sets `NODE_ENV` before the app loads. Runtime packages are `devDependencies`,
 which tsup bundles, so `npx t3core-cli` downloads a single package. Only
-Ink's optional `react-devtools-core` stays external. The package publishes
+Ink's optional `react-devtools-core` stays external, and a plugin in
+[`tsup.config.ts`](tsup.config.ts) replaces Ink's devtools module, which
+needs it, with an empty one. The package publishes
 `dist/*.js` and `dist/THIRD_PARTY_LICENSES.txt`, which a build plugin in
 [`scripts/third-party-licenses.mjs`](scripts/third-party-licenses.mjs) writes
 from the bundled packages' license files, and exposes the `t3core-cli`

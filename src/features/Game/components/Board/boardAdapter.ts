@@ -20,6 +20,29 @@ export type CellViewModel = {
   isWinning: boolean;
 };
 
+/**
+ * Whether two cells look the same. `toGrid` builds new cells on every change,
+ * so memoized board components compare them by value: moving the cursor then
+ * re-renders two cells instead of the whole board.
+ */
+export const isSameCell = (a: CellViewModel, b: CellViewModel): boolean =>
+  a.index === b.index &&
+  a.value === b.value &&
+  a.isSelected === b.isSelected &&
+  a.isHighlighted === b.isHighlighted &&
+  a.isWinning === b.isWinning;
+
+/** Whether two rows of cells look the same; see `isSameCell`. */
+export const isSameRow = (
+  a: readonly CellViewModel[],
+  b: readonly CellViewModel[],
+): boolean =>
+  a.length === b.length &&
+  a.every((cell, index) => {
+    const other = b[index];
+    return other !== undefined && isSameCell(cell, other);
+  });
+
 /** Zero-based cell indices of each completed line. */
 export type WinningLines = readonly (readonly number[])[];
 

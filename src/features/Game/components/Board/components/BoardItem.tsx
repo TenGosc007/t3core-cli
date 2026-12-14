@@ -4,7 +4,7 @@ import { Text } from "ink";
 import { memo } from "react";
 
 import { SYMBOL_COLORS } from "../../../constants/gameConstants";
-import { formatCell } from "../boardAdapter";
+import { formatCell, isSameCell } from "../boardAdapter";
 
 type BoardItemProps = {
   cell: CellViewModel;
@@ -40,4 +40,8 @@ export const BoardItem = memo(
       </Text>
     );
   },
+  (previous, next) =>
+    previous.labelWidth === next.labelWidth &&
+    previous.dimColor === next.dimColor &&
+    isSameCell(previous.cell, next.cell),
 );
