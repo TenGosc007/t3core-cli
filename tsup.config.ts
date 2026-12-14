@@ -30,7 +30,10 @@ export default defineConfig((options) => {
     entry: ["index.ts"],
     format: ["esm"],
     target: "node22",
-    clean: true,
+    // `yarn dev` runs `node --watch dist/index.js` next to `tsup --watch`.
+    // Cleaning dist on every rebuild deleted the file under it, so node
+    // restarted into "Cannot find module". `yarn build` removes dist itself.
+    clean: !options.watch,
     dts: false,
     minify: true,
     // Keeps the app in a separate chunk so index.ts can set NODE_ENV first.

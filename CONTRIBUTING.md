@@ -48,6 +48,12 @@ production build. Development builds keep the run-time check, and
 loads. Keep the app behind the dynamic import there: bundlers hoist static
 imports above it.
 
+`yarn dev` rebuilds with `tsup --watch` and restarts the app with
+`node --watch dist/index.js`. Watch builds do not clean `dist`, because
+deleting `dist/index.js` under the running app made it restart into "Cannot
+find module", so chunks from earlier rebuilds stay there. `yarn build`, which
+`npm pack` runs, removes `dist` first, so they never reach the package.
+
 ## Editor settings and GitHub templates
 
 [`.editorconfig`](.editorconfig) defines UTF-8, LF line endings, two-space
