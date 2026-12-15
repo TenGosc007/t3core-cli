@@ -1,5 +1,28 @@
 # Changelog
 
+## [3.0.0](https://github.com/TenGosc007/t3core-cli/compare/v2.0.1...v3.0.0) (2026-12-15)
+
+### ⚠ BREAKING CHANGES
+
+* **game:** add ranked games with scores, records and a setup summary ([#39](https://github.com/TenGosc007/t3core-cli/issues/39))
+
+### Features
+
+* **game:** add 5x5, 7x7 and 15x15 boards with a board selection screen ([#29](https://github.com/TenGosc007/t3core-cli/issues/29)) ([621d0f1](https://github.com/TenGosc007/t3core-cli/commit/621d0f166ddd20f09c79af17401cab00ae1a1cb3))
+* **game:** add ranked games with scores, records and a setup summary ([#39](https://github.com/TenGosc007/t3core-cli/issues/39)) ([2e456a6](https://github.com/TenGosc007/t3core-cli/commit/2e456a61da54f77e590c8da4992b311c3d515081))
+
+### Bug Fixes
+
+* **dev:** keep dist/index.js while yarn dev rebuilds ([#37](https://github.com/TenGosc007/t3core-cli/issues/37)) ([76af1f1](https://github.com/TenGosc007/t3core-cli/commit/76af1f11ad722f23347dfbdf12272a694948e261))
+* **navigation:** go back from a screen opened with --screen ([#34](https://github.com/TenGosc007/t3core-cli/issues/34)) ([688655f](https://github.com/TenGosc007/t3core-cli/commit/688655f118a0475af4b19594cb124ef66670afc1))
+* stabilize app tests, accept Y/N in either case and correct the 3.0.0 docs ([#40](https://github.com/TenGosc007/t3core-cli/issues/40)) ([522dad8](https://github.com/TenGosc007/t3core-cli/commit/522dad8d8b83655ac4102b447ecd624f60db4f0d)), references [#31](https://github.com/TenGosc007/t3core-cli/issues/31)
+
+### Performance Improvements
+
+* **game:** upgrade t3core to 3.0.0 and build history previews with replayBoard ([#38](https://github.com/TenGosc007/t3core-cli/issues/38)) ([915adc2](https://github.com/TenGosc007/t3core-cli/commit/915adc2bd37c2af369a5b3bf15315e9d104bedf1)), references [#68](https://github.com/TenGosc007/t3core-cli/issues/68)
+* redraw once per move and check leaks, races, render budgets and release size ([#35](https://github.com/TenGosc007/t3core-cli/issues/35)) ([2736d57](https://github.com/TenGosc007/t3core-cli/commit/2736d573b0d6cfc309d12190ab65fc911567190d))
+* shrink the bundle by 40% and re-render only the board cells that change ([#33](https://github.com/TenGosc007/t3core-cli/issues/33)) ([ba91ab6](https://github.com/TenGosc007/t3core-cli/commit/ba91ab678389ad1346277712bb1a51ea0cb0b3d4)), references [#32](https://github.com/TenGosc007/t3core-cli/issues/32)
+
 ## [2.0.1](https://github.com/TenGosc007/t3core-cli/compare/v2.0.0...v2.0.1) (2026-12-12)
 
 ### Bug Fixes
