@@ -18,9 +18,12 @@ describe("handleForfeitInput", () => {
     expect(handleForfeitInput("y", NO_KEY, false)).toEqual({ type: "noop" });
   });
 
-  it("gives up on y and keeps playing on n", () => {
-    expect(handleForfeitInput("y", NO_KEY, true)).toEqual({ type: "forfeit" });
-    expect(handleForfeitInput("n", NO_KEY, true)).toEqual({ type: "cancel" });
+  it.each(["y", "Y"])("gives up on %s", (input) => {
+    expect(handleForfeitInput(input, NO_KEY, true)).toEqual({ type: "forfeit" });
+  });
+
+  it.each(["n", "N"])("keeps playing on %s", (input) => {
+    expect(handleForfeitInput(input, NO_KEY, true)).toEqual({ type: "cancel" });
   });
 
   it.each([

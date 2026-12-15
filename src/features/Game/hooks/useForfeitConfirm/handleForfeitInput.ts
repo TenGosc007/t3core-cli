@@ -7,8 +7,8 @@ export type ForfeitInputResult =
   | { type: "cancel" };
 
 /**
- * `q` or `Esc` asks whether to give up the running ranked game; `y` gives
- * it up and `n` returns to it, as in the exit question.
+ * `q` or `Esc` asks whether to give up the running ranked game; `y` or `Y`
+ * gives it up and `n` or `N` returns to it.
  */
 export const handleForfeitInput = (
   input: string,
@@ -18,7 +18,8 @@ export const handleForfeitInput = (
   if (!confirming) {
     return key.escape || input === "q" ? { type: "ask" } : { type: "noop" };
   }
-  if (input === "y") return { type: "forfeit" };
-  if (input === "n") return { type: "cancel" };
+  const answer = input.toLowerCase();
+  if (answer === "y") return { type: "forfeit" };
+  if (answer === "n") return { type: "cancel" };
   return { type: "noop" };
 };
