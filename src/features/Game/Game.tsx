@@ -22,9 +22,11 @@ import { useAIThinkingIndicator } from "./hooks/useAIThinkingIndicator";
 type GameProps = {
   gameState: GameSnapshot;
   ui: UIState;
+  /** The ranked level, such as "🔥 Challenger"; null outside Ranked. */
+  rankedLabel: string | null;
 };
 
-export const Game = ({ gameState, ui }: GameProps) => {
+export const Game = ({ gameState, ui, rankedLabel }: GameProps) => {
   const arrowNav = useSettingsArrowNav();
   // Typed input selects an entry directly, so only arrow navigation previews.
   const previewIndex =
@@ -39,7 +41,11 @@ export const Game = ({ gameState, ui }: GameProps) => {
 
   return (
     <Box flexDirection="column" width="100%">
-      <GameInfo showInfo={ui.showInfo} variant={gameState.variant} />
+      <GameInfo
+        showInfo={ui.showInfo}
+        variant={gameState.variant}
+        rankedLabel={rankedLabel}
+      />
 
       <Container justifyContent="center" marginTop={1} paddingBottom={0}>
         <PlayerPrompt

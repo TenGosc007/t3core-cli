@@ -81,4 +81,10 @@ describe("getGameFooterHints", () => {
       expect(hints[0]).toBe("Select a move to return to (0-5)");
     });
   });
+
+  it("says that Esc gives up a running ranked game", () => {
+    const { hints, arrowNavHints } = getGameFooterHints(25, 1, false, false, true, "esc Give up");
+    expect(hints.at(-1)).toBe("esc Give up");
+    expect(arrowNavHints.at(-1)).toBe("esc Give up");
+  });
 });

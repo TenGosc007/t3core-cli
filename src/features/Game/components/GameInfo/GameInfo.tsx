@@ -9,9 +9,11 @@ import { getGameInfoText } from "./getGameInfoText";
 type GameInfoProps = {
   showInfo: boolean;
   variant: VariantDescriptor;
+  /** The ranked level, such as "🔥 Challenger"; null outside Ranked. */
+  rankedLabel: string | null;
 };
 
-export const GameInfo = ({ showInfo, variant }: GameInfoProps) => {
+export const GameInfo = ({ showInfo, variant, rankedLabel }: GameInfoProps) => {
   return (
     <Box
       flexDirection="column"
@@ -22,6 +24,7 @@ export const GameInfo = ({ showInfo, variant }: GameInfoProps) => {
       borderColor="yellow"
     >
       <Container>
+        {rankedLabel && <Text bold>Ranked · {rankedLabel}</Text>}
         {showInfo ? (
           <>
             <Text dimColor italic>

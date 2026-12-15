@@ -5,6 +5,7 @@ import {
   parseDifficultyRouteState,
   parseFirstPlayerRouteState,
   parseGameRouteState,
+  parseLevelRouteState,
 } from "@/navigation/routeState";
 
 const CLASSIC = "classic-3x3";
@@ -54,7 +55,7 @@ describe("parseGameRouteState", () => {
 });
 
 describe("parseBoardRouteState", () => {
-  it.each(["pvp", "ai", "aivsai"] as const)("accepts the %s mode", (mode) => {
+  it.each(["pvp", "ai", "aivsai", "ranked"] as const)("accepts the %s mode", (mode) => {
     expect(parseBoardRouteState({ mode })).toEqual({ mode });
   });
 
@@ -100,5 +101,51 @@ describe("parseFirstPlayerRouteState", () => {
       variant: CLASSIC,
       difficulty: "normal",
     });
+  });
+});
+
+describe("parseLevelRouteState", () => {
+  it("accepts Ranked with a ranked board", () => {
+    const state = { mode: "ranked", variant: "gomoku-15x15" };
+    expect(parseLevelRouteState(state)).toEqual(state);
+  });
+
+  it.each([
+    undefined,
+    { mode: "ranked", variant: "classic-3x3" },
+    { mode: "ai", variant: "five-in-row-7x7" },
+  ])("falls back to Ranked on 7×7 for %j", (state) => {
+    expect(parseLevelRouteState(state)).toEqual({
+      mode: "ranked",
+      variant: "five-in-row-7x7",
+    });
+  });
+});
+
+describe("parseGameRouteState in Ranked", () => {
+  it("accepts a ranked board and level", () => {
+    const state = { mode: "ranked", variant: "four-in-row-5x5", level: "master" };
+    expect(parseGameRouteState(state)).toEqual(state);
+  });
+
+  it.each([
+    { mode: "ranked", variant: "classic-3x3", level: "master" },
+    { mode: "ranked", variant: "four-in-row-5x5", level: "expert" },
+  ])("rejects %j", (state) => {
+    expect(parseGameRouteState(state)).toEqual({
+      mode: "pvp",
+      variant: "classic-3x3",
+    });
+  });
+
+  it("drops a seed, so ranked AI moves are never reproducible", () => {
+    expect(
+      parseGameRouteState({
+        mode: "ranked",
+        variant: "four-in-row-5x5",
+        level: "master",
+        seed: 1,
+      }),
+    ).toEqual({ mode: "ranked", variant: "four-in-row-5x5", level: "master" });
   });
 });

@@ -151,3 +151,31 @@ describe("leaving AI vs AI", () => {
     expect(controlledAI.latestSnapshot()).toMatchObject({ phase: "disposed", movesCount: 0 });
   });
 });
+
+describe("giving up a ranked game while the AI is thinking", () => {
+  beforeEach(() => {
+    fakeGameTimers();
+  });
+
+  it("ignores the AI answer that arrives before the game is disposed", async () => {
+    // Ranked 7×7 Challenger; the user's first move waits for the AI.
+    app = renderApp("/level", { sound: true });
+    await app.press(KEYS.enter);
+    await app.press(KEYS.enter);
+    expect(controlledAI.pendingCount()).toBe(1);
+
+    // A ranked game cannot pause, so leaving does not cancel the request by
+    // itself; the AI answers before the deferred disposal runs.
+    await app.press("q", "y");
+    const left = observe();
+    controlledAI.respond();
+    await flush();
+
+    expect(observe()).toEqual(left);
+    expect(controlledAI.stats().requests).toBe(1);
+
+    await vi.advanceTimersByTimeAsync(0); // The deferred disposal.
+    expect(controlledAI.latestSnapshot()?.phase).toBe("disposed");
+    expect(observe()).toEqual(left);
+  });
+});

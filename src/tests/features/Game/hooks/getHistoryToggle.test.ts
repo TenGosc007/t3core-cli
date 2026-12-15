@@ -8,11 +8,19 @@ const state = {
   phase: "human-turn",
   historyLength: 3,
   isAutoPlay: false,
+  isRanked: false,
 } as const;
 
 describe("getHistoryToggle", () => {
   it("toggles history when there are earlier moves", () => {
     expect(getHistoryToggle(state)).toEqual({ type: "toggle" });
+  });
+
+  it("refuses in Ranked, even when history is enabled", () => {
+    expect(getHistoryToggle({ ...state, isRanked: true })).toEqual({
+      type: "error",
+      error: "History is not available in Ranked",
+    });
   });
 
   it("refuses when history is disabled in settings", () => {

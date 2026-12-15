@@ -1,16 +1,47 @@
 import { TicTacToe } from "t3core";
 import { describe, expect, it } from "vitest";
 
-import {
-  BOARD_VARIANT_OPTIONS,
-  DEFAULT_BOARD_VARIANT_INDEX,
-} from "@/features/BoardVariant";
+import { getBoardVariantChoices } from "@/features/BoardVariant";
 import {
   DEFAULT_DIFFICULTY_INDEX,
   DIFFICULTY_OPTIONS,
 } from "@/features/Difficulty";
 import { FIRST_PLAYER_OPTIONS, resolveHumanSymbol } from "@/features/FirstPlayer";
 import { GAME_MODE_OPTIONS } from "@/features/GameMode";
+import { GAME_TYPE_OPTIONS } from "@/features/GameType";
+import { RANKED_LEVEL_OPTIONS } from "@/features/RankedLevel";
+
+describe("GAME_TYPE_OPTIONS", () => {
+  it("offers Casual, then Ranked", () => {
+    expect(GAME_TYPE_OPTIONS.map((option) => option.gameType)).toEqual([
+      "casual",
+      "ranked",
+    ]);
+  });
+});
+
+describe("getBoardVariantChoices", () => {
+  it("offers the boards larger than 3×3 in Ranked, 7×7 first", () => {
+    const { options, initialIndex } = getBoardVariantChoices("ranked");
+    expect(options.map((option) => option.label)).toEqual([
+      "5×5",
+      "7×7",
+      "15×15",
+    ]);
+    expect(options[initialIndex]?.variant).toBe("five-in-row-7x7");
+  });
+});
+
+describe("RANKED_LEVEL_OPTIONS", () => {
+  it("offers Challenger, then Master", () => {
+    expect(
+      RANKED_LEVEL_OPTIONS.map(({ label, level }) => [label, level]),
+    ).toEqual([
+      ["🔥 Challenger", "challenger"],
+      ["👑 Master", "master"],
+    ]);
+  });
+});
 
 describe("GAME_MODE_OPTIONS", () => {
   it("offers PvP, AI and AI vs AI", () => {
@@ -22,7 +53,10 @@ describe("GAME_MODE_OPTIONS", () => {
   });
 });
 
-describe("BOARD_VARIANT_OPTIONS", () => {
+const { options: BOARD_VARIANT_OPTIONS, initialIndex: DEFAULT_BOARD_VARIANT_INDEX } =
+  getBoardVariantChoices("casual");
+
+describe("casual board choices", () => {
   it("offers 3x3, 5x5, 7x7 and 15x15, smallest first", () => {
     expect(BOARD_VARIANT_OPTIONS.map((option) => option.label)).toEqual([
       "3×3",
@@ -33,7 +67,7 @@ describe("BOARD_VARIANT_OPTIONS", () => {
   });
 
   it("preselects the classic board", () => {
-    expect(BOARD_VARIANT_OPTIONS[DEFAULT_BOARD_VARIANT_INDEX].variant).toBe(
+    expect(BOARD_VARIANT_OPTIONS[DEFAULT_BOARD_VARIANT_INDEX]?.variant).toBe(
       "classic-3x3",
     );
   });

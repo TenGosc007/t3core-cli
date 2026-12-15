@@ -45,7 +45,7 @@ flowchart LR
 | [`src/utils`](src/utils) | CLI flag parsing, startup, app version, shared arrow-key helpers, the zod entry point. | Pure helpers and startup only. |
 | [`src/navigation`](src/navigation) | Route paths, typed navigation with route state, `--screen` resolution, game setup flow, validation of route state. | The only place that wraps the router's `useNavigate`; ESLint rejects importing it from `react-router` elsewhere. |
 | [`src/screens`](src/screens) | One component per route. Composes features, footers and shared hooks. | Thin: no game rules, persistence or input parsing. |
-| [`src/features/<Feature>`](src/features) | `Menu`, `GameMode`, `BoardVariant`, `Difficulty`, `FirstPlayer`, `Settings` and `Game`: feature views, options, input and navigation hooks, and zod input schemas. The setup features hold only options and navigation hooks and render the shared `OptionScreen`. | Features import each other only for shared types: the setup features and `navigation` use the game config types and constants from `Game/engine`, and the settings service uses the `Settings` constants. |
+| [`src/features/<Feature>`](src/features) | `Menu`, `GameType`, `GameMode`, `BoardVariant`, `Difficulty`, `FirstPlayer`, `RankedLevel`, `Settings` and `Game`: feature views, options, input and navigation hooks, and zod input schemas. The setup features hold only options and navigation hooks and render the shared `OptionScreen`. | Features import each other only for shared types: the setup features and `navigation` use the game config types and constants from `Game/engine`, and the settings service uses the `Settings` constants. |
 | [`src/features/Game/engine`](src/features/Game/engine) | Adapter over a t3core session and derived history entries. | The only module that imports `t3core`. |
 | [`src/components`](src/components) | Shared Ink components: layout, header, footer, lists, option screens, text input. | Presentation and generic input; no feature state. |
 | [`src/hooks`](src/hooks) | Shared input hooks: going back, exit confirmation, option lists, delayed indicators. | Navigation and app services only. |
@@ -91,6 +91,16 @@ t3core `TicTacToe` session and exposes `GameEngine`: `subscribe`,
   alpha-beta at the chosen difficulty, and `aivsai` to two alpha-beta players
   at the same difficulty. `CLI_DIFFICULTIES` offers a subset of the t3core
   presets; a test keeps it in sync with `TicTacToe.getCapabilities()`.
+- **Ranked.** A `GameConfig` with `mode: "ranked"` (`RANKED_MODE`, not a
+  `GameMode`) names a board from `RANKED_VARIANTS` and a level. The adapter
+  creates a `singleplayer` session in which the user plays `O`, with
+  `undo: false`, `pause: false` and `timing: true` and no seed;
+  [`rankedLevels.ts`](src/features/Game/engine/rankedLevels.ts) maps
+  Challenger to the hard preset and Master to custom alpha-beta values per
+  board. The snapshot reports such a game as `mode: "ai"` with
+  `ranked: { level }`, so labels and the board need no ranked case. t3core
+  refuses `stop()` with `disabled`; leaving the screen still disposes the
+  game.
 - **Boards.** Every `GameConfig` names a t3core variant: `classic-3x3`,
   `four-in-row-5x5`, `five-in-row-7x7` or `gomoku-15x15`, listed in
   `CLI_VARIANTS`, which a test keeps in sync with `TicTacToe.getVariants()`.
@@ -150,9 +160,10 @@ active screen and these handlers:
 
 | Handler | Active when | Keys |
 | --- | --- | --- |
-| [`TextInput`](src/components/TextInput/TextInput.tsx) in [`Footer`](src/components/Footer/Footer.tsx) | Arrow-key navigation is off and no exit confirmation is shown. | Typed text and `Enter`; zod schemas in each feature's `validation/`, or `createOptionInputSchema` on option screens, check submissions. |
+| [`TextInput`](src/components/TextInput/TextInput.tsx) in [`Footer`](src/components/Footer/Footer.tsx) | Arrow-key navigation is off and no exit confirmation or give-up question is shown. | Typed text and `Enter`; zod schemas in each feature's `validation/`, or `createOptionInputSchema` on option screens, check submissions. |
 | Input hooks (`useMenuInput`, [`useOptionListInput`](src/hooks/useOptionListInput/useOptionListInput.ts), `useSettingsInput`, [`useArrowNavInput`](src/features/Game/hooks/useArrowNavInput/useArrowNavInput.ts)) | Arrow-key navigation is on. | Arrows and `Enter`; the game also uses `h` and `i`. |
-| [`useGoBack`](src/hooks/useGoBack/useGoBack.ts) | Screens that call it. | `q` and `Esc` navigate back. |
+| [`useGoBack`](src/hooks/useGoBack/useGoBack.ts) | Screens that call it; on the game screen, except during a running ranked game. | `q` and `Esc` navigate back. |
+| [`useForfeitConfirm`](src/features/Game/hooks/useForfeitConfirm/useForfeitConfirm.ts) | A running ranked game. | `q` and `Esc` ask to give up; `y`/`n` answer. While the question is open, `useArrowNavInput` is inactive and the footer shows the question instead of `TextInput`. |
 | [`useExitConfirm`](src/hooks/useExitConfirm/useExitConfirm.ts) (in `Footer`) | Every screen with a footer. | `q` on the home screen asks to quit; `y`/`n` answer. |
 
 Pure functions such as `handleArrowNavInput`, `shouldGoBack` and
@@ -161,8 +172,9 @@ the decisions are unit-tested without a terminal.
 
 ## Navigation
 
-[`ROUTES`](src/navigation/types.ts) lists the eight screens: home, settings,
-game mode, board, difficulty, first player, game and about. The typed
+[`ROUTES`](src/navigation/types.ts) lists the ten screens: home, settings,
+game type, game mode, board, difficulty, first player, level, game and
+about. The typed
 [`useNavigate`](src/navigation/useNavigate.ts) requires route state where a
 route declares it and rings the bell when enabled; `useNavigateTo` takes a
 `RouteTarget` chosen at runtime.
@@ -171,12 +183,16 @@ Game setup passes its choices from screen to screen as route state:
 
 ```mermaid
 flowchart LR
-    Mode[game mode] --> Board[board]
+    Type[game type] -->|casual| Mode[game mode]
+    Type -->|ranked| Board
+    Mode --> Board[board]
     Board -->|pvp| Game[game]
     Board -->|ai, aivsai| Difficulty[difficulty]
+    Board -->|ranked| Level[level]
     Difficulty -->|ai| First[first player]
     Difficulty -->|aivsai| Game
     First --> Game
+    Level --> Game
 ```
 
 [`setupFlow.ts`](src/navigation/setupFlow.ts) picks the next screen, and the
@@ -185,10 +201,13 @@ setup screens render [`OptionScreen`](src/components/OptionScreen/OptionScreen.t
 state with the zod schemas in [`routeState.ts`](src/navigation/routeState.ts),
 so the game route receives a complete `GameConfig`. A missing or invalid
 state, such as after `--screen`, falls back to Player vs AI on the 3×3 board
-at normal difficulty on the setup screens and to Player vs Player on 3×3 in
-game. A screen opened with `--screen` starts with the history of that
-assumed setup, built with the same `get*Target` functions, so going back
-walks through the setup screens to home. "Random" in who starts is resolved
+at normal difficulty on the casual setup screens, to Ranked on 7×7 on the
+level screen and to Player vs Player on 3×3 in game. The board screen lists
+only the ranked boards in Ranked, and the breadcrumbs follow the casual or
+ranked setup. A screen opened with `--screen` starts with the history of that
+assumed setup, with the route states the setup screens pass (a test
+compares them with the `get*Target` functions), so going back walks through
+the setup screens to home. "Random" in who starts is resolved
 when it is chosen, not while rendering.
 
 ## Settings and persistence

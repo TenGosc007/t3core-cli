@@ -10,7 +10,7 @@ settings are stored. `t3core-cli --help` prints the same flags.
 t3core-cli [options]
 ```
 
-- `--screen` — initial screen to show (`home`, `settings`, `gameMode`, `board`, `difficulty`, `firstPlayer`, `game`, `about`). Case and separators are ignored, so `game-mode` also works. Unknown values open `home`. Setup screens opened this way assume Player vs AI on the 3×3 board at normal difficulty, and `game` starts Player vs Player on 3×3. `q` or `Esc` then goes back through the screens that lead there, as if you had chosen those options, to the home screen. Defaults to `home`.
+- `--screen` — initial screen to show (`home`, `settings`, `gameType`, `gameMode`, `board`, `difficulty`, `firstPlayer`, `level`, `game`, `about`). Case and separators are ignored, so `game-mode` also works. Unknown values open `home`. Casual setup screens opened this way assume Player vs AI on the 3×3 board at normal difficulty, `level` assumes a ranked game on 7×7, and `game` starts Player vs Player on 3×3. `q` or `Esc` then goes back through the screens that lead there, as if you had chosen those options, to the home screen. Defaults to `home`.
 - `--sound` — enable or disable sound (`true`/`false`). Without it, the saved **Sound** setting applies.
 - `--arrowNav` — enable or disable arrow-key navigation (`true`/`false`). Without it, the saved **Use Arrow Keys** setting applies.
 - `--showHistory` — enable or disable the game history feature (`true`/`false`). Without it, the saved **Show Game History** setting applies.
@@ -34,7 +34,7 @@ The Settings screen has three toggles and a reset command:
 | --- | --- | --- | --- |
 | **Sound** | `--sound` | on | Rings the terminal bell on screen changes, moves and rejected input. |
 | **Use Arrow Keys** | `--arrowNav`, `--mobile` | on | Arrow keys and `Enter` instead of a typed-number prompt. |
-| **Show Game History** | `--showHistory` | off | Enables the `h` key and the move history on the board. |
+| **Show Game History** | `--showHistory` | off | Enables the `h` key and the move history on the board. Ranked games never show history. |
 
 **Reset to default** restores the defaults above and saves them.
 

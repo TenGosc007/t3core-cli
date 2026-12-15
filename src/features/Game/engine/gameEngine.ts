@@ -2,6 +2,7 @@ import type {
   GameConfig,
   GameMode,
   GameSnapshot,
+  RankedGame,
   PlayMoveResult,
   RestartResult,
   StartResult,
@@ -18,7 +19,8 @@ import type {
 import { TicTacToe } from "t3core";
 
 import { getHistoryEntries } from "./history";
-import { GAME_MODE } from "./types";
+import { getRankedAI } from "./rankedLevels";
+import { GAME_MODE, RANKED_MODE } from "./types";
 
 export * from "./types";
 export { getHistoryBoard } from "./history";
@@ -38,7 +40,10 @@ export type GameEngine = {
    */
   playMove: (index: number) => Promise<PlayMoveResult>;
   restart: () => Promise<RestartResult>;
-  /** Pauses the game and cancels pending AI work; `start()` resumes it. */
+  /**
+   * Pauses the game and cancels pending AI work; `start()` resumes it. A
+   * ranked game cannot pause: it refuses with `disabled` and keeps running.
+   */
   stop: () => StopResult;
   /**
    * Returns to the position after `ply` moves, taken from `history`.
@@ -58,17 +63,42 @@ const toAIConfig = (difficulty: AIDifficulty, seed: number | undefined) => ({
 });
 
 // CLI modes map onto t3core session modes; "ai" becomes "singleplayer".
-const toSessionOptions = (
-  config: HumanConfig,
-): HumanOptions =>
-  config.mode === GAME_MODE.pvp
-    ? { mode: "pvp", variant: config.variant }
-    : {
+// A ranked game is a timed singleplayer game, which t3core allows only
+// without undo and pause; the user plays O, so the user starts.
+const toSessionOptions = (config: HumanConfig): HumanOptions => {
+  switch (config.mode) {
+    case GAME_MODE.pvp:
+      return { mode: "pvp", variant: config.variant };
+    case GAME_MODE.ai:
+      return {
         mode: "singleplayer",
         variant: config.variant,
         humanSymbol: config.humanSymbol,
         ai: toAIConfig(config.difficulty, config.seed),
       };
+    case RANKED_MODE:
+      return {
+        mode: "singleplayer",
+        variant: config.variant,
+        humanSymbol: "O",
+        ai: getRankedAI(config.level, config.variant),
+        undo: false,
+        pause: false,
+        timing: true,
+      };
+  }
+};
+
+/** How the UI sees a game: its mode and, in Ranked, the level. */
+type SnapshotContext = {
+  mode: GameMode;
+  ranked: RankedGame | null;
+};
+
+const toSnapshotContext = (config: GameConfig): SnapshotContext =>
+  config.mode === RANKED_MODE
+    ? { mode: GAME_MODE.ai, ranked: { level: config.level } }
+    : { mode: config.mode, ranked: null };
 
 const toAivsAiOptions = ({
   variant,
@@ -84,10 +114,11 @@ const toAivsAiOptions = ({
 });
 
 const toGameSnapshot = (
-  mode: GameMode,
+  { mode, ranked }: SnapshotContext,
   session: SessionSnapshot,
 ): GameSnapshot => ({
   mode,
+  ranked,
   phase: session.phase,
   variant: session.variant,
   board: session.board,
@@ -106,16 +137,19 @@ type SnapshotSource = {
 };
 
 // Derives the UI snapshot once per session snapshot to keep it stable.
-const createSnapshotReader = (mode: GameMode, session: SnapshotSource) => {
+const createSnapshotReader = (
+  context: SnapshotContext,
+  session: SnapshotSource,
+) => {
   let source = session.getSnapshot();
-  let snapshot = toGameSnapshot(mode, source);
+  let snapshot = toGameSnapshot(context, source);
 
   return (): GameSnapshot => {
     const next = session.getSnapshot();
     if (next === source) return snapshot;
 
     source = next;
-    snapshot = toGameSnapshot(mode, next);
+    snapshot = toGameSnapshot(context, next);
     return snapshot;
   };
 };
@@ -135,7 +169,7 @@ const createHumanEngine = (
 
   return {
     subscribe: session.subscribe,
-    getSnapshot: createSnapshotReader(config.mode, session),
+    getSnapshot: createSnapshotReader(toSnapshotContext(config), session),
     start: () => session.start(),
     playMove: (index) => session.playMove(index),
     restart: () => session.restart(),
@@ -164,7 +198,7 @@ const createAivsAiEngine = (
 
   return {
     subscribe: session.subscribe,
-    getSnapshot: createSnapshotReader(config.mode, session),
+    getSnapshot: createSnapshotReader(toSnapshotContext(config), session),
     start: () => {
       if (session.getSnapshot().phase === "disposed") {
         return Promise.resolve(DISPOSED);

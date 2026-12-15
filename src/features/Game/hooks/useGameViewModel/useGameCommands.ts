@@ -30,13 +30,14 @@ export const useGameCommands = ({
   }, [engine, dispatch]);
 
   const toggleHistory = useCallback(() => {
-    const { history, phase, mode } = engine.getSnapshot();
+    const { history, phase, mode, ranked } = engine.getSnapshot();
     const toggle = getHistoryToggle({
       showHistory: useSettingsStore.getState().showHistory,
       isHistoryModeOn: ui.historyMode,
       phase,
       historyLength: history.length,
       isAutoPlay: mode === "aivsai",
+      isRanked: ranked !== null,
     });
 
     if (toggle.type === "error") {
@@ -49,6 +50,14 @@ export const useGameCommands = ({
 
   const toggleInfo = useCallback(
     () => dispatch({ type: "TOGGLE_INFO" }),
+    [dispatch],
+  );
+
+  const setForfeitConfirm = useCallback(
+    (confirming: boolean) => {
+      beep();
+      dispatch({ type: "SET_FORFEIT_CONFIRM", confirming });
+    },
     [dispatch],
   );
 
@@ -122,6 +131,7 @@ export const useGameCommands = ({
     navigateHistory,
     toggleInfo,
     toggleHistory,
+    setForfeitConfirm,
     restart,
   };
 };

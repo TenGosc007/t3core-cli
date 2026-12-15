@@ -15,6 +15,8 @@ export type UIState = {
   historyMode: boolean;
   inputError: string | null;
   historySelectedIndex: number;
+  /** The question whether to give up a ranked game is open. */
+  forfeitConfirming: boolean;
 };
 
 export type UIAction =
@@ -25,6 +27,7 @@ export type UIAction =
   | { type: "TOGGLE_HISTORY"; count: number }
   | { type: "EXIT_HISTORY" }
   | { type: "SET_ERROR"; error: string | null }
+  | { type: "SET_FORFEIT_CONFIRM"; confirming: boolean }
   | { type: "RESET"; board: BoardDimensions };
 
 /** The center cell, where arrow-key navigation starts. */
@@ -37,6 +40,7 @@ export const createInitialUIState = (board: BoardDimensions): UIState => ({
   historyMode: false,
   inputError: null,
   historySelectedIndex: 0,
+  forfeitConfirming: false,
 });
 
 // Moves the cursor one cell, wrapping around at the edges of the board.
@@ -112,6 +116,11 @@ export const uiReducer = (state: UIState, action: UIAction): UIState => {
       return state.inputError === action.error
         ? state
         : { ...state, inputError: action.error };
+
+    case "SET_FORFEIT_CONFIRM":
+      return state.forfeitConfirming === action.confirming
+        ? state
+        : { ...state, forfeitConfirming: action.confirming };
 
     case "RESET":
       return createInitialUIState(action.board);

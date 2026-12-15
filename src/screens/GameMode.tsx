@@ -9,7 +9,7 @@ export const GameMode = () => {
     <OptionScreen
       {...getSetupBreadcrumbs(ROUTES.gameMode)}
       options={GAME_MODE_OPTIONS}
-      backHint="esc Back to Menu"
+      backHint="esc Back"
       onSelect={selectGameMode}
     />
   );

@@ -1,5 +1,6 @@
 import type { GamePhase } from "../../engine/gameEngine";
 
+import { ConfirmQuestion } from "@/components/ConfirmQuestion";
 import { Footer } from "@/components/Footer";
 
 import { getGameInputSchema } from "../../validation/gameInputSchema";
@@ -22,6 +23,10 @@ type GameFooterProps = {
   showHistory?: boolean;
   /** False in AI vs AI, where the user only watches. */
   canSelectFields?: boolean;
+  /** What `Esc` does, shown in the hints; "esc Back" by default. */
+  exitHint?: string;
+  /** A yes/no question that replaces the hints and the field input. */
+  question?: string | null;
   onSubmit: (value: string) => void;
   onRestart: () => void;
 };
@@ -33,10 +38,14 @@ export const GameFooter = ({
   isHistoryModeOn,
   showHistory,
   canSelectFields = true,
+  exitHint,
+  question,
   onSubmit,
   onRestart,
 }: GameFooterProps) => {
   const endMessage = END_MESSAGES[phase];
+
+  if (question) return <ConfirmQuestion question={question} />;
 
   if (endMessage && !isHistoryModeOn) {
     return <GameEndFooter message={endMessage} onConfirm={onRestart} />;
@@ -48,6 +57,7 @@ export const GameFooter = ({
     isHistoryModeOn,
     showHistory,
     canSelectFields,
+    exitHint,
   );
 
   return (

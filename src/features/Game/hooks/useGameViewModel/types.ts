@@ -9,5 +9,7 @@ export type GameCommands = {
   navigateHistory: (direction: Direction) => void;
   toggleInfo: () => void;
   toggleHistory: () => void;
+  /** Opens or closes the question whether to give up a ranked game. */
+  setForfeitConfirm: (confirming: boolean) => void;
   restart: () => void;
 };

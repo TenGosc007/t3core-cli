@@ -11,6 +11,9 @@ Interactive Tic Tac Toe game for your terminal, powered by [t3core](https://gith
 
 ## Key features
 
+- **Casual or Ranked**: casual games keep every mode and option; ranked games
+  are timed games against the AI on 5×5, 7×7 or 15×15 at two levels,
+  🔥 Challenger and 👑 Master, without undo or pause.
 - **Three game modes**: Player vs Player on one terminal, Player vs AI with
   three difficulty levels and a choice of who starts, or AI vs AI to watch.
 - **Four boards**: classic 3×3, four in a row on 5×5, five in a row on 7×7,
@@ -24,14 +27,14 @@ Interactive Tic Tac Toe game for your terminal, powered by [t3core](https://gith
 - **Settings**: sound, navigation and history toggles with reset to
   defaults; flags override them for a single run.
 - **Menus and prompts**: home menu, settings and About screens, play-again
-  and exit confirmations.
+  and exit confirmations, and a give-up question in ranked games.
 - **CLI flags**: override settings and choose the initial screen.
 
 ## Documentation
 
 - [Documentation index](docs/README.md): all guides and references.
 - [Getting started](docs/getting-started.md): requirements, running the game and a first game.
-- [Play a game](docs/play-a-game.md): game modes, boards, difficulty, keys and move history.
+- [Play a game](docs/play-a-game.md): casual and ranked games, game modes, boards, difficulty, keys and move history.
 - [Command-line options](docs/command-line-options.md): flags, settings and where they are saved.
 - [Troubleshooting](docs/troubleshooting.md): common problems and their fixes.
 - [Changelog](CHANGELOG.md): release notes generated from commit messages.
@@ -55,7 +58,8 @@ Requires Node.js 22.22.0 or newer and an interactive terminal.
 
 ## Quick start
 
-1. Run `npx t3core-cli` and choose **New Game**.
+1. Run `npx t3core-cli`, choose **New Game**, then **🎮 Casual** (or
+   **🏆 Ranked** for a timed game against the AI).
 2. Pick **Player vs Player**, **Player vs AI** or **AI vs AI**, then the board:
    **3×3**, **5×5**, **7×7** or **15×15**. Against the AI, choose the difficulty and who
    starts.
@@ -71,10 +75,10 @@ Continue with [Getting started](docs/getting-started.md) for the full walkthroug
 - Arrow keys choose a field and `Enter` places the move. With arrow-key
   navigation disabled, enter a field number, from `1` up to the number of
   fields on the board (`9`, `25` or `49`).
-- `h` shows or hides move history (when Show Game History is enabled), and
-  `i` shows or hides game info.
-- `q` or `Esc` returns to the previous screen; `q` on the home screen asks
-  whether to quit.
+- `h` shows or hides move history (when Show Game History is enabled; never
+  in ranked games), and `i` shows or hides game info.
+- `q` or `Esc` returns to the previous screen; in a running ranked game it
+  asks whether to give up, and `q` on the home screen asks whether to quit.
 
 See [Play a game](docs/play-a-game.md) for every mode and key.
 

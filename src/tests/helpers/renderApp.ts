@@ -16,6 +16,7 @@ export const KEYS = {
   left: "\u001B[D",
   right: "\u001B[C",
   enter: "\r",
+  escape: "\u001B",
 } as const;
 
 const BELL = "\u0007";

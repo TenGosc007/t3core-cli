@@ -28,6 +28,7 @@ describe("gameReducer", () => {
       historyMode: false,
       inputError: null,
       historySelectedIndex: 0,
+      forfeitConfirming: false,
     });
   });
 

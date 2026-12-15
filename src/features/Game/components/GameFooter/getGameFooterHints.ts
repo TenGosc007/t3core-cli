@@ -1,6 +1,7 @@
 /**
  * @param cellCount - Number of board cells; fields are numbered from 1.
  * @param canSelectFields - False in AI vs AI, where the user only watches.
+ * @param exitHint - What `Esc` does: "esc Give up" in a running ranked game.
  */
 export const getGameFooterHints = (
   cellCount: number,
@@ -8,6 +9,7 @@ export const getGameFooterHints = (
   isHistoryModeOn?: boolean,
   showHistory?: boolean,
   canSelectFields = true,
+  exitHint = "esc Back",
 ) => {
   const isBrowsingHistory = Boolean(isHistoryModeOn && showHistory);
 
@@ -21,8 +23,6 @@ export const getGameFooterHints = (
     showHistory && historyLength > 1
       ? `h ${isHistoryModeOn ? "Hide" : "Show"} history`
       : null;
-
-  const exitHint = "esc Back";
 
   const hints = [selectHint, toggleHistoryHint, exitHint].filter(
     (hint) => hint !== null,

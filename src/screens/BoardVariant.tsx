@@ -1,19 +1,16 @@
 import { OptionScreen } from "@/components/OptionScreen";
-import {
-  BOARD_VARIANT_OPTIONS,
-  DEFAULT_BOARD_VARIANT_INDEX,
-  useBoardVariantNavigation,
-} from "@/features/BoardVariant";
+import { useBoardVariantNavigation } from "@/features/BoardVariant";
 import { ROUTES, getSetupBreadcrumbs } from "@/navigation";
 
 export const BoardVariant = () => {
-  const { selectBoardVariant } = useBoardVariantNavigation();
+  const { gameType, options, initialIndex, selectBoardVariant } =
+    useBoardVariantNavigation();
 
   return (
     <OptionScreen
-      {...getSetupBreadcrumbs(ROUTES.board)}
-      options={BOARD_VARIANT_OPTIONS}
-      initialIndex={DEFAULT_BOARD_VARIANT_INDEX}
+      {...getSetupBreadcrumbs(ROUTES.board, gameType)}
+      options={options}
+      initialIndex={initialIndex}
       backHint="esc Back"
       onSelect={selectBoardVariant}
     />

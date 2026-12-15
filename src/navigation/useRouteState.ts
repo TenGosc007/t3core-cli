@@ -7,6 +7,7 @@ import {
   parseDifficultyRouteState,
   parseFirstPlayerRouteState,
   parseGameRouteState,
+  parseLevelRouteState,
 } from "./routeState";
 import { ROUTES } from "./types";
 
@@ -16,6 +17,7 @@ const ROUTE_STATE_PARSERS: {
   [ROUTES.board]: parseBoardRouteState,
   [ROUTES.difficulty]: parseDifficultyRouteState,
   [ROUTES.firstPlayer]: parseFirstPlayerRouteState,
+  [ROUTES.level]: parseLevelRouteState,
   [ROUTES.game]: parseGameRouteState,
 };
 

@@ -70,6 +70,34 @@ export type CliVariant = (typeof CLI_VARIANTS)[number];
 /** Preselected board; also the t3core default. */
 export const DEFAULT_VARIANT: CliVariant = "classic-3x3";
 
+/**
+ * A timed game against the AI for the records. Not a `GameMode`: the
+ * adapter plays it as an AI game, and the snapshot marks it as ranked.
+ */
+export const RANKED_MODE = "ranked";
+
+/** Boards offered in Ranked, smallest first; 3×3 always ends in a draw. */
+export const RANKED_VARIANTS = [
+  "four-in-row-5x5",
+  "five-in-row-7x7",
+  "gomoku-15x15",
+] as const satisfies readonly CliVariant[];
+
+export type RankedVariant = (typeof RANKED_VARIANTS)[number];
+
+/** Preselected ranked board. */
+export const DEFAULT_RANKED_VARIANT: RankedVariant = "five-in-row-7x7";
+
+/** AI levels of Ranked, easiest first. */
+export const RANKED_LEVELS = ["challenger", "master"] as const;
+
+export type RankedLevel = (typeof RANKED_LEVELS)[number];
+
+/** What makes a game ranked; null in other games. */
+export type RankedGame = {
+  readonly level: RankedLevel;
+};
+
 export type GameConfig =
   | { mode: typeof GAME_MODE.pvp; variant: VariantId }
   | {
@@ -87,6 +115,12 @@ export type GameConfig =
       difficulty: AIDifficulty;
       /** Finite seed for O; X uses the next integer. Omitted means random. */
       seed?: number;
+    }
+  | {
+      /** The user plays O and starts; timed, without undo or pause, no seed. */
+      mode: typeof RANKED_MODE;
+      variant: RankedVariant;
+      level: RankedLevel;
     };
 
 /** Session lifecycle phase reported by t3core. */
@@ -102,7 +136,10 @@ export type HistoryEntry = {
 
 /** Render state exposed to the UI; stable until the game changes. */
 export type GameSnapshot = {
+  /** A ranked game plays in the AI mode; see `ranked`. */
   readonly mode: GameMode;
+  /** The ranked level, or null outside Ranked. */
+  readonly ranked: RankedGame | null;
   readonly phase: GamePhase;
   /** Board size, winning line length and draw rule; fixed for a game. */
   readonly variant: VariantDescriptor;

@@ -3,15 +3,18 @@ import type {
   DifficultyRouteState,
   FirstPlayerRouteState,
   GameRouteState,
+  LevelRouteState,
 } from "./routeState";
 
 export const ROUTES = {
   home: "/",
   settings: "/settings",
+  gameType: "/game-type",
   gameMode: "/game-mode",
   board: "/board",
   difficulty: "/difficulty",
   firstPlayer: "/first-player",
+  level: "/level",
   game: "/game",
   about: "/about",
 } as const;
@@ -23,6 +26,7 @@ export type RouteState = {
   [ROUTES.board]: BoardRouteState;
   [ROUTES.difficulty]: DifficultyRouteState;
   [ROUTES.firstPlayer]: FirstPlayerRouteState;
+  [ROUTES.level]: LevelRouteState;
   [ROUTES.game]: GameRouteState;
 };
 

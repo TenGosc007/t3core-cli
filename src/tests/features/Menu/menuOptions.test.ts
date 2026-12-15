@@ -8,10 +8,10 @@ describe("MENU_OPTIONS", () => {
     expect(MENU_OPTIONS.length).toBe(4);
   });
 
-  it("starts a new game on the game mode screen", () => {
+  it("starts a new game on the game type screen", () => {
     expect(MENU_OPTIONS[0]).toEqual({
       label: "New Game",
-      route: ROUTES.gameMode,
+      route: ROUTES.gameType,
     });
   });
 });

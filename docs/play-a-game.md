@@ -1,12 +1,22 @@
 # Play a game
 
-This guide describes the game modes, the boards, the AI difficulty levels and
-every key on the board, including move history and game info. It assumes you can start
-the game; see [Getting started](getting-started.md) if you cannot.
+This guide describes casual and ranked games, the game modes, the boards,
+the AI difficulty levels and every key on the board, including move history
+and game info. It assumes you can start the game; see
+[Getting started](getting-started.md) if you cannot.
+
+## Game type
+
+Choosing **New Game** opens the game type screen:
+
+- **🎮 Casual** — every game mode, board and difficulty, with move history
+  when it is enabled. The game mode screen comes next.
+- **🏆 Ranked** — a timed game against the AI on a larger board; see
+  [Ranked games](#ranked-games).
 
 ## Game mode
 
-Choosing **New Game** opens the game mode screen:
+After **🎮 Casual**, choose the game mode:
 
 - **Player vs Player** — two players take turns on one terminal. The game
   starts right after you choose the board.
@@ -56,11 +66,11 @@ arrow-key navigation is enabled. `q` or `Esc` returns to the previous screen.
 - When arrow-key navigation is enabled (the default), use arrow keys to choose a field and `Enter` to confirm.
 - When it is disabled, enter a field number to place a move: `1`–`9` on 3×3, `1`–`25` on 5×5, `1`–`49` on 7×7 or `1`–`225` on 15×15. Fields are numbered row by row from the top left. In AI vs AI, the board only shows the game.
 - With arrow keys, the selection starts in the center of the board and wraps around at its edges.
-- Press `h` to show or hide move history after at least one move (only when Show Game History is enabled). In AI vs AI, history opens once the game has ended, and continuing from an earlier position lets the AI players play on from there.
+- Press `h` to show or hide move history after at least one move (only when Show Game History is enabled, and never in a ranked game). In AI vs AI, history opens once the game has ended, and continuing from an earlier position lets the AI players play on from there.
 - History opens on the current position. Use `↑`/`↓` (or type the entry number) to preview earlier positions, and `Enter` to continue the game from the selected one. `0` is the first listed position.
 - Rolling back removes the later moves. Against the AI, only positions where it is your turn are listed, and returning to one also removes the AI's reply.
 - Press `i` to show or hide game info: the rules of the current board.
-- Press `q` or `Esc` to return to the previous setup screen.
+- Press `q` or `Esc` to return to the previous setup screen. A running ranked game asks first; see [Ranked games](#ranked-games).
 
 When the game ends, the winning line is highlighted. Press `Enter` to play
 again or `q` to go back.
@@ -70,6 +80,28 @@ again or `q` to go back.
 Move history previews the selected position on the board:
 
 ![Move history](img/history.png)
+
+## Ranked games
+
+After **🏆 Ranked**, choose the board and the level:
+
+- **Board:** **5×5**, **7×7** (preselected) or **15×15**. The 3×3 board is
+  not offered, because good play on it always ends in a draw.
+- **Level:** **🔥 Challenger** plays like the Hard difficulty. **👑 Master**
+  looks further ahead than Hard and makes fewer mistakes.
+
+The line at the top of the game shows the level, for example
+`Ranked · 👑 Master`. In a ranked game:
+
+- You play `O`, so you always start.
+- The game measures your time. It cannot pause and moves cannot be undone,
+  so move history is not available, even when Show Game History is enabled.
+- `q` or `Esc` asks `Give up this game? Y/N`. `y` gives up and returns to the
+  level screen; `n` continues the game. The game does not pause while the
+  question is shown, and other keys, including `Enter`, do nothing until you
+  answer.
+- When the game ends, `Enter` starts a new ranked game on the same board and
+  level, and `q` or `Esc` goes back without a question.
 
 ## Next steps
 
