@@ -5,6 +5,7 @@ import { getVariantDescriptor } from "@/features/Game/engine/gameEngine";
 import { useAfterGameViewInput } from "@/features/Game/hooks/useAfterGameViewInput";
 import { useArrowNavInput } from "@/features/Game/hooks/useArrowNavInput";
 import { useForfeitConfirm } from "@/features/Game/hooks/useForfeitConfirm";
+import { useGameEndKeys } from "@/features/Game/hooks/useGameEndKeys";
 import { useGameEngine } from "@/features/Game/hooks/useGameEngine";
 import { useGameViewModel } from "@/features/Game/hooks/useGameViewModel";
 import { getGameControls } from "@/features/Game/hooks/useGameViewModel/getGameControls";
@@ -24,7 +25,10 @@ import {
 } from "@/features/Records";
 import { useGoBack } from "@/hooks/useGoBack";
 import { ROUTES, useNavigateBack, useRouteState } from "@/navigation";
-import { useSettingsShowHistory } from "@/services/settings";
+import {
+  useSettingsArrowNav,
+  useSettingsShowHistory,
+} from "@/services/settings";
 
 import { Game as GameView } from "../features/Game";
 import { GameFooter } from "../features/Game/components/GameFooter";
@@ -91,6 +95,18 @@ export const Game = () => {
     commands,
     isBoardActive: !isGameOver && canSelectFields,
     isActive: !isForfeitOpen && !result.isPromptOpen && !isStopped,
+  });
+  // With typed input, `h` and `i` are typed into the footer during the game;
+  // after it, the footer has no input, so they work as single keys.
+  const arrowNav = useSettingsArrowNav();
+  useGameEndKeys({
+    isActive:
+      !arrowNav &&
+      isGameOver &&
+      !ui.historyMode &&
+      !result.isPromptOpen &&
+      !isStopped,
+    onKey: makeInteraction,
   });
 
   const handleOptionSelect = useCallback(

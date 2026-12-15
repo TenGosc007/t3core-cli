@@ -6,13 +6,8 @@ import { Footer } from "@/components/Footer";
 import { getGameInputSchema } from "../../validation/gameInputSchema";
 import { historyInputSchema } from "../../validation/historyInputSchema";
 import { GameEndFooter } from "./GameEndFooter";
+import { getGameEndMessage } from "./getGameEndMessage";
 import { getGameFooterHints } from "./getGameFooterHints";
-
-// Phases that end play until the game is restarted.
-const END_MESSAGES: Partial<Record<GamePhase, string>> = {
-  finished: "Enter: play again · q: back",
-  error: "Enter: restart · q: back",
-};
 
 type GameFooterProps = {
   phase: GamePhase;
@@ -52,7 +47,7 @@ export const GameFooter = ({
   onSubmit,
   onRestart,
 }: GameFooterProps) => {
-  const defaultEndMessage = END_MESSAGES[phase];
+  const defaultEndMessage = getGameEndMessage(phase, Boolean(showHistory));
   const endMessage = defaultEndMessage && (customEndMessage ?? defaultEndMessage);
 
   if (question) return <ConfirmQuestion question={question} />;

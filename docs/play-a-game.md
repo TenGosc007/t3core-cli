@@ -89,14 +89,16 @@ whole line.
 - With arrow keys, the selection starts in the center of the board and wraps around at its edges.
 - Empty fields show their number dimmed, so `O` and `X` stand out; the selection stays bright yellow.
 - In a game against the AI, including ranked games, the AI's latest move is marked with `‹ ›`, for example `‹ X›` on 7×7, until it moves again. In AI vs AI the latest move is marked. The selection's brackets and the winning line take precedence on the same field, and a history preview shows no mark.
-- Press `h` to show or hide move history after at least one move; with typed input, type `h` and press `Enter` (only when Show Game History is enabled, and never in a ranked game). In AI vs AI, history opens once the game has ended, and continuing from an earlier position lets the AI players play on from there.
+- Press `h` to show or hide move history after at least one move; with typed input, type `h` and press `Enter` during the game, or press `h` alone once it has ended (only when Show Game History is enabled, and never in a ranked game). In AI vs AI, history opens once the game has ended, and continuing from an earlier position lets the AI players play on from there.
 - History opens on the current position. Use `↑`/`↓` (or type the entry number) to preview earlier positions, and `Enter` to continue the game from the selected one. `0` is the first listed position.
 - Rolling back removes the later moves. Against the AI, only positions where it is your turn are listed, and returning to one also removes the AI's reply.
-- Press `i` to show or hide game info: the rules of the current board. With typed input, type `i` and press `Enter`.
+- Press `i` to show or hide game info: the rules of the current board. With typed input, type `i` and press `Enter` during the game, or press `i` alone once it has ended.
 - Press `q` or `Esc` to return to the previous setup screen. A running ranked game asks first; see [Ranked games](#ranked-games).
 
 When the game ends, the winning line is highlighted. Press `Enter` to play
-again or `q` to go back.
+again or `q` to go back; `h` and `i` work as single keys in both input modes,
+and the footer lists them, for example
+`Enter: play again · h: history · i: info · q: back`.
 
 ![A won game against the AI](img/gamev2.png)
 

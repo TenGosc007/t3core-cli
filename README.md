@@ -79,7 +79,8 @@ Continue with [Getting started](docs/getting-started.md) for the full walkthroug
   fields on the board (`9`, `25`, `49` or `225`).
 - `h` shows or hides move history (when Show Game History is enabled; never
   in ranked games), and `i` shows or hides game info. With typed input, type
-  the letter and press `Enter`.
+  the letter and press `Enter` during a game; after it, the letter alone
+  works.
 - `q` or `Esc` returns to the previous screen; in a running ranked game it
   asks whether to give up, and `q` on the home screen asks whether to quit.
 - After a ranked game, `←` and `→` switch between the board, the summary

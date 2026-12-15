@@ -13,8 +13,8 @@ export const INTERACTION_KEYS = {
   INFO: "i",
   HISTORY: "h",
 } as const;
-// export type InteractionKey =
-//   (typeof INTERACTION_KEYS)[keyof typeof INTERACTION_KEYS];
+export type InteractionKey =
+  (typeof INTERACTION_KEYS)[keyof typeof INTERACTION_KEYS];
 
 export const SYMBOL_COLORS: Record<PlayerSymbol, "green" | "red"> = {
   O: "green",
