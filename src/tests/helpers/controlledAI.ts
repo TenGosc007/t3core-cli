@@ -1,6 +1,8 @@
 import type * as T3core from "t3core";
 import type { AIInput, AIProvider, AIStrategy, SessionSnapshot } from "t3core";
 
+import { vi } from "vitest";
+
 /**
  * An AI engine that answers only when a test calls `respond()`, so tests
  * decide when the AI moves relative to keys, timers and unmounts. Install it
@@ -106,6 +108,17 @@ export const controlledAI = {
   sessions: (): readonly WeakRef<Session>[] => sessions,
   /** Snapshot of the latest game session, while it is reachable. */
   latestSnapshot: () => sessions.at(-1)?.deref()?.getSnapshot(),
+  /**
+   * Waits until the latest game takes the user's move. The game screen
+   * shows "You: O" before its effect starts the game, so on a loaded test
+   * run a key pressed right away would find the game not started yet.
+   */
+  waitForUserTurn: () =>
+    vi.waitFor(() => {
+      if (!sessions.at(-1)?.deref()?.getSnapshot().canPlay) {
+        throw new Error("the game does not take moves yet");
+      }
+    }),
   reset: () => {
     pending.clear();
     sessions.length = 0;

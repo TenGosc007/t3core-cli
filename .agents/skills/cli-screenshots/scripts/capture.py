@@ -346,7 +346,7 @@ def ranked(wanted):
         s.choose("5×5")
         s.wait_for("/ Level")
         s.choose("🔥 Challenger")
-        play_to_lose(s, lambda: "wins" in s.text() or "Draw" in s.text())
+        play_to_lose(s, lambda: "play again" in s.text())
         s.wait_for("Summary", timeout=10)   # the summary replaces the board after 2.5 s
         if "ranked-summary" in wanted:
             s.save("ranked-summary")

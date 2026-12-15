@@ -36,6 +36,7 @@ const winTypedPvP = async () => {
   app = renderApp("/game", { showHistory: true });
   useSettingsStore.setState({ arrowNav: false });
   await waitForFrame("Select the number of the field (1-9)");
+  await controlledAI.waitForUserTurn();
   for (const field of ["1", "4", "2", "5", "3"]) await typeField(field);
   await waitForFrame("Player O wins!");
 };
@@ -117,6 +118,7 @@ describe("after a ranked game with typed input", () => {
     useSettingsStore.setState({ arrowNav: false });
     await app.press("1", KEYS.enter);
     await waitForFrame("Select the number of the field (1-49)");
+    await controlledAI.waitForUserTurn();
     for (const field of ["8", "9", "10", "11"]) {
       await typeField(field);
       await vi.waitFor(() => expect(controlledAI.pendingCount()).toBe(1));

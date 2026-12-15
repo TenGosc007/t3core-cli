@@ -15,7 +15,7 @@ t3core-cli [options]
 - `--arrowNav` — enable or disable arrow-key navigation (`true`/`false`). Without it, the saved **Use Arrow Keys** setting applies.
 - `--showHistory` — enable or disable the game history feature (`true`/`false`). Without it, the saved **Show Game History** setting applies.
 - `--mobile` — mobile mode, disables arrow-key navigation for the current run.
-- `--help` and `--version` — print the usage or the installed version and exit.
+- `--help` and `--version` — print the usage or the installed version and exit; each works only as the sole argument.
 
 Examples:
 
@@ -28,7 +28,7 @@ t3core-cli --mobile
 
 ## Settings
 
-The Settings screen has three toggles and two commands:
+The Settings screen has three toggles, two commands and **Back to Menu**:
 
 ![Settings screen with Clear records selected](img/settings.png)
 

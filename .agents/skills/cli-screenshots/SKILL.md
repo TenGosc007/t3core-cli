@@ -57,11 +57,11 @@ The window is 65 columns wide, like the existing images.
 | Scene | Screen | File in `docs/img/` |
 | --- | --- | --- |
 | `menu` | Home menu | `menuv2.png` |
+| `game-type` | Casual or Ranked | `game-type.png` |
 | `game-mode` | Casual game mode, Player vs AI selected | `game-mode.png` |
 | `who-starts` | Who starts, after Player vs AI, 3×3, Hard | `who-starts.png` |
 | `game` | A 3×3 game lost to the Hard AI, winning line highlighted | `gamev2.png` |
 | `history` | Move history of that game, an earlier position previewed | `history.png` |
-| `game-type` | Casual or Ranked | `game-type.png` |
 | `ranked-summary` | Summary of a 5×5 Challenger game lost to the AI | `ranked-summary.png` |
 | `ranked-records` | The Records view after that game, with example entries | `ranked-records.png` |
 | `records` | The Records screen, 7×7 Master, with example entries | `records.png` |
@@ -69,7 +69,8 @@ The window is 65 columns wide, like the existing images.
 | `promo` | Animation for the README: menu → a casual 7×7 game won against the Easy AI | `promo.gif` |
 
 Scenes in one group share one run of the command, in the order of
-`SCENE_GROUPS` in `capture.py`: `menu` to `history` are one casual session.
+`SCENE_GROUPS` in `capture.py`: `menu`, `game-type`, `game-mode`, `who-starts`,
+`game` and `history` are one casual session.
 The player never blocks the AI, so the AI wins every game, but the AI's
 moves vary: `game` and `history` show a different game on every run, and
 `--docs` always changes `gamev2.png` and `history.png`. Run again if the game

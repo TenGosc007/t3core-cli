@@ -7,7 +7,7 @@ Interactive Tic Tac Toe game for your terminal, powered by [t3core](https://gith
 > Looking for the game engine? See [t3core](https://github.com/TenGosc007/t3core).
 
 <p align="center">
-  <img src="docs/img/promo.gif" width="600" alt="From the home menu to a casual 7×7 game against the Easy AI, won with a diagonal line; the AI's last move is marked ‹ ›">
+  <img src="docs/img/promo.gif" width="600" alt="From the home menu to a casual 7×7 game won against the Easy AI; the AI's last move is marked ‹ ›">
 </p>
 <p align="center">
   From the menu to a win: a 7×7 game against the AI, with its last move marked <code>‹ ›</code>.
@@ -83,8 +83,8 @@ Continue with [Getting started](docs/getting-started.md) for the full walkthroug
   fields on the board (`9`, `25`, `49` or `225`).
 - `h` shows or hides move history (when Show Game History is enabled; never
   in ranked games), and `i` shows or hides game info. With typed input, type
-  the letter and press `Enter` during a game; after it, the letter alone
-  works.
+  the letter and press `Enter` during a game or while move history is open;
+  otherwise, after a game, the letter alone works.
 - `q` or `Esc` returns to the previous screen; in a running ranked game it
   asks whether to give up, and `q` on the home screen asks whether to quit.
 - After a ranked game, `←` and `→` (or `1`, `2` and `3`) switch between the

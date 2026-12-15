@@ -50,6 +50,7 @@ const openCasual15x15 = async () => {
   await waitForFrame("Who Starts");
   await app.press(KEYS.enter);
   await waitForFrame("You: O");
+  await controlledAI.waitForUserTurn();
 };
 
 /** Ranked 15×15 Challenger, from the level screen. */
@@ -61,6 +62,7 @@ const openRanked15x15 = async () => {
   await waitForFrame("🏆 Ranked / 15×15 / Level");
   await app.press(KEYS.enter);
   await waitForFrame("🏆 Ranked · 15×15 · 🔥 Challenger");
+  await controlledAI.waitForUserTurn();
 };
 
 /** The user completes the middle row while the AI fills the top one. */
