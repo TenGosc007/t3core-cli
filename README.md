@@ -6,8 +6,12 @@ Interactive Tic Tac Toe game for your terminal, powered by [t3core](https://gith
 
 > Looking for the game engine? See [t3core](https://github.com/TenGosc007/t3core).
 
-![Menu](docs/img/menuv2.png)
-![Game](docs/img/gamev2.png)
+<p align="center">
+  <img src="docs/img/promo.gif" width="600" alt="From the home menu to a casual 7×7 game against the Easy AI, won with a diagonal line; the AI's last move is marked ‹ ›">
+</p>
+<p align="center">
+  From the menu to a win: a 7×7 game against the AI, with its last move marked <code>‹ ›</code>.
+</p>
 
 ## Key features
 

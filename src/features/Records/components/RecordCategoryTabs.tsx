@@ -1,7 +1,6 @@
 import type { RankedLevel } from "@/features/Game/engine/types";
 
 import { Box, Text } from "ink";
-import { Fragment } from "react";
 
 import { RECORD_CATEGORIES } from "../constants/recordCategories";
 
@@ -17,20 +16,19 @@ type Props = {
  * the shown one is in brackets.
  */
 export const RecordCategoryTabs = ({ index, levelIcons }: Props) => (
-  <Box flexWrap="wrap">
+  // Spaces, not separators, between the tables, so a narrow window wraps the
+  // row without starting a line with a separator.
+  <Box flexWrap="wrap" columnGap={2}>
     {RECORD_CATEGORIES.map((category, i) => {
       const label = `${i + 1} ${category.boardLabel} ${levelIcons[category.level]}`;
-      return (
-        <Fragment key={category.key}>
-          {i > 0 && <Text dimColor> · </Text>}
-          {i === index ? (
-            <Text bold color="cyan">
-              [ {label} ]
-            </Text>
-          ) : (
-            <Text dimColor>{label}</Text>
-          )}
-        </Fragment>
+      return i === index ? (
+        <Text key={category.key} bold color="cyan">
+          [ {label} ]
+        </Text>
+      ) : (
+        <Text key={category.key} dimColor>
+          {label}
+        </Text>
       );
     })}
   </Box>

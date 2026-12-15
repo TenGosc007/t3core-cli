@@ -5,7 +5,9 @@ Usage: capture.py <app_dir> <home_dir> <out_dir> <scene> [<scene> ...]
 <app_dir> holds a built dist/ (index.js and its chunks). <home_dir> is a
 throwaway HOME, so the saved settings and records of the person running the
 script are never read or written. Each scene is a function below; several
-scenes can share one session. See ../SKILL.md for the scene list.
+scenes can share one session. A scene can also record frames for an
+animation; render.py joins them into a GIF. See ../SKILL.md for the scene
+list.
 """
 import fcntl
 import json
@@ -114,14 +116,17 @@ class Session:
             self.send(DOWN, wait=0.2)
         raise SystemExit(f"option {label!r} not found:\n{self.text()}")
 
-    def save(self, name):
+    def grid(self):
         rows = []
         for y in range(self.rows):
             line = self.screen.buffer[y]
             rows.append([[line[x].data, line[x].fg, line[x].bg, line[x].bold, line[x].reverse,
                           line[x].blink] for x in range(self.cols)])
+        return rows
+
+    def save(self, name):
         with open(os.path.join(OUT, f"{name}.json"), "w") as f:
-            json.dump(rows, f)
+            json.dump(self.grid(), f)
         print(f"saved {name}")
         print(self.text().rstrip())
 
@@ -151,6 +156,63 @@ class Session:
         if size < 3 or size * size != len(cells):
             return None, None, 0
         return cells, selected, size
+
+
+class Animation:
+    """Frames of one session for a GIF: `<name>.frames.json` lists each frame
+    file with how long it stays on screen."""
+
+    def __init__(self, session, name):
+        self.session, self.name, self.frames = session, name, []
+
+    def frame(self, ms):
+        index = len(self.frames)
+        file = f"{self.name}-{index:02d}"
+        with open(os.path.join(OUT, f"{file}.json"), "w") as f:
+            json.dump(self.session.grid(), f)
+        self.frames.append({"name": file, "ms": ms})
+
+    def save(self):
+        with open(os.path.join(OUT, f"{self.name}.frames.json"), "w") as f:
+            json.dump(self.frames, f)
+        print(f"saved {self.name} ({len(self.frames)} frames)")
+        print(self.session.text().rstrip())
+
+
+def config_folder():
+    """The folder of config.json and rankings.json under the throwaway HOME."""
+    if sys.platform == "darwin":
+        return os.path.join(HOME, "Library", "Preferences", "t3core-cli-nodejs")
+    return os.path.join(HOME, ".config", "t3core-cli-nodejs")
+
+
+def record(name, score, moves, seconds, date):
+    return {"name": name, "score": score, "scoreVersion": 1, "moves": moves,
+            "playerTimeMs": seconds * 1000, "gameTimeMs": seconds * 1500,
+            "date": f"{date}T12:00:00.000Z"}
+
+
+# Example records, clearly not real results, for the screens that show tables.
+SAMPLE_RECORDS = {
+    "four-in-row-5x5/challenger-v1": [
+        record("Ola", 812, 4, 21, "2026-12-01"), record("Kuba", 744, 5, 18, "2026-12-03"),
+        record("Ania", 690, 5, 26, "2026-12-07"), record("Tomek", 615, 6, 24, "2026-12-09"),
+        record("Marta", 532, 7, 30, "2026-12-12"),
+    ],
+    "five-in-row-7x7/master-v1": [
+        record("Kuba", 701, 6, 34, "2026-11-28"), record("Ola", 655, 6, 41, "2026-12-02"),
+        record("Marta", 598, 7, 39, "2026-12-05"), record("Ania", 547, 8, 44, "2026-12-08"),
+        record("Tomek", 437, 9, 54, "2026-12-11"), record("Ewa", 402, 10, 58, "2026-12-13"),
+    ],
+}
+
+
+def seed_records():
+    """Writes the example records before a session starts; the app reads them at startup."""
+    os.makedirs(config_folder(), exist_ok=True)
+    data = {"schemaVersion": 1, "lastName": "", "tables": SAMPLE_RECORDS}
+    with open(os.path.join(config_folder(), "rankings.json"), "w") as f:
+        json.dump(data, f, indent="\t")
 
 
 def lines_of(size, length):
@@ -197,8 +259,17 @@ def stones(s):
     return -1 if cells is None else sum(v in "XO" for v in cells)
 
 
-def play_to_lose(s, finished):
-    """Play O against the AI until `finished()` is true; O moves first."""
+def winning_move(cells, size):
+    """A free field on the line the player is closest to completing, which the
+    AI has not entered; the Easy AI misses threats, so the player wins."""
+    windows = [w for w in lines_of(size, WIN_LENGTH[size]) if not any(cells[j] == "X" for j in w)]
+    best = max(windows, key=lambda w: (sum(cells[j] == "O" for j in w), -abs(w[0] // size - size // 2)))
+    free = [j for j in best if cells[j] not in "XO"]
+    return min(free, key=lambda j: abs(j % size - size // 2))
+
+
+def play(s, finished, choose_move, after_move=None):
+    """Play O against the AI with `choose_move` until `finished()` is true."""
     for _ in range(120):
         if finished():
             return
@@ -207,10 +278,17 @@ def play_to_lose(s, finished):
             s.pump(0.2)  # the board is not drawn yet, or it is the AI's turn
             continue
         before = stones(s)
-        s.send(*path(selected, losing_move(cells, size), size), ENTER, wait=0.2)
+        s.send(*path(selected, choose_move(cells, size), size), ENTER, wait=0.2)
         # Wait for the AI's reply (two more stones) or the end of the game.
         s.wait_for(lambda: finished() or stones(s) >= before + 2, timeout=30)
+        if after_move:
+            after_move()
     raise SystemExit("game did not end:\n" + s.text())
+
+
+def play_to_lose(s, finished):
+    """Play O against the AI until `finished()` is true; O moves first."""
+    play(s, finished, losing_move)
 
 
 # -- scenes ----------------------------------------------------------------
@@ -256,7 +334,8 @@ def casual(wanted):
 
 
 def ranked(wanted):
-    """Home → Ranked → 5×5 → Challenger → a lost game → the summary."""
+    """Home → Ranked → 5×5 → Challenger → a lost game → the summary → the records."""
+    seed_records()
     s = Session(65, 44, "--arrowNav=true")
     try:
         s.wait_for("New Game")
@@ -269,14 +348,82 @@ def ranked(wanted):
         s.choose("🔥 Challenger")
         play_to_lose(s, lambda: "wins" in s.text() or "Draw" in s.text())
         s.wait_for("Summary", timeout=10)   # the summary replaces the board after 2.5 s
-        s.save("ranked-summary")
+        if "ranked-summary" in wanted:
+            s.save("ranked-summary")
+        if "ranked-records" in wanted:
+            s.send(RIGHT, wait=0.6)
+            s.wait_for("[ Records ]")
+            s.save("ranked-records")
+    finally:
+        s.close()
+
+
+def screens(wanted):
+    """Home → Records (7×7 Master, example entries) → back → Settings."""
+    seed_records()
+    s = Session(65, 30, "--arrowNav=true")
+    try:
+        s.wait_for("New Game")
+        if "records" in wanted:
+            s.choose("Records")
+            s.wait_for("Records · 7×7")
+            s.save("records")
+            s.send(ESC, wait=0.8)
+            s.wait_for("New Game")
+        if "settings" in wanted:
+            s.choose("Settings")
+            s.wait_for("Clear records")
+            s.choose("Clear records", confirm=False)
+            s.save("settings")
+    finally:
+        s.close()
+
+
+def promo(wanted):
+    """The README animation: Home → Casual → Player vs AI → 7×7 → Easy → You
+    → a game the player wins, with the AI's last move marked."""
+    s = Session(65, 36, "--arrowNav=true")
+    gif = Animation(s, "promo")
+    try:
+        s.wait_for("New Game")
+        gif.frame(1400)
+        s.send(ENTER)
+        s.wait_for("Game Type")
+        gif.frame(1000)
+        s.choose("🎮 Casual")
+        s.wait_for("Game Mode")
+        s.choose("Player vs AI", confirm=False)
+        gif.frame(1000)
+        s.send(ENTER)
+        s.wait_for("/ Board")
+        s.choose("7×7", confirm=False)
+        gif.frame(1000)
+        s.send(ENTER)
+        s.wait_for("/ Difficulty")
+        s.choose("Easy", confirm=False)
+        gif.frame(900)
+        s.send(ENTER)
+        s.wait_for("Who Starts")
+        s.choose("You")
+        s.wait_for("You: O")
+        gif.frame(900)
+        won = lambda: "win!" in s.text() or "lose" in s.text() or "draw" in s.text()
+        # A frame after each AI reply; the winning move gets the last, longer one.
+        play(s, won, winning_move, after_move=lambda: None if won() else gif.frame(900))
+        if "win!" not in s.text():
+            raise SystemExit("the promo game was not won; run it again:\n" + s.text())
+        s.settle(0.8)
+        gif.frame(3500)
+        gif.save()
     finally:
         s.close()
 
 
 SCENE_GROUPS = [
     ({"menu", "game-type", "game-mode", "who-starts", "game", "history"}, casual),
-    ({"ranked-summary"}, ranked),
+    ({"ranked-summary", "ranked-records"}, ranked),
+    ({"records", "settings"}, screens),
+    ({"promo"}, promo),
 ]
 
 unknown = set(SCENES) - set().union(*(names for names, _ in SCENE_GROUPS))

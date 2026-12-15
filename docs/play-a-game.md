@@ -18,6 +18,8 @@ last choice.
 - **🏆 Ranked** — a timed game against the AI on a larger board; see
   [Ranked games](#ranked-games).
 
+![Game type screen with Casual selected](img/game-type.png)
+
 ## Game mode
 
 After **🎮 Casual**, choose the game mode:
@@ -100,7 +102,7 @@ again or `q` to go back; `h` and `i` work as single keys in both input modes,
 and the footer lists them, for example
 `Enter: play again · h: history · i: info · q: back`.
 
-![A won game against the AI](img/gamev2.png)
+![A 3×3 game lost to the Hard AI, its winning line highlighted](img/gamev2.png)
 
 Move history previews the selected position on the board:
 
@@ -139,6 +141,8 @@ game ends. It shows:
 - the moves you and the AI made;
 - how much of the board was filled.
 
+![Summary of a 5×5 Challenger game lost to the AI](img/ranked-summary.png)
+
 The result line stays under the summary. The line above it shows three views:
 `‹ Board · [ Summary ] · Records ›`. Once the summary is shown, `←` and `→`
 switch between them, with arrow-key navigation and with typed input:
@@ -146,6 +150,8 @@ switch between them, with arrow-key navigation and with typed input:
 - **Board** shows the final position with the winning line.
 - **Summary** shows the summary.
 - **Records** shows the top 10 of the board and level you just played.
+
+![Records view after a 5×5 Challenger game, with example entries](img/ranked-records.png)
 
 If your score makes the top 10, the summary asks for your name:
 `New #3! Name:`. It offers the name you entered last time.
@@ -205,6 +211,8 @@ To see every table, choose **Records** on the home screen:
 - Each entry shows the place, the name, the score, your moves, your time and
   the date. An empty table says `No records yet: win a ranked game`.
 - `q` or `Esc` returns to the home screen.
+
+![Records screen showing the 7×7 Master table, with example entries](img/records.png)
 
 **Clear records** in Settings deletes every table; see
 [Command-line options](command-line-options.md#settings).

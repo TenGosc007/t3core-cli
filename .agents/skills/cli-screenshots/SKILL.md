@@ -1,16 +1,19 @@
 ---
 name: cli-screenshots
-description: Generate or refresh the t3core-cli screenshots in docs/img/ by driving the built command in a pseudo-terminal and rendering the screens to PNG. Use before a release, when a screen, message or color shown in the documentation changes, or when asked to add, update or regenerate screenshots.
+description: Generate or refresh the t3core-cli screenshots and the README animation in docs/img/ by driving the built command in a pseudo-terminal and rendering the screens to PNG and GIF. Use before a release, when a screen, message or color shown in the documentation changes, or when asked to add, update or regenerate screenshots or the animation.
 ---
 
 # Generate screenshots
 
-The screenshots in [`docs/img/`](../../../docs/img/) are generated, not taken
-by hand. [`scripts/capture.py`](scripts/capture.py) runs the built command
-in a pseudo-terminal, presses keys and saves each screen as a grid of
-characters and colors (with [pyte](https://github.com/selectel/pyte)).
-[`scripts/render.py`](scripts/render.py) draws each grid as HTML and saves a
-PNG with headless Chrome. [`scripts/run.sh`](scripts/run.sh) runs both.
+The screenshots and the README animation in [`docs/img/`](../../../docs/img/)
+are generated, not taken by hand.
+- [`scripts/capture.py`](scripts/capture.py) runs the built command in a
+  pseudo-terminal, presses keys and saves each screen as a grid of
+  characters and colors (with [pyte](https://github.com/selectel/pyte)).
+- [`scripts/render.py`](scripts/render.py) draws each grid as HTML and saves
+  a PNG with headless Chrome. It joins the frames of an animation into a GIF
+  with [Pillow](https://python-pillow.org).
+- [`scripts/run.sh`](scripts/run.sh) runs both.
 
 ## 1. Run
 
@@ -30,7 +33,8 @@ the working tree, including uncommitted changes.
 The script:
 
 1. creates `.cache/screenshots-venv` with the pinned
-   [`requirements.txt`](scripts/requirements.txt) on the first run;
+   [`requirements.txt`](scripts/requirements.txt) on the first run, and
+   installs them again when that file changes;
 2. runs `yarn build` (skip with `--no-build`) and copies `dist/` to a
    temporary folder;
 3. with `--app-version`, replaces the version in that copy, so the frame
@@ -38,8 +42,9 @@ The script:
    it, the frame shows the `package.json` version;
 4. runs the command with a throwaway `HOME`, so your saved settings and
    records are neither shown nor changed;
-5. writes `<scene>.png`, `.html` and `.json` to `.cache/screenshots/`, and
-   the text of every saved screen to `capture.log` there;
+5. writes `<scene>.png`, `.html` and `.json` to `.cache/screenshots/` (an
+   animation: `<scene>.gif`, and one PNG per frame), and the text of every
+   saved screen to `capture.log` there;
 6. with `--docs`, copies the docs scenes to `docs/img/`.
 
 A full run takes about a minute. Pass scene names to capture only those,
@@ -56,8 +61,12 @@ The window is 65 columns wide, like the existing images.
 | `who-starts` | Who starts, after Player vs AI, 3×3, Hard | `who-starts.png` |
 | `game` | A 3×3 game lost to the Hard AI, winning line highlighted | `gamev2.png` |
 | `history` | Move history of that game, an earlier position previewed | `history.png` |
-| `game-type` | Casual or Ranked | not used |
-| `ranked-summary` | Summary of a 5×5 Challenger game lost to the AI | not used |
+| `game-type` | Casual or Ranked | `game-type.png` |
+| `ranked-summary` | Summary of a 5×5 Challenger game lost to the AI | `ranked-summary.png` |
+| `ranked-records` | The Records view after that game, with example entries | `ranked-records.png` |
+| `records` | The Records screen, 7×7 Master, with example entries | `records.png` |
+| `settings` | Settings with Clear records selected | `settings.png` |
+| `promo` | Animation for the README: menu → a casual 7×7 game won against the Easy AI | `promo.gif` |
 
 Scenes in one group share one run of the command, in the order of
 `SCENE_GROUPS` in `capture.py`: `menu` to `history` are one casual session.
@@ -66,6 +75,17 @@ moves vary: `game` and `history` show a different game on every run, and
 `--docs` always changes `gamev2.png` and `history.png`. Run again if the game
 looks poor, with the same `--app-version`, for example
 `run.sh --app-version 3.0.0 --no-build --docs game history`.
+
+- **`promo`:** the player wins against the Easy AI, which misses threats. A
+  run that does not end in a win stops with an error; run the scene again.
+  The animation renders at twice the resolution, and the README shows it
+  at a width of 600, so it stays sharp. Keep it short: about a dozen frames
+  and 250 KB.
+- **Example records:** `ranked-records` and `records` write example tables
+  (`SAMPLE_RECORDS` in `capture.py`) to `rankings.json` in the throwaway
+  `HOME` before the command starts. The names make it clear they are
+  examples, not real results. The name prompt is not captured: a scene
+  cannot beat the Challenger or Master AI reliably.
 
 The file names in `docs/img/` are kept, because the README, the guides and
 published release notes link to them; `DOCS_FILES` in `run.sh` maps scenes
@@ -78,7 +98,9 @@ Open every PNG before copying it to the documentation, and check:
 - the version in the bottom-right corner of the frame;
 - that the breadcrumb at the top is complete, without a trailing `…`;
 - that the screen matches the text around the image in the guide;
-- emoji and the `‹ ›` marker sit in their columns.
+- emoji and the `‹ ›` marker sit in their columns;
+- for the animation, the frames `promo-NN.png` in `.cache/screenshots/` and
+  the size of `promo.gif`.
 
 Images in a GitHub release note must link to the release tag, not `main`, for
 example `https://raw.githubusercontent.com/TenGosc007/t3core-cli/v3.0.0/docs/img/menuv2.png`.
@@ -98,6 +120,12 @@ Otherwise the next refresh replaces the screenshots of older releases.
 - For a new scene, add a function and its names to `SCENE_GROUPS`, give it a
   `Session(columns, rows, *flags)`, and add it to the table above. A 15×15
   board needs at least 97 columns and about 47 rows.
+- For an animation, create `Animation(session, "<scene>")`, call
+  `frame(ms)` for every frame with how long it stays on screen, then
+  `save()`. `play(s, finished, choose_move, after_move)` plays any
+  strategy; `winning_move` plays for a win.
+- `seed_records()` writes the example records; call it before the
+  `Session` starts, because the command reads them at startup.
 - For a new docs image, add the scene to `DOCS_FILES` in `run.sh` and the
   image to the guide.
 - `render.py` stops on a color that is not in `PALETTE`; add it there.

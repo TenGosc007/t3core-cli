@@ -3,7 +3,10 @@
 Usage: render.py <out_dir> <name> [<name> ...]
 
 Reads <out_dir>/<name>.json written by capture.py and writes <name>.html and
-<name>.png next to it. CHROME overrides the browser path.
+<name>.png next to it. For an animation, capture.py writes
+<name>.frames.json instead; its frames are rendered at one size, at twice
+the resolution, and joined into <name>.gif with Pillow. CHROME overrides the
+browser path.
 """
 import html
 import json
@@ -63,6 +66,47 @@ def cell_html(cell, wide):
     return f'<span style="{";".join(style)}">{html.escape(data) if data.strip() else "&nbsp;"}</span>'
 
 
+def pad(rows, width, height):
+    """Rows cut or filled to `width` cells and `height` lines, so frames match."""
+    blank = ["", "default", "default", False, False, False]
+    out = [(r + [[" "] + blank[1:]] * width)[:width] for r in rows]
+    return out + [[[" "] + blank[1:]] * width for _ in range(height - len(out))]
+
+
+def screenshot(doc, name, w, h, scale=1):
+    html_path = os.path.join(OUT, f"{name}.html")
+    with open(html_path, "w") as f:
+        f.write(doc)
+    png = os.path.join(OUT, f"{name}.png")
+    subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars",
+                    f"--force-device-scale-factor={scale}", f"--window-size={w},{h}",
+                    f"--screenshot={png}", "file://" + html_path],
+                   check=True, capture_output=True)
+    return png
+
+
+def gif(name, frames):
+    from PIL import Image  # only animations need Pillow
+
+    grids = []
+    for frame in frames:
+        with open(os.path.join(OUT, f"{frame['name']}.json")) as f:
+            grids.append(trim(json.load(f)))
+    width = max(w for _, w in grids)
+    height = max(len(rows) for rows, _ in grids)
+    images = []
+    for frame, (rows, _) in zip(frames, grids):
+        doc, w, h = page(pad(rows, width, height), width)
+        png = screenshot(doc, frame["name"], w, h, scale=2)
+        image = Image.open(png).convert("RGB")
+        images.append(image.quantize(colors=128, dither=Image.Dither.NONE))
+    path = os.path.join(OUT, f"{name}.gif")
+    images[0].save(path, save_all=True, append_images=images[1:], loop=0, optimize=True,
+                   duration=[frame["ms"] for frame in frames], disposal=1)
+    print(f"{name}.gif {images[0].width}x{images[0].height}, {len(images)} frames, "
+          f"{os.path.getsize(path) // 1024} KB")
+
+
 def page(rows, width):
     lines = []
     for row in rows:
@@ -86,14 +130,13 @@ html,body{{margin:0;background:{BG};}}
 
 
 for name in NAMES:
+    frames_file = os.path.join(OUT, f"{name}.frames.json")
+    if os.path.exists(frames_file):
+        with open(frames_file) as f:
+            gif(name, json.load(f))
+        continue
     with open(os.path.join(OUT, f"{name}.json")) as f:
         rows, width = trim(json.load(f))
     doc, w, h = page(rows, width)
-    html_path = os.path.join(OUT, f"{name}.html")
-    with open(html_path, "w") as f:
-        f.write(doc)
-    png = os.path.join(OUT, f"{name}.png")
-    subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars",
-                    f"--window-size={w},{h}", f"--screenshot={png}", "file://" + html_path],
-                   check=True, capture_output=True)
+    screenshot(doc, name, w, h)
     print(f"{name}.png {w}x{h}")

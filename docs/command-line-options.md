@@ -30,6 +30,8 @@ t3core-cli --mobile
 
 The Settings screen has three toggles and two commands:
 
+![Settings screen with Clear records selected](img/settings.png)
+
 | Setting | Flag | Default | Effect |
 | --- | --- | --- | --- |
 | **Sound** | `--sound` | on | Rings the terminal bell on screen changes, moves and rejected input. |
