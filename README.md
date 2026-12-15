@@ -23,8 +23,8 @@ Interactive Tic Tac Toe game for your terminal, powered by [t3core](https://gith
 - **Keyboard control**: field numbers, or optional arrow-key navigation in
   interactive terminals.
 - **Move history**: board preview and rollback to an earlier position (opt-in).
-- **Styled board**: colored symbols, the winning line highlighted, and an
-  optional game info panel.
+- **Styled board**: colored symbols, the winning line highlighted, the AI's
+  latest move marked with `‹ ›`, and an optional game info panel.
 - **Settings**: sound, navigation and history toggles with reset to
   defaults; flags override them for a single run.
 - **Menus and prompts**: home menu, settings and About screens, play-again

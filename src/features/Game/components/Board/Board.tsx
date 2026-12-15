@@ -17,6 +17,8 @@ type BoardProps = {
   winningLines?: WinningLines;
   /** False in history mode: the selection keeps only its brackets. */
   highlightSelection?: boolean;
+  /** The cell of the AI's latest move, marked with `‹ ›`; see `getLastAIMove`. */
+  lastAIMove?: number | null;
   dimColor?: boolean;
 };
 
@@ -26,12 +28,20 @@ export const Board = ({
   selectedCell,
   winningLines,
   highlightSelection,
+  lastAIMove = null,
   dimColor,
 }: BoardProps) => {
   const grid = useMemo(
     () =>
-      toGrid(board, columns, selectedCell, winningLines, highlightSelection),
-    [board, columns, selectedCell, winningLines, highlightSelection],
+      toGrid(
+        board,
+        columns,
+        selectedCell,
+        winningLines,
+        highlightSelection,
+        lastAIMove,
+      ),
+    [board, columns, selectedCell, winningLines, highlightSelection, lastAIMove],
   );
   const labelWidth = getCellLabelWidth(board.length);
 

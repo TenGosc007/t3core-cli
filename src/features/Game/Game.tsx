@@ -13,6 +13,7 @@ import { Board } from "./components/Board";
 import {
   getBoardHeight,
   getDisplayedBoard,
+  getLastAIMove,
   getSelectedCell,
   getWinningLines,
 } from "./components/Board/boardAdapter";
@@ -80,6 +81,7 @@ export const Game = ({
             selectedCell={getSelectedCell(gameState, ui.selectedCell)}
             winningLines={getWinningLines(gameState, board)}
             highlightSelection={!ui.historyMode}
+            lastAIMove={getLastAIMove(gameState, board)}
             dimColor={ui.historyMode || isAIThinking}
           />
         ) : (

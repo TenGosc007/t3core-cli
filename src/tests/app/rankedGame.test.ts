@@ -63,6 +63,16 @@ describe("a ranked game", () => {
     });
   });
 
+  it("marks the AI's latest move between ‹ ›", async () => {
+    await openRanked5x5Master();
+    await playAndAnswer();
+    // The AI answers in the first free cell.
+    expect(app.frame()).toContain("│‹ X›│");
+
+    await playAndAnswer(KEYS.right);
+    expect(app.frame()).toContain("│  X │‹ X›│");
+  });
+
   it("refuses move history, even when the setting is on", async () => {
     await openRanked5x5Master();
     await playAndAnswer();
