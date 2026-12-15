@@ -33,8 +33,8 @@ export { getHistoryBoard } from "./history";
 export { getRankedCategory } from "./rankedLevels";
 
 /**
- * A board's size, line length and draw rule, before any game exists; the
- * board screen uses it to check that the board fits the terminal.
+ * A board's size, line length and draw rule, before any game exists. The
+ * board and game screens use it to check that the board fits the terminal.
  */
 export const getVariantDescriptor = (variant: CliVariant): VariantDescriptor => {
   const descriptor = TicTacToe.getVariants().find((item) => item.id === variant);

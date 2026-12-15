@@ -1,7 +1,10 @@
 /** How long the finished board stays before the summary replaces it. */
 export const SUMMARY_DELAY_MS = 2500;
 
-/** Enter starts a new ranked game only this long after the summary appears. */
+/**
+ * Enter starts a new ranked game only this long after the summary appears or
+ * the name prompt is answered.
+ */
 export const PLAY_AGAIN_LOCK_MS = 1000;
 
 /**

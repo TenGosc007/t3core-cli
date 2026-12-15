@@ -95,6 +95,7 @@ guide to the documentation index and images to `docs/img/`.
 | [`fallow`](.agents/skills/fallow/SKILL.md) | Investigate code health, unused code, duplication, and import cycles with the pinned Fallow version. |
 | [`pr-description`](.agents/skills/pr-description/SKILL.md) | Draft an English Conventional Commit title and PR description from the current branch and the PR template. |
 | [`cli-docs`](.agents/skills/cli-docs/SKILL.md) | Write or update documentation for a change, or audit the README, guides and help text against the code. |
+| [`cli-screenshots`](.agents/skills/cli-screenshots/SKILL.md) | Generate or refresh the screenshots in `docs/img/` from the built command, for example before a release. |
 | [`cli-perf`](.agents/skills/cli-perf/SKILL.md) | Check the package size limits, find which bundled package grew, and measure startup time and rendering on large boards. |
 | [`cli-leaks-and-races`](.agents/skills/cli-leaks-and-races/SKILL.md) | Review a change for games and timers that outlive the screen, stale asynchronous results and extra renders. |
 | [`repo-structure`](.agents/skills/repo-structure/SKILL.md) | Audit or align the repository layout, README, docs index and community files with the standard shared with t3core. |
@@ -253,7 +254,7 @@ which documents each kind of change touches.
 
 Tests protect behavior that players rely on; keep each behavior asserted in
 one place. Vitest tests live in [`src/tests`](src/tests) and mirror `src/`
-(components, features, hooks, navigation, services, utils), with shared
+(components, features, hooks, navigation, screens, services, utils), with shared
 helpers in `src/tests/helpers` and console output silenced in
 [`src/tests/setup.ts`](src/tests/setup.ts).
 
@@ -266,7 +267,10 @@ helpers in `src/tests/helpers` and console output silenced in
   not through t3core internals.
 - Test settings through `useSettingsStore` with the settings repository
   mocked by `vi.mock`, and the repository itself with a temporary home
-  folder; never write to the user's real settings file.
+  folder; never write to the user's real settings file. Records are kept in
+  memory: the test setup replaces the rankings repository with
+  `memoryRankings` for every test, so no test writes the real
+  `rankings.json`.
 - Control timing with fake timers or deferred promises, never with sleeps.
 - Test behavior that spans screens, keys and AI timing in the running app,
   with `renderApp` and `controlledAI`, as the tests in

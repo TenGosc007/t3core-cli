@@ -13,7 +13,7 @@ and verification.
 ```mermaid
 flowchart LR
     Bin[index.ts] -->|sets NODE_ENV, dynamic import| Main[src/main.tsx]
-    Main --> Init[appInit: load settings, apply flags]
+    Main --> Init[appInit: load settings and records, apply flags]
     Main --> App[App: Layout + MemoryRouter]
     App --> Screens[screens]
 ```
@@ -28,7 +28,7 @@ flowchart LR
    `StrictMode`.
    StrictMode checks run only in the development build that `yarn start`
    and `yarn dev` select.
-3. `appInit` loads saved settings, then applies CLI flags
+3. `appInit` loads saved settings and records, then applies CLI flags
    ([`utils/cli.ts`](src/utils/cli.ts), a small parser over `process.argv`) to
    the settings store.
 4. [`App`](src/App.tsx) wraps a `MemoryRouter` in the shared `Layout`. The
@@ -45,7 +45,7 @@ flowchart LR
 | [`src/utils`](src/utils) | CLI flag parsing, startup, app version, shared arrow-key helpers, the zod entry point. | Pure helpers and startup only. |
 | [`src/navigation`](src/navigation) | Route paths, typed navigation with route state, `--screen` resolution, game setup flow, validation of route state. | The only place that wraps the router's `useNavigate`; ESLint rejects importing it from `react-router` elsewhere. |
 | [`src/screens`](src/screens) | One component per route. Composes features, footers and shared hooks. | Thin: no game rules, persistence or input parsing. |
-| [`src/features/<Feature>`](src/features) | `Menu`, `GameType`, `GameMode`, `BoardVariant`, `Difficulty`, `FirstPlayer`, `RankedLevel`, `Settings`, `Game` and `Records`: feature views, options, input and navigation hooks, and zod input schemas. The setup features hold only options and navigation hooks and render the shared `OptionScreen`. `Records` scores a finished ranked game and renders its summary, the name prompt, the records table and the categories of the Records screen. | Features import each other only for shared types: the setup features, `Records` and `navigation` use the game config types and constants from `Game/engine`, and the settings service uses the `Settings` constants. Level labels stay in `RankedLevel`; the screens pass them to `Records`. |
+| [`src/features/<Feature>`](src/features) | `Menu`, `GameType`, `GameMode`, `BoardVariant`, `Difficulty`, `FirstPlayer`, `RankedLevel`, `Settings`, `Game` and `Records`: feature views, options, input and navigation hooks, and zod input schemas. The setup features hold only options and navigation hooks; their screens render the shared `OptionScreen`. `RankedLevel` also holds the level labels and icons. `Records` scores a finished ranked game and renders its summary, the name prompt, the records table and the categories of the Records screen. | Features import each other only for shared types: the setup features, `Records` and `navigation` use the game config types and constants from `Game/engine`, `RankedLevel` and `Records` name the records tables with its `getRankedCategory`, and the settings service uses the `Settings` constants. Level labels stay in `RankedLevel`; the screens pass them to `Records`. |
 | [`src/features/Game/engine`](src/features/Game/engine) | Adapter over a t3core session and derived history entries. | The only module that imports `t3core`. |
 | [`src/components`](src/components) | Shared Ink components: layout, header, footer, lists, option screens, text input. | Presentation and generic input; no feature state. |
 | [`src/hooks`](src/hooks) | Shared input hooks: going back, exit confirmation, option lists, delayed indicators, the terminal width. | Navigation and app services only. |
@@ -62,9 +62,11 @@ flowchart TD
     Screens --> Components[components]
     Screens --> Hooks[hooks]
     Screens --> Navigation[navigation]
+    Screens --> Services[services]
     Features --> Components
+    Features --> Hooks
     Features --> Navigation
-    Features --> Services[services]
+    Features --> Services
     Features --> Engine[features/Game/engine]
     Components --> Hooks
     Components --> Services
@@ -79,7 +81,7 @@ flowchart TD
 The two labeled edges carry only types and constants. Imports use the `@/`
 alias for `src/`. Keep terminal rendering and input in
 the UI layers, route game state changes through the engine adapter, and keep
-persistence in the settings repository.
+persistence in the settings and rankings repositories.
 
 ## Game engine adapter
 
@@ -212,7 +214,7 @@ active screen and these handlers:
 
 | Handler | Active when | Keys |
 | --- | --- | --- |
-| [`TextInput`](src/components/TextInput/TextInput.tsx) in [`Footer`](src/components/Footer/Footer.tsx) | Arrow-key navigation is off and no exit confirmation or give-up question is shown. | Typed text and `Enter`; zod schemas in each feature's `validation/`, or `createOptionInputSchema` on option screens, check submissions. |
+| [`TextInput`](src/components/TextInput/TextInput.tsx) in [`Footer`](src/components/Footer/Footer.tsx) | Arrow-key navigation is off, no exit, give-up or clear-records question is shown, and the game has not ended. | Typed text and `Enter`; zod schemas in each feature's `validation/`, or `createOptionInputSchema` on option screens, check submissions. |
 | Input hooks (`useMenuInput`, [`useOptionListInput`](src/hooks/useOptionListInput/useOptionListInput.ts), `useSettingsInput`, [`useArrowNavInput`](src/features/Game/hooks/useArrowNavInput/useArrowNavInput.ts)) | Arrow-key navigation is on. | Arrows and `Enter`; the game also uses `h` and `i`. |
 | [`useGoBack`](src/hooks/useGoBack/useGoBack.ts) | Screens that call it; on the game screen, except during a running ranked game and while a top-10 result waits for its name. Always in the narrow-terminal error, where every other game handler is inactive. | `q` and `Esc` navigate back. |
 | [`useForfeitConfirm`](src/features/Game/hooks/useForfeitConfirm/useForfeitConfirm.ts) | A running ranked game. | `q` and `Esc` ask to give up; `y`/`n` answer. While the question is open, `useArrowNavInput` is inactive and the footer shows the question instead of `TextInput`. |
@@ -294,8 +296,9 @@ when it is chosen, not while rendering.
   `SCORE_VERSION` stay in the file but are not shown. Saving reads the file
   again, inserts the entry with
   [`insertRecord`](src/services/rankings/records.ts) and writes it through
-  the same atomic write as the settings; a file that fails validation is
-  copied to `rankings.json.bak` first. `appInit` loads it into
+  the same atomic write as the settings; a file that is not valid JSON or
+  not a records file is copied to `rankings.json.bak` first, and a file of a
+  newer schema version is never replaced. `appInit` loads it into
   [`useRankingsStore`](src/services/rankings/useRankingsStore.ts); a failed
   write keeps the record for the current run. `clear` empties every table
   and keeps the last name; Settings calls it after a confirmation. The store
@@ -335,7 +338,7 @@ pack and install helpers in [`scripts/lib/package.mjs`](scripts/lib/package.mjs)
 ## Tests
 
 Vitest tests live in [`src/tests`](src/tests) and mirror `src/`
-(components, features, hooks, navigation, services, utils), with shared
+(components, features, hooks, navigation, screens, services, utils), with shared
 helpers in `src/tests/helpers` and console output silenced in
 [`src/tests/setup.ts`](src/tests/setup.ts). The `cli` Vitest project runs
 them; the `memory` project runs the leak checks in `src/tests/memory` with

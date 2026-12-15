@@ -26,7 +26,10 @@ import { useAIThinkingIndicator } from "./hooks/useAIThinkingIndicator";
 type GameProps = {
   gameState: GameSnapshot;
   ui: UIState;
-  /** Every setup choice, such as "🎮 Casual · Player vs AI · 7×7 · Normal". */
+  /**
+   * Every setup choice, such as
+   * "🎮 Casual · Player vs AI · 7×7 · Normal · You play O".
+   */
   setupLabel: string;
   /**
    * The view shown after a ranked game, once its summary appears; null

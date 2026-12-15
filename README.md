@@ -23,8 +23,9 @@ Interactive Tic Tac Toe game for your terminal, powered by [t3core](https://gith
 - **Keyboard control**: field numbers, or optional arrow-key navigation in
   interactive terminals.
 - **Move history**: board preview and rollback to an earlier position (opt-in).
-- **Styled board**: colored symbols, the winning line highlighted, the AI's
-  latest move marked with `‹ ›`, and an optional game info panel.
+- **Styled board**: colored symbols, dimmed field numbers, the winning line
+  highlighted, the AI's latest move marked with `‹ ›`, a line with every
+  setup choice and an optional game info panel.
 - **Settings**: sound, navigation and history toggles with reset to
   defaults, and clearing the records; flags override them for a single run.
 - **Menus and prompts**: home menu, records, settings and About screens,
@@ -75,9 +76,10 @@ Continue with [Getting started](docs/getting-started.md) for the full walkthroug
 
 - Arrow keys choose a field and `Enter` places the move. With arrow-key
   navigation disabled, enter a field number, from `1` up to the number of
-  fields on the board (`9`, `25` or `49`).
+  fields on the board (`9`, `25`, `49` or `225`).
 - `h` shows or hides move history (when Show Game History is enabled; never
-  in ranked games), and `i` shows or hides game info.
+  in ranked games), and `i` shows or hides game info. With typed input, type
+  the letter and press `Enter`.
 - `q` or `Esc` returns to the previous screen; in a running ranked game it
   asks whether to give up, and `q` on the home screen asks whether to quit.
 - After a ranked game, `←` and `→` switch between the board, the summary

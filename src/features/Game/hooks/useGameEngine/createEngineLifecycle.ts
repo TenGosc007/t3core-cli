@@ -10,9 +10,10 @@ export type EngineLifecycle = {
 
 /**
  * Binds an engine to a mounted view. In development, StrictMode unmounts and
- * remounts every effect once. Unmount therefore pauses the game and defers
- * disposal; an immediate remount cancels it and resumes the same game, while
- * a real unmount disposes the engine on the next tick.
+ * remounts every effect once. Unmount therefore stops the game, which pauses
+ * it outside Ranked, and defers disposal. An immediate remount cancels the
+ * disposal and resumes the same game; a real unmount disposes the engine on
+ * the next tick.
  */
 export const createEngineLifecycle = (
   engine: LifecycleEngine,

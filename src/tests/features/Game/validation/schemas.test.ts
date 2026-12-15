@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { getGameInputSchema } from "@/features/Game/validation/gameInputSchema";
 import { historyInputSchema } from "@/features/Game/validation/historyInputSchema";
+import { SETTINGS_OPTIONS } from "@/features/Settings/constants/settingsOptions";
 import { settingsInputSchema } from "@/features/Settings/validation/settingsInputSchema";
 
 describe("getGameInputSchema", () => {
@@ -81,7 +82,7 @@ describe("historyInputSchema", () => {
 
 describe("settingsInputSchema", () => {
   it("accepts numbers 1 to SETTINGS_OPTIONS.length", () => {
-    for (let i = 1; i <= 5; i++) {
+    for (let i = 1; i <= SETTINGS_OPTIONS.length; i++) {
       expect(settingsInputSchema.safeParse(i).success).toBe(true);
     }
   });
@@ -91,7 +92,6 @@ describe("settingsInputSchema", () => {
   });
 
   it("rejects number > options length", () => {
-    expect(settingsInputSchema.safeParse(6).success).toBe(true);
-    expect(settingsInputSchema.safeParse(7).success).toBe(false);
+    expect(settingsInputSchema.safeParse(SETTINGS_OPTIONS.length + 1).success).toBe(false);
   });
 });

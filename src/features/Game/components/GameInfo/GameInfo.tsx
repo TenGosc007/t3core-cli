@@ -9,7 +9,10 @@ import { getGameInfoText } from "./getGameInfoText";
 type GameInfoProps = {
   showInfo: boolean;
   variant: VariantDescriptor;
-  /** Every setup choice, such as "🎮 Casual · Player vs AI · 7×7 · Normal". */
+  /**
+   * Every setup choice, such as
+   * "🎮 Casual · Player vs AI · 7×7 · Normal · You play O".
+   */
   setupLabel: string;
 };
 

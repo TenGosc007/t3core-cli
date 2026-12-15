@@ -22,7 +22,10 @@ export type UIState = {
   historySelectedIndex: number;
   /** The question whether to give up a ranked game is open. */
   forfeitConfirming: boolean;
-  /** What replaces the board once a ranked game's summary appears. */
+  /**
+   * The view in the board's place once a ranked game's summary appears: the
+   * board, the summary or the records.
+   */
   afterGameView: AfterGameView;
 };
 

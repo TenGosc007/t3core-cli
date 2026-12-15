@@ -34,7 +34,8 @@ Then type option and field numbers and press `Enter`.
 ## The `h` key does not open the move history
 
 **Cause.** Move history is off by default, and it opens only after at least
-one move. In AI vs AI it opens once the game has ended.
+one move. In AI vs AI it opens once the game has ended. Ranked games never
+show history, even when it is enabled.
 
 **Fix.** Turn on **Show Game History** in Settings, or run
 `t3core-cli --showHistory=true`. See [Play a game](play-a-game.md#game).

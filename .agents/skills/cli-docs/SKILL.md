@@ -22,7 +22,7 @@ same change:
 | Node.js requirement or installation | `engines.node`, the README installation section and [Getting started](../../../docs/getting-started.md) |
 | A problem users can hit, or its fix | [Troubleshooting](../../../docs/troubleshooting.md) |
 | Module responsibility, dependency or data flow | [ARCHITECTURE.md](../../../ARCHITECTURE.md) |
-| Screens or visible output | Screenshots in `docs/img/` when they no longer match |
+| Screens or visible output | Screenshots in `docs/img/` when they no longer match; regenerate them with the [`cli-screenshots`](../cli-screenshots/SKILL.md) skill |
 
 Search for every statement about the changed behavior before editing, so the
 guides do not contradict each other:

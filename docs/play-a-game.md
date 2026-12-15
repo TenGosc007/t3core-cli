@@ -52,8 +52,7 @@ tall; in a smaller window the board does not fit in the frame. The game
 checks the width, in casual and ranked games alike:
 
 - In a narrower window the board screen refuses 15×15 with
-  `Terminal too narrow for 15×15: needs 97 columns, has 80.` Widen the window
-  or choose a smaller board.
+  `Terminal too narrow for 15×15: needs 97 columns, has 80. Widen the window or choose a smaller board.`
 - If the window narrows before the game screen opens, or before `Enter`
   starts the next game, the game does not start.
 - If the window narrows during a game, the game stops; a ranked game is not
@@ -71,7 +70,7 @@ Difficulty levels:
 
 Who starts: **You** (you play `O`), **AI** (the AI plays `O`, you play `X`) or
 **Random**. `O` always moves first. The line at the top of each setup screen
-shows the steps so far.
+shows your choices so far, followed by the current step.
 
 ![Who starts screen](img/who-starts.png)
 
@@ -88,11 +87,12 @@ whole line.
 - When arrow-key navigation is enabled (the default), use arrow keys to choose a field and `Enter` to confirm.
 - When it is disabled, enter a field number to place a move: `1`–`9` on 3×3, `1`–`25` on 5×5, `1`–`49` on 7×7 or `1`–`225` on 15×15. Fields are numbered row by row from the top left. In AI vs AI, the board only shows the game.
 - With arrow keys, the selection starts in the center of the board and wraps around at its edges.
-- In a game against the AI, including ranked games, the AI's latest move is marked with `‹ ›`, for example `‹ X›`, until it moves again. In AI vs AI the latest move is marked. The selection's brackets and the winning line take precedence on the same field, and a history preview shows no mark.
-- Press `h` to show or hide move history after at least one move (only when Show Game History is enabled, and never in a ranked game). In AI vs AI, history opens once the game has ended, and continuing from an earlier position lets the AI players play on from there.
+- Empty fields show their number dimmed, so `O` and `X` stand out; the selection stays bright yellow.
+- In a game against the AI, including ranked games, the AI's latest move is marked with `‹ ›`, for example `‹ X›` on 7×7, until it moves again. In AI vs AI the latest move is marked. The selection's brackets and the winning line take precedence on the same field, and a history preview shows no mark.
+- Press `h` to show or hide move history after at least one move; with typed input, type `h` and press `Enter` (only when Show Game History is enabled, and never in a ranked game). In AI vs AI, history opens once the game has ended, and continuing from an earlier position lets the AI players play on from there.
 - History opens on the current position. Use `↑`/`↓` (or type the entry number) to preview earlier positions, and `Enter` to continue the game from the selected one. `0` is the first listed position.
 - Rolling back removes the later moves. Against the AI, only positions where it is your turn are listed, and returning to one also removes the AI's reply.
-- Press `i` to show or hide game info: the rules of the current board.
+- Press `i` to show or hide game info: the rules of the current board. With typed input, type `i` and press `Enter`.
 - Press `q` or `Esc` to return to the previous setup screen. A running ranked game asks first; see [Ranked games](#ranked-games).
 
 When the game ends, the winning line is highlighted. Press `Enter` to play

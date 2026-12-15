@@ -13,7 +13,7 @@ import { OptionList, createOptionInputSchema } from "../OptionList";
 
 type Props<T extends ListOption> = {
   title: string;
-  /** Earlier steps of a multi-screen flow, shown as breadcrumbs. */
+  /** The choices made on earlier screens, shown as breadcrumbs before the title. */
   trail?: readonly string[];
   options: readonly T[];
   /** Option highlighted when the screen opens. */

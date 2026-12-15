@@ -109,8 +109,8 @@ const addEntry = (
 
 /**
  * Reads and writes `rankings.json`, next to the settings file. A file
- * written by a newer version is left as it is: `add` throws, and the store
- * keeps the record for the current run only.
+ * written by a newer version is left as it is: `add` and `clear` throw, and
+ * the store changes the records for the current run only.
  */
 export const createRankingsRepository = (
   environment: StorageEnvironment = currentEnvironment(),

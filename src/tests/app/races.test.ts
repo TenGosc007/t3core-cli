@@ -123,7 +123,8 @@ describe("leaving AI vs AI", () => {
   it("starts no AI move after the player leaves during the pause", async () => {
     await openAIvsAI();
     await app.press("q");
-    await vi.advanceTimersByTimeAsync(0); // The deferred disposal.
+    // The screen's deferred disposal; the game is already disposed.
+    await vi.advanceTimersByTimeAsync(0);
     await flush();
     const left = observe();
 
@@ -157,15 +158,16 @@ describe("giving up a ranked game while the AI is thinking", () => {
     fakeGameTimers();
   });
 
-  it("ignores the AI answer that arrives before the game is disposed", async () => {
+  it("ignores the AI answer that arrives after giving up", async () => {
     // Ranked 7×7 Challenger; the user's first move waits for the AI.
     app = renderApp("/level", { sound: true });
     await app.press(KEYS.enter);
     await app.press(KEYS.enter);
     expect(controlledAI.pendingCount()).toBe(1);
 
-    // A ranked game cannot pause, so leaving does not cancel the request by
-    // itself; the AI answers before the deferred disposal runs.
+    // A ranked game cannot pause, so leaving alone would not cancel the
+    // request. Giving up disposes the game at once, so the late answer
+    // changes nothing.
     await app.press("q", "y");
     const left = observe();
     controlledAI.respond();

@@ -48,6 +48,6 @@ export const getTooNarrowLines = (
       ];
 };
 
-/** The after-game Board view's notice while the window is too narrow. */
+/** Shown instead of a finished game's board while the window is too narrow. */
 export const getHiddenBoardNotice = (size: BoardSize) =>
   `Widen the terminal to ${getRequiredColumns(size)} columns to see the ${getBoardLabel(size)} board.`;

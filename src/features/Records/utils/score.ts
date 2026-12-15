@@ -14,9 +14,9 @@ const MAX_SCORE = 1000;
 
 /**
  * The score of a ranked win, up to 1000; null for a loss, a draw or a game
- * not played by the ranked rules. Half of it rewards winning in few moves
- * (`winLength / moves`), and the other half shrinks as the user's average
- * move time grows.
+ * not played by the ranked rules. Winning in few moves (`winLength / moves`)
+ * scales the whole score. Half of it is kept however slow the user is; the
+ * other half shrinks as the average move time grows.
  */
 export const getRankedScore = (summary: RankedSummary): number | null => {
   if (!summary.verified || summary.outcome !== "win") return null;

@@ -2,8 +2,9 @@
 export const MAX_RECORDS = 10;
 
 /**
- * Version of the score formula in `features/Records/score.ts`. A new formula
- * raises it: older entries stay in the file but no longer appear or count.
+ * Version of the score formula in `features/Records/utils/score.ts`. A new
+ * formula raises it: older entries stay in the file but no longer appear or
+ * count.
  */
 export const SCORE_VERSION = 1;
 
