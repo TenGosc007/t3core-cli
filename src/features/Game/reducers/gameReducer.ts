@@ -6,6 +6,11 @@ import { NO_SELECTION } from "../constants/gameConstants";
 
 export type Direction = "up" | "down" | "left" | "right";
 
+/** Views after a ranked game, in the order `←` and `→` move through them. */
+export const AFTER_GAME_VIEWS = ["board", "summary", "records"] as const;
+
+export type AfterGameView = (typeof AFTER_GAME_VIEWS)[number];
+
 /** Board size of the game, from its variant. */
 export type BoardDimensions = Pick<VariantDescriptor, "rows" | "columns">;
 
@@ -17,6 +22,8 @@ export type UIState = {
   historySelectedIndex: number;
   /** The question whether to give up a ranked game is open. */
   forfeitConfirming: boolean;
+  /** What replaces the board once a ranked game's summary appears. */
+  afterGameView: AfterGameView;
 };
 
 export type UIAction =
@@ -28,6 +35,7 @@ export type UIAction =
   | { type: "EXIT_HISTORY" }
   | { type: "SET_ERROR"; error: string | null }
   | { type: "SET_FORFEIT_CONFIRM"; confirming: boolean }
+  | { type: "SET_AFTER_GAME_VIEW"; view: AfterGameView }
   | { type: "RESET"; board: BoardDimensions };
 
 /** The center cell, where arrow-key navigation starts. */
@@ -41,6 +49,7 @@ export const createInitialUIState = (board: BoardDimensions): UIState => ({
   inputError: null,
   historySelectedIndex: 0,
   forfeitConfirming: false,
+  afterGameView: "summary",
 });
 
 // Moves the cursor one cell, wrapping around at the edges of the board.
@@ -121,6 +130,11 @@ export const uiReducer = (state: UIState, action: UIAction): UIState => {
       return state.forfeitConfirming === action.confirming
         ? state
         : { ...state, forfeitConfirming: action.confirming };
+
+    case "SET_AFTER_GAME_VIEW":
+      return state.afterGameView === action.view
+        ? state
+        : { ...state, afterGameView: action.view };
 
     case "RESET":
       return createInitialUIState(action.board);

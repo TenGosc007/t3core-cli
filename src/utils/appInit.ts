@@ -1,9 +1,11 @@
+import { useRankingsStore } from "@/services/rankings";
 import { useSettingsStore } from "@/services/settings";
 
 import { getCliFlags } from "./cli";
 
 export const appInit = () => {
   useSettingsStore.getState().load();
+  useRankingsStore.getState().load();
 
   const flags = getCliFlags();
   if (flags.sound !== undefined) {

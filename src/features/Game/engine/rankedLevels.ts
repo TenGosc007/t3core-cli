@@ -26,3 +26,18 @@ export const getRankedAI = (
   level === "challenger"
     ? { engine: "alphabeta", difficulty: "hard" }
     : { engine: "alphabeta", difficulty: "custom", custom: MASTER[variant] };
+
+/**
+ * Versioned level IDs for the records: a level whose AI changes gets a new
+ * version, and with it new tables, so results stay comparable.
+ */
+const LEVEL_IDS: Record<RankedLevel, string> = {
+  challenger: "challenger-v1",
+  master: "master-v1",
+};
+
+/** The records table of a board and level, such as "five-in-row-7x7/master-v1". */
+export const getRankedCategory = (
+  variant: RankedVariant,
+  level: RankedLevel,
+): string => `${variant}/${LEVEL_IDS[level]}`;

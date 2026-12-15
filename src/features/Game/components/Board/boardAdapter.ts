@@ -78,6 +78,13 @@ export const getCellLabelWidth = (cellCount: number): number =>
   String(cellCount).length;
 
 /**
+ * Lines the rendered board takes: a border above, below and between rows.
+ * Views that replace the board after a game keep this height, so the screen
+ * does not jump.
+ */
+export const getBoardHeight = (rows: number): number => rows * 2 + 1;
+
+/**
  * Pads a label to `width`: numbers align right, like a column of digits;
  * symbols sit in the middle, one space right of it when the width is even.
  */

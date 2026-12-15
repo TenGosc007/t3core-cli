@@ -45,11 +45,13 @@ flowchart LR
 | [`src/utils`](src/utils) | CLI flag parsing, startup, app version, shared arrow-key helpers, the zod entry point. | Pure helpers and startup only. |
 | [`src/navigation`](src/navigation) | Route paths, typed navigation with route state, `--screen` resolution, game setup flow, validation of route state. | The only place that wraps the router's `useNavigate`; ESLint rejects importing it from `react-router` elsewhere. |
 | [`src/screens`](src/screens) | One component per route. Composes features, footers and shared hooks. | Thin: no game rules, persistence or input parsing. |
-| [`src/features/<Feature>`](src/features) | `Menu`, `GameType`, `GameMode`, `BoardVariant`, `Difficulty`, `FirstPlayer`, `RankedLevel`, `Settings` and `Game`: feature views, options, input and navigation hooks, and zod input schemas. The setup features hold only options and navigation hooks and render the shared `OptionScreen`. | Features import each other only for shared types: the setup features and `navigation` use the game config types and constants from `Game/engine`, and the settings service uses the `Settings` constants. |
+| [`src/features/<Feature>`](src/features) | `Menu`, `GameType`, `GameMode`, `BoardVariant`, `Difficulty`, `FirstPlayer`, `RankedLevel`, `Settings`, `Game` and `Records`: feature views, options, input and navigation hooks, and zod input schemas. The setup features hold only options and navigation hooks and render the shared `OptionScreen`. `Records` scores a finished ranked game and renders its summary, the name prompt and the records table. | Features import each other only for shared types: the setup features, `Records` and `navigation` use the game config types and constants from `Game/engine`, and the settings service uses the `Settings` constants. |
 | [`src/features/Game/engine`](src/features/Game/engine) | Adapter over a t3core session and derived history entries. | The only module that imports `t3core`. |
 | [`src/components`](src/components) | Shared Ink components: layout, header, footer, lists, option screens, text input. | Presentation and generic input; no feature state. |
 | [`src/hooks`](src/hooks) | Shared input hooks: going back, exit confirmation, option lists, delayed indicators. | Navigation and app services only. |
 | [`src/services/settings`](src/services/settings) | Settings store (zustand), persistence repository (a JSON file) and the terminal bell. | The only module that reads or writes the settings file. |
+| [`src/services/rankings`](src/services/rankings) | Records store (zustand), persistence repository (`rankings.json`) and the top-10 rules. | The only module that reads or writes the records file. Tables are keyed by a category string, so it imports nothing from the game. |
+| [`src/services/storage`](src/services/storage) | The configuration folder, JSON reads and atomic writes shared by both repositories. | File access only. |
 | [`src/services/app`](src/services/app) | Exit confirmation state shared by the footer and the home menu. | No rendering. |
 
 ## Dependency direction
@@ -130,7 +132,7 @@ t3core `TicTacToe` session and exposes `GameEngine`: `subscribe`,
 flowchart LR
     Engine[useGameEngine] --> Store[useGameStore: useSyncExternalStore]
     Store --> VM[useGameViewModel]
-    UI[uiReducer: selection, info, history mode, input error] --> VM
+    UI[uiReducer: selection, info, history mode, input error, give-up question, after-game view] --> VM
     VM --> Commands[useGameCommands]
     Commands --> Engine
     VM --> View[Game view + GameFooter]
@@ -142,7 +144,8 @@ flowchart LR
   starts it on mount. On unmount it stops the game and defers `dispose()` by
   one tick, so StrictMode's immediate remount resumes the same game.
 - Game state comes only from the engine snapshot. UI-only state (selected
-  cell, info panel, history mode and selection, input error) lives in
+  cell, info panel, history mode and selection, input error, the give-up
+  question and the view after a ranked game) lives in
   [`uiReducer`](src/features/Game/reducers/gameReducer.ts).
 - [`useGameCommands`](src/features/Game/hooks/useGameViewModel/useGameCommands.ts)
   reads `engine.getSnapshot()` when a command runs, never a value captured by
@@ -151,6 +154,43 @@ flowchart LR
   [`getMoveError`](src/features/Game/validation/getMoveError.ts).
 - [`useAIThinkingIndicator`](src/features/Game/hooks/useAIThinkingIndicator.ts)
   shows the spinner only when an AI turn lasts longer than a short delay.
+
+### After a ranked game
+
+```mermaid
+flowchart LR
+    Snapshot[snapshot.rankedSummary] --> Result[useRankedResult: score, place, name prompt]
+    Store[useRankingsStore] --> Result
+    Result -->|save| Store
+    Result --> Gate[usePlayAgainGate]
+    Result --> View[RankedAfterGame in the Game view]
+    Gate -->|Enter| Restart[commands.restart]
+```
+
+- The adapter adds `rankedSummary` to the snapshot of a finished ranked
+  game, from t3core's `summarizeGame`: outcome, moves, times, board use, the
+  records category (board and versioned level, such as
+  `five-in-row-7x7/master-v1`) and whether the game ran by the ranked rules.
+  The snapshot reader keeps the same object while the moves stay the same,
+  so a snapshot published after the end, such as on dispose, does not
+  restart the work keyed by it.
+- [`useRankedResult`](src/features/Records/hooks/useRankedResult.ts) shows
+  the summary `SUMMARY_DELAY_MS` after the end, through `useShowAfterDelay`
+  keyed by the summary. It scores a win with
+  [`getRankedScore`](src/features/Records/utils/score.ts), finds its place
+  with `getRecordPosition` and asks for a name when the result makes the top
+  10. It saves from the prompt's submit handler, never from an effect, and at
+  most once per summary.
+- The screen passes the summary or the records to the `Game` view, which
+  shows them instead of the board in a box of the board's height
+  (`getBoardHeight`), so the frame does not move. The view tabs replace the
+  player prompt. `uiReducer` holds the shown view; `RESET` returns to the
+  summary.
+- [`usePlayAgainGate`](src/features/Records/hooks/usePlayAgainGate.ts) lets
+  `Enter` start a new game `PLAY_AGAIN_LOCK_MS` after the summary or the
+  name prompt, and only as a press after `PLAY_AGAIN_QUIET_MS` without
+  `Enter` or space. It reads a monotonic clock from
+  [`clock.ts`](src/features/Records/utils/clock.ts), which tests replace.
 
 ## Input handling
 
@@ -162,9 +202,12 @@ active screen and these handlers:
 | --- | --- | --- |
 | [`TextInput`](src/components/TextInput/TextInput.tsx) in [`Footer`](src/components/Footer/Footer.tsx) | Arrow-key navigation is off and no exit confirmation or give-up question is shown. | Typed text and `Enter`; zod schemas in each feature's `validation/`, or `createOptionInputSchema` on option screens, check submissions. |
 | Input hooks (`useMenuInput`, [`useOptionListInput`](src/hooks/useOptionListInput/useOptionListInput.ts), `useSettingsInput`, [`useArrowNavInput`](src/features/Game/hooks/useArrowNavInput/useArrowNavInput.ts)) | Arrow-key navigation is on. | Arrows and `Enter`; the game also uses `h` and `i`. |
-| [`useGoBack`](src/hooks/useGoBack/useGoBack.ts) | Screens that call it; on the game screen, except during a running ranked game. | `q` and `Esc` navigate back. |
+| [`useGoBack`](src/hooks/useGoBack/useGoBack.ts) | Screens that call it; on the game screen, except during a running ranked game and while a top-10 result waits for its name. | `q` and `Esc` navigate back. |
 | [`useForfeitConfirm`](src/features/Game/hooks/useForfeitConfirm/useForfeitConfirm.ts) | A running ranked game. | `q` and `Esc` ask to give up; `y`/`n` answer. While the question is open, `useArrowNavInput` is inactive and the footer shows the question instead of `TextInput`. |
 | [`useExitConfirm`](src/hooks/useExitConfirm/useExitConfirm.ts) (in `Footer`) | Every screen with a footer. | `q` on the home screen asks to quit; `y`/`n` answer. |
+| [`GameEndFooter`](src/features/Game/components/GameFooter/GameEndFooter.tsx) | The game has ended and history is closed, except while the name prompt is open. | `Enter` and space play again; after a ranked game through `usePlayAgainGate`. |
+| [`useAfterGameViewInput`](src/features/Game/hooks/useAfterGameViewInput/useAfterGameViewInput.ts) | A ranked game's summary is shown and the name prompt is not open; in both input modes. | `←` and `→` switch between the board, the summary and the records. |
+| [`RecordNamePrompt`](src/features/Records/components/RecordNamePrompt.tsx) (`TextInput` and its own `Esc` handler) | A top-10 result waits for its name. | Every key edits the name; `Enter` saves, `Esc` skips. `useGoBack`, `useArrowNavInput`, `useAfterGameViewInput` and `GameEndFooter` are inactive meanwhile. |
 
 Pure functions such as `handleArrowNavInput`, `shouldGoBack` and
 `handleExitInput` decide what a key does; hooks only connect them to Ink, so
@@ -227,6 +270,17 @@ when it is chosen, not while rendering.
   later toggle saves all current values, including those set by flags.
 - [`beep`](src/services/settings/beep.ts) writes the terminal bell when sound
   is enabled.
+- [`RankingsRepository`](src/services/rankings/RankingsRepository.ts) keeps
+  `rankings.json` next to the settings file: the last name entered and up to
+  10 entries per category, validated with zod. Entries of another
+  `SCORE_VERSION` stay in the file but are not shown. Saving reads the file
+  again, inserts the entry with
+  [`insertRecord`](src/services/rankings/records.ts) and writes it through
+  the same atomic write as the settings; a file that fails validation is
+  copied to `rankings.json.bak` first. `appInit` loads it into
+  [`useRankingsStore`](src/services/rankings/useRankingsStore.ts); a failed
+  write keeps the record for the current run. The test setup replaces the
+  repository with one in memory for every test.
 
 ## Build and package
 

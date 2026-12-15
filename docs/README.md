@@ -9,8 +9,8 @@ documented in the [t3core repository](https://github.com/TenGosc007/t3core/blob/
 
 ## Playing
 
-- [Play a game](play-a-game.md): casual and ranked games, game modes, boards, difficulty, who starts, board keys, move history and game info.
-- [Command-line options](command-line-options.md): flags, settings, and where the settings are saved.
+- [Play a game](play-a-game.md): casual and ranked games, the summary, score and records after a ranked game, game modes, boards, difficulty, who starts, board keys, move history and game info.
+- [Command-line options](command-line-options.md): flags, settings, and where the settings and records are saved.
 
 ## Upgrading
 

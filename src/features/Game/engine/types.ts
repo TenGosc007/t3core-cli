@@ -98,6 +98,35 @@ export type RankedGame = {
   readonly level: RankedLevel;
 };
 
+/**
+ * A finished ranked game, from the user's side. Times are in milliseconds
+ * and not rounded.
+ */
+export type RankedSummary = {
+  readonly outcome: "win" | "loss" | "draw";
+  readonly variant: RankedVariant;
+  readonly level: RankedLevel;
+  /**
+   * The records table of this board and level version, such as
+   * "five-in-row-7x7/master-v1"; a new level version starts a new table.
+   */
+  readonly category: string;
+  /** Cells in a row that win. */
+  readonly winLength: number;
+  readonly humanMoves: number;
+  readonly aiMoves: number;
+  readonly playerTimeMs: number;
+  readonly aiTimeMs: number;
+  readonly gameTimeMs: number;
+  readonly occupiedCells: number;
+  readonly totalCells: number;
+  /**
+   * The game ran with the ranked settings (no undo or pause, timing on, the
+   * user as O), so its result may be scored and recorded.
+   */
+  readonly verified: boolean;
+};
+
 export type GameConfig =
   | { mode: typeof GAME_MODE.pvp; variant: VariantId }
   | {
@@ -156,4 +185,9 @@ export type GameSnapshot = {
   readonly error: EngineError | null;
   /** Positions the game can return to; the last entry is the current one. */
   readonly history: readonly HistoryEntry[];
+  /**
+   * The summary of a finished ranked game, otherwise null. The same object
+   * for the rest of that game, so it can key work done once per game.
+   */
+  readonly rankedSummary: RankedSummary | null;
 };

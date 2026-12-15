@@ -63,6 +63,24 @@ terminal's settings.
 without opening the game, delete the settings file listed in
 [Command-line options](command-line-options.md#settings).
 
+## I want to clear my records
+
+**Cause.** Records are saved apart from the settings, so **Reset to default**
+keeps them.
+
+**Fix.** Quit the game and delete `rankings.json` from the folder listed in
+[Saved records](command-line-options.md#saved-records).
+
+## `Enter` does not start a new ranked game
+
+**Cause.** After a ranked game, `Enter` waits until the summary is shown,
+until a name for a top-10 result is saved or skipped, and one more second.
+Repeated or held presses are ignored, so an accidental press cannot start a
+game.
+
+**Fix.** Wait until the hint `Enter: play again` brightens, then press
+`Enter` once. See [After a ranked game](play-a-game.md#after-a-ranked-game).
+
 ## Report a bug
 
 Open a [bug report](https://github.com/TenGosc007/t3core-cli/issues/new?template=bug_report.yml)

@@ -22,6 +22,7 @@ const makeUi = (overrides: Partial<UIState> = {}): UIState => ({
   inputError: null,
   historySelectedIndex: 2,
   forfeitConfirming: false,
+  afterGameView: "summary",
   ...overrides,
 });
 

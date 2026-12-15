@@ -29,7 +29,19 @@ describe("gameReducer", () => {
       inputError: null,
       historySelectedIndex: 0,
       forfeitConfirming: false,
+      afterGameView: "summary",
     });
+  });
+
+  it("SET_AFTER_GAME_VIEW switches the view, and keeps the state when it is shown", () => {
+    const next = uiReducer(initial, { type: "SET_AFTER_GAME_VIEW", view: "records" });
+    expect(next.afterGameView).toBe("records");
+    expect(uiReducer(next, { type: "SET_AFTER_GAME_VIEW", view: "records" })).toBe(next);
+  });
+
+  it("RESET shows the summary first again", () => {
+    const state: UIState = { ...initial, afterGameView: "board" };
+    expect(uiReducer(state, { type: "RESET", board: BOARD_3X3 }).afterGameView).toBe("summary");
   });
 
   it("NAVIGATE moves selectedCell and clears error", () => {

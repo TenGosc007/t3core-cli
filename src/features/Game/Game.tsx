@@ -1,5 +1,6 @@
 import type { GameSnapshot } from "./engine/gameEngine";
-import type { UIState } from "./reducers/gameReducer";
+import type { AfterGameView, UIState } from "./reducers/gameReducer";
+import type { ReactNode } from "react";
 
 import { Box } from "ink";
 import { useMemo } from "react";
@@ -7,8 +8,10 @@ import { useMemo } from "react";
 import { Container } from "@/components/Container";
 import { useSettingsArrowNav } from "@/services/settings";
 
+import { AfterGameTabs } from "./components/AfterGameTabs";
 import { Board } from "./components/Board";
 import {
+  getBoardHeight,
   getDisplayedBoard,
   getSelectedCell,
   getWinningLines,
@@ -24,9 +27,22 @@ type GameProps = {
   ui: UIState;
   /** The ranked level, such as "🔥 Challenger"; null outside Ranked. */
   rankedLabel: string | null;
+  /**
+   * The view shown after a ranked game, once its summary appears; null
+   * shows the game as usual. The tabs then replace the player prompt.
+   */
+  afterGameView?: AfterGameView | null;
+  /** The summary or the records, shown instead of the board. */
+  afterGameContent?: ReactNode;
 };
 
-export const Game = ({ gameState, ui, rankedLabel }: GameProps) => {
+export const Game = ({
+  gameState,
+  ui,
+  rankedLabel,
+  afterGameView = null,
+  afterGameContent,
+}: GameProps) => {
   const arrowNav = useSettingsArrowNav();
   // Typed input selects an entry directly, so only arrow navigation previews.
   const previewIndex =
@@ -48,19 +64,34 @@ export const Game = ({ gameState, ui, rankedLabel }: GameProps) => {
       />
 
       <Container justifyContent="center" marginTop={1} paddingBottom={0}>
-        <PlayerPrompt
-          player={getPromptedPlayer(gameState, isAIThinking)}
-          roles={gameState}
-          isAIThinking={isAIThinking}
-        />
-        <Board
-          board={board}
-          columns={gameState.variant.columns}
-          selectedCell={getSelectedCell(gameState, ui.selectedCell)}
-          winningLines={getWinningLines(gameState, board)}
-          highlightSelection={!ui.historyMode}
-          dimColor={ui.historyMode || isAIThinking}
-        />
+        {afterGameView === null ? (
+          <PlayerPrompt
+            player={getPromptedPlayer(gameState, isAIThinking)}
+            roles={gameState}
+            isAIThinking={isAIThinking}
+          />
+        ) : (
+          <AfterGameTabs view={afterGameView} />
+        )}
+        {afterGameView === null || afterGameView === "board" ? (
+          <Board
+            board={board}
+            columns={gameState.variant.columns}
+            selectedCell={getSelectedCell(gameState, ui.selectedCell)}
+            winningLines={getWinningLines(gameState, board)}
+            highlightSelection={!ui.historyMode}
+            dimColor={ui.historyMode || isAIThinking}
+          />
+        ) : (
+          <Box
+            flexDirection="column"
+            justifyContent="center"
+            alignItems="center"
+            minHeight={getBoardHeight(gameState.variant.rows)}
+          >
+            {afterGameContent}
+          </Box>
+        )}
         <GameMessages
           gameStatus={gameState.gameStatus}
           roles={gameState}

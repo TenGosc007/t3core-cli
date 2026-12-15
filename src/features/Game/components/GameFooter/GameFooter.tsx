@@ -27,6 +27,12 @@ type GameFooterProps = {
   exitHint?: string;
   /** A yes/no question that replaces the hints and the field input. */
   question?: string | null;
+  /** After the game: replaces the default message, such as after Ranked. */
+  endMessage?: string;
+  /** After the game: false while a prompt owns Enter and space. */
+  isEndActive?: boolean;
+  /** After the game: whether Enter works yet; see `GameEndFooter`. */
+  isEndReady?: boolean;
   onSubmit: (value: string) => void;
   onRestart: () => void;
 };
@@ -40,15 +46,26 @@ export const GameFooter = ({
   canSelectFields = true,
   exitHint,
   question,
+  endMessage: customEndMessage,
+  isEndActive,
+  isEndReady,
   onSubmit,
   onRestart,
 }: GameFooterProps) => {
-  const endMessage = END_MESSAGES[phase];
+  const defaultEndMessage = END_MESSAGES[phase];
+  const endMessage = defaultEndMessage && (customEndMessage ?? defaultEndMessage);
 
   if (question) return <ConfirmQuestion question={question} />;
 
   if (endMessage && !isHistoryModeOn) {
-    return <GameEndFooter message={endMessage} onConfirm={onRestart} />;
+    return (
+      <GameEndFooter
+        message={endMessage}
+        onConfirm={onRestart}
+        isActive={isEndActive}
+        isReady={isEndReady}
+      />
+    );
   }
 
   const { hints, arrowNavHints } = getGameFooterHints(

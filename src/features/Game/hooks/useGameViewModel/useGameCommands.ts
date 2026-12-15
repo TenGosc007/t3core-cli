@@ -1,5 +1,10 @@
 import type { GameEngine } from "../../engine/gameEngine";
-import type { Direction, UIAction, UIState } from "../../reducers/gameReducer";
+import type {
+  AfterGameView,
+  Direction,
+  UIAction,
+  UIState,
+} from "../../reducers/gameReducer";
 import type { GameCommands } from "./types";
 import type { Dispatch } from "react";
 
@@ -57,6 +62,14 @@ export const useGameCommands = ({
     (confirming: boolean) => {
       beep();
       dispatch({ type: "SET_FORFEIT_CONFIRM", confirming });
+    },
+    [dispatch],
+  );
+
+  const setAfterGameView = useCallback(
+    (view: AfterGameView) => {
+      beep();
+      dispatch({ type: "SET_AFTER_GAME_VIEW", view });
     },
     [dispatch],
   );
@@ -132,6 +145,7 @@ export const useGameCommands = ({
     toggleInfo,
     toggleHistory,
     setForfeitConfirm,
+    setAfterGameView,
     restart,
   };
 };

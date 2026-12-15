@@ -3,6 +3,9 @@ import type {
   GameMode,
   GameSnapshot,
   RankedGame,
+  RankedLevel,
+  RankedSummary,
+  RankedVariant,
   PlayMoveResult,
   RestartResult,
   StartResult,
@@ -12,14 +15,15 @@ import type {
 import type {
   AIDifficulty,
   AivsAiOptions,
+  GameSummary,
   HumanOptions,
   SessionSnapshot,
 } from "t3core";
 
-import { TicTacToe } from "t3core";
+import { summarizeGame, TicTacToe } from "t3core";
 
 import { getHistoryEntries } from "./history";
-import { getRankedAI } from "./rankedLevels";
+import { getRankedAI, getRankedCategory } from "./rankedLevels";
 import { GAME_MODE, RANKED_MODE } from "./types";
 
 export * from "./types";
@@ -89,16 +93,60 @@ const toSessionOptions = (config: HumanConfig): HumanOptions => {
   }
 };
 
+/** A ranked game's board and level, which its summary reports. */
+type RankedContext = { variant: RankedVariant; level: RankedLevel };
+
 /** How the UI sees a game: its mode and, in Ranked, the level. */
 type SnapshotContext = {
   mode: GameMode;
   ranked: RankedGame | null;
+  rankedContext: RankedContext | null;
 };
 
 const toSnapshotContext = (config: GameConfig): SnapshotContext =>
   config.mode === RANKED_MODE
-    ? { mode: GAME_MODE.ai, ranked: { level: config.level } }
-    : { mode: config.mode, ranked: null };
+    ? {
+        mode: GAME_MODE.ai,
+        ranked: { level: config.level },
+        rankedContext: { variant: config.variant, level: config.level },
+      }
+    : { mode: config.mode, ranked: null, rankedContext: null };
+
+// The settings a ranked game must have run with to be scored; the adapter
+// sets them, so this only guards against a change elsewhere.
+const isRankedPlay = (summary: GameSummary): boolean =>
+  !summary.settings.undo &&
+  !summary.settings.pause &&
+  summary.settings.timing &&
+  summary.humanSymbol === "O" &&
+  summary.gameTimeMs !== null &&
+  summary.players.O.timeMs !== null &&
+  summary.players.X.timeMs !== null;
+
+/** The user's summary of a finished ranked game; null while it runs. */
+const toRankedSummary = (
+  { variant, level }: RankedContext,
+  session: SessionSnapshot,
+): RankedSummary | null => {
+  const summary = summarizeGame(session);
+  if (summary === null || summary.outcome === null) return null;
+  const { O: human, X: ai } = summary.players;
+  return {
+    outcome: summary.outcome,
+    variant,
+    level,
+    category: getRankedCategory(variant, level),
+    winLength: session.variant.winLength,
+    humanMoves: human.moves,
+    aiMoves: ai.moves,
+    playerTimeMs: human.timeMs ?? 0,
+    aiTimeMs: ai.timeMs ?? 0,
+    gameTimeMs: summary.gameTimeMs ?? 0,
+    occupiedCells: summary.board.occupiedCells,
+    totalCells: summary.board.totalCells,
+    verified: isRankedPlay(summary),
+  };
+};
 
 const toAivsAiOptions = ({
   variant,
@@ -116,6 +164,7 @@ const toAivsAiOptions = ({
 const toGameSnapshot = (
   { mode, ranked }: SnapshotContext,
   session: SessionSnapshot,
+  rankedSummary: RankedSummary | null,
 ): GameSnapshot => ({
   mode,
   ranked,
@@ -130,26 +179,37 @@ const toGameSnapshot = (
   moves: session.moves,
   error: session.error,
   history: getHistoryEntries(session),
+  rankedSummary,
 });
 
 type SnapshotSource = {
   getSnapshot: () => SessionSnapshot;
 };
 
-// Derives the UI snapshot once per session snapshot to keep it stable.
+// Derives the UI snapshot once per session snapshot to keep it stable. A
+// ranked summary is kept while the moves stay the same, so a snapshot
+// published after the end, such as on dispose, reports the same summary.
 const createSnapshotReader = (
   context: SnapshotContext,
   session: SnapshotSource,
 ) => {
+  const summarize = (next: SessionSnapshot, previous: GameSnapshot | null) => {
+    if (context.rankedContext === null) return null;
+    if (previous?.rankedSummary && previous.moves === next.moves) {
+      return previous.rankedSummary;
+    }
+    return toRankedSummary(context.rankedContext, next);
+  };
+
   let source = session.getSnapshot();
-  let snapshot = toGameSnapshot(context, source);
+  let snapshot = toGameSnapshot(context, source, summarize(source, null));
 
   return (): GameSnapshot => {
     const next = session.getSnapshot();
     if (next === source) return snapshot;
 
     source = next;
-    snapshot = toGameSnapshot(context, next);
+    snapshot = toGameSnapshot(context, next, summarize(next, snapshot));
     return snapshot;
   };
 };

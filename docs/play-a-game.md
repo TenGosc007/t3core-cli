@@ -100,8 +100,72 @@ The line at the top of the game shows the level, for example
   level screen; `n` continues the game. The game does not pause while the
   question is shown, and other keys, including `Enter`, do nothing until you
   answer.
-- When the game ends, `Enter` starts a new ranked game on the same board and
-  level, and `q` or `Esc` goes back without a question.
+- When the game ends, the result line appears under the board. A ranked
+  game always ends with a summary; see the next section.
+
+### After a ranked game
+
+Whatever the result, the summary replaces the board 2.5 seconds after the
+game ends. It shows:
+
+- the board and the level;
+- the score and its place in the records (see [Score](#score));
+- the game time, your time with the average per move, and the AI's time;
+- the moves you and the AI made;
+- how much of the board was filled.
+
+The result line stays under the summary. The line above it shows three views:
+`‹ Board · [ Summary ] · Records ›`. Once the summary is shown, `←` and `→`
+switch between them, with arrow-key navigation and with typed input:
+
+- **Board** shows the final position with the winning line.
+- **Summary** shows the summary.
+- **Records** shows the top 10 of the board and level you just played.
+
+If your score makes the top 10, the summary asks for your name:
+`New #3! Name:`. It offers the name you entered last time.
+
+- Type up to 12 characters. Every key, including `q`, `h`, `i`, space and
+  the arrows, edits the name.
+- `Enter` saves the record and opens the Records view with your entry
+  highlighted. An empty name is saved as `Player`.
+- `Esc` skips the record; the summary stays.
+- Until you save or skip, `q` and `Esc` do not leave the game, so an
+  accidental key cannot lose the record.
+
+A loss, a draw or a score outside the top 10 asks for nothing, and `q` or
+`Esc` goes back at once.
+
+`Enter` or space starts a new ranked game on the same board and level, but
+not right away:
+
+- only once the summary is shown and the name is saved or skipped;
+- only 1 second after that, when the footer hint `Enter: play again`
+  brightens;
+- only as a single press after a short pause: while you keep pressing or
+  holding `Enter`, no new game starts.
+
+### Score
+
+Only a win scores, up to 1000 points:
+
+```text
+score = 1000 × (winning line length ÷ your moves) × (0.5 + 0.5 × time factor)
+time factor = reference ÷ (reference + your average time per move)
+```
+
+The reference is 5 seconds on 5×5, 8 seconds on 7×7 and 10 seconds on 15×15.
+Winning in fewer moves counts the most; a quick player keeps up to all of
+it, and a slow one at least half. For example, a win on 7×7 in 9 moves with
+54 seconds of your time scores 437.
+
+### Records
+
+Each board and level has its own top 10. A new score must be strictly higher
+than an entry to pass it, so on equal scores the older entry stays above. A
+score equal to the 10th place of a full table does not make it. Records are
+saved in `rankings.json`; see
+[Command-line options](command-line-options.md#saved-records).
 
 ## Next steps
 

@@ -56,6 +56,19 @@ A file that is not valid JSON, or a value that is not `true` or `false`,
 counts as not saved: the default applies, and the next change in the
 Settings screen rewrites the file.
 
+## Saved records
+
+Ranked records are saved in `rankings.json`, in the same folder as
+`config.json`, for example `~/.config/t3core-cli-nodejs/rankings.json` on
+Linux. The file holds the top 10 of each board and level and the name you
+entered last. It is read when the command starts and again just before a
+record is saved, so a record saved in another terminal is kept.
+
+A file that is not valid JSON or not a records file counts as empty. Before
+the next record replaces it, the old file is copied to `rankings.json.bak`.
+A file written by a newer version of `t3core-cli` is never replaced: an
+older version shows no records and keeps new ones until it quits.
+
 ## Next steps
 
 - [Play a game](play-a-game.md): the keys each setting affects.

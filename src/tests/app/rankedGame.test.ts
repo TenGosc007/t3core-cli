@@ -102,14 +102,14 @@ describe("a ranked game", () => {
     );
   });
 
-  it("goes back without a question once the game has ended", async () => {
+  it("goes back without a question once a game without a score has ended", async () => {
     await openRanked5x5Master();
     // The cursor starts in the center of row 3; the AI fills row 1.
     await playAndAnswer();
+    await playAndAnswer(KEYS.down);
+    await playAndAnswer(KEYS.down);
     await playAndAnswer(KEYS.right);
-    await playAndAnswer(KEYS.right);
-    await app.press(KEYS.left, KEYS.left, KEYS.left, KEYS.enter);
-    expect(app.frame()).toContain("You (O) win!");
+    expect(app.frame()).toContain("You (O) lose");
 
     await app.press("q");
 

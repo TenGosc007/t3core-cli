@@ -1,4 +1,5 @@
 import type { RoutePath } from "@/navigation";
+import type { Rankings } from "@/services/rankings/RankingsRepository";
 
 import { render } from "ink";
 import { PassThrough } from "node:stream";
@@ -7,7 +8,10 @@ import { vi } from "vitest";
 
 import { App } from "@/App";
 import { useExitAppStore } from "@/services/app";
+import { useRankingsStore } from "@/services/rankings";
 import { useSettingsStore } from "@/services/settings/useSettingsStore";
+
+import { memoryRankings } from "./memoryRankings";
 
 /** Terminal input for the keys the app handles. */
 export const KEYS = {
@@ -47,16 +51,22 @@ export const fakeGameTimers = () =>
 /**
  * Renders the app as `t3core-cli --screen=<screen>` would, in a fake
  * terminal. Test files mock the settings repository so the user's settings
- * file stays untouched. `commits()` counts React commits, each one an Ink
+ * file stays untouched; the records start from `rankings`, kept in memory. `commits()` counts React commits, each one an Ink
  * frame; `bells()` counts terminal bells, which ring when sound is on.
  */
 export const renderApp = (
   initialScreen: RoutePath,
-  { sound = false, showHistory = false }: { sound?: boolean; showHistory?: boolean } = {},
+  {
+    sound = false,
+    showHistory = false,
+    rankings,
+  }: { sound?: boolean; showHistory?: boolean; rankings?: Rankings } = {},
 ) => {
   // Module-level stores outlive an app; a real process runs only one.
   useSettingsStore.setState({ beep: sound, arrowNav: true, showHistory });
   useExitAppStore.setState({ confirming: false });
+  memoryRankings.reset(rankings);
+  useRankingsStore.getState().load();
   const stdout = Object.assign(new PassThrough(), { columns: 100, rows: 40 });
   const stdin = Object.assign(new PassThrough(), {
     isTTY: true,

@@ -1,4 +1,4 @@
-import type { Direction } from "../../reducers/gameReducer";
+import type { AfterGameView, Direction } from "../../reducers/gameReducer";
 
 /** UI commands; asynchronous game actions run in the background. */
 export type GameCommands = {
@@ -11,5 +11,7 @@ export type GameCommands = {
   toggleHistory: () => void;
   /** Opens or closes the question whether to give up a ranked game. */
   setForfeitConfirm: (confirming: boolean) => void;
+  /** Shows the board, the summary or the records after a ranked game. */
+  setAfterGameView: (view: AfterGameView) => void;
   restart: () => void;
 };
