@@ -22,7 +22,7 @@ same change:
 | Node.js requirement or installation | `engines.node`, the README installation section and [Getting started](../../../docs/getting-started.md) |
 | A problem users can hit, or its fix | [Troubleshooting](../../../docs/troubleshooting.md) |
 | Module responsibility, dependency or data flow | [ARCHITECTURE.md](../../../ARCHITECTURE.md) |
-| Screens or visible output | Screenshots in `docs/img/` when they no longer match |
+| Screens or visible output | Screenshots in `docs/img/` when they no longer match; regenerate them with the [`cli-screenshots`](../cli-screenshots/SKILL.md) skill |
 
 Search for every statement about the changed behavior before editing, so the
 guides do not contradict each other:
@@ -37,7 +37,7 @@ Never edit `CHANGELOG.md`; release tooling generates it from commits.
   to do. Each starts with a one-paragraph summary and ends with
   `## Next steps`. `getting-started.md` and `troubleshooting.md` always exist.
 - **docs/README.md**: the index, grouped by reader task. Every guide is listed.
-- **`--help`**: the meow help text in `src/utils/cli.ts`; keep it in step with
+- **`--help`**: the help text in `src/utils/cli.ts`; keep it in step with
   the guides.
 
 The package publishes only `dist/*.js` (plus the README, LICENSE and

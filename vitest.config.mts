@@ -14,14 +14,25 @@ export default defineConfig({
       include: ["src/**/*.ts", "src/**/*.tsx"],
       exclude: ["src/**/*.d.ts", "src/**/index.ts", "src/tests/**"],
     },
-    // `yarn test` runs both; `yarn test:cli` runs only the CLI for a fast loop.
+    // `yarn test` runs every project; `yarn test:cli` runs only the CLI for a fast loop.
     projects: [
       {
         extends: true,
         test: {
           name: "cli",
           include: ["src/**/*.test.ts"],
+          exclude: ["src/tests/memory/**"],
           setupFiles: ["./src/tests/setup.ts"],
+        },
+      },
+      // Leak checks trigger garbage collection, so they need --expose-gc.
+      {
+        extends: true,
+        test: {
+          name: "memory",
+          include: ["src/tests/memory/**/*.test.ts"],
+          setupFiles: ["./src/tests/setup.ts"],
+          execArgv: ["--expose-gc"],
         },
       },
       // Git hook and release tooling in temporary repositories; slower.

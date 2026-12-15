@@ -48,6 +48,12 @@ production build. Development builds keep the run-time check, and
 loads. Keep the app behind the dynamic import there: bundlers hoist static
 imports above it.
 
+`yarn dev` rebuilds with `tsup --watch` and restarts the app with
+`node --watch dist/index.js`. Watch builds do not clean `dist`, because
+deleting `dist/index.js` under the running app made it restart into "Cannot
+find module", so chunks from earlier rebuilds stay there. `yarn build`, which
+`npm pack` runs, removes `dist` first, so they never reach the package.
+
 ## Editor settings and GitHub templates
 
 [`.editorconfig`](.editorconfig) defines UTF-8, LF line endings, two-space
@@ -89,6 +95,9 @@ guide to the documentation index and images to `docs/img/`.
 | [`fallow`](.agents/skills/fallow/SKILL.md) | Investigate code health, unused code, duplication, and import cycles with the pinned Fallow version. |
 | [`pr-description`](.agents/skills/pr-description/SKILL.md) | Draft an English Conventional Commit title and PR description from the current branch and the PR template. |
 | [`cli-docs`](.agents/skills/cli-docs/SKILL.md) | Write or update documentation for a change, or audit the README, guides and help text against the code. |
+| [`cli-screenshots`](.agents/skills/cli-screenshots/SKILL.md) | Generate or refresh the screenshots and the README animation in `docs/img/` from the built command, for example before a release. |
+| [`cli-perf`](.agents/skills/cli-perf/SKILL.md) | Check the package size limits, find which bundled package grew, and measure startup time and rendering on large boards. |
+| [`cli-leaks-and-races`](.agents/skills/cli-leaks-and-races/SKILL.md) | Review a change for games and timers that outlive the screen, stale asynchronous results and extra renders. |
 | [`repo-structure`](.agents/skills/repo-structure/SKILL.md) | Audit or align the repository layout, README, docs index and community files with the standard shared with t3core. |
 
 In Codex, mention the skill with `$`, e.g. `$cli-contract-review`. In Claude
@@ -153,18 +162,21 @@ yarn docs:check
 yarn ts:check
 yarn test:run
 yarn package:check
+yarn size:check
 ```
 
 Use `yarn test` for watch mode or `yarn test:run <path>` for a specific
-suite. Both run two Vitest projects: `cli`, the game's tests in `src/tests`,
-which take under a second, and `tooling`, the Git hook and release tests in
-`scripts`, which take most of the run. Use `yarn test:cli --run` while working
-on the game; run the full suite before opening a pull request.
+suite. Both run three Vitest projects: `cli`, the game's tests in
+`src/tests`, which take a few seconds; `memory`, the leak checks in
+`src/tests/memory`, which need Node.js `--expose-gc`; and `tooling`, the Git
+hook and release tests in `scripts`, which take most of the run. Use
+`yarn test:cli --run` while working on the game and `yarn test:memory --run`
+for the leak checks; run the full suite before opening a pull request.
 To refresh the coverage that Fallow uses, run `yarn test:coverage` before
 `yarn fallow`. `yarn fallow:dead-code` reports code that only tests use.
 `yarn release:check` runs lint, the documentation check, TypeScript checks,
-tests with coverage, Fallow health, the dead-code check and the package check
-in order, stopping on the first failure. CI and local checks use the exact
+tests with coverage, Fallow health, the dead-code check, the package check
+and the size check in order, stopping on the first failure. CI and local checks use the exact
 Fallow version declared in `package.json`. Fallow skips estimated CRAP
 findings for `src/tests/**/*.test.ts` and still checks their cyclomatic and
 cognitive complexity.
@@ -182,6 +194,54 @@ directory, checks that no other package was installed and that
 `t3core-cli` with `--help` and `--version`. Publication passes its existing
 archive to `yarn package:check <archive>` and publishes that checked file.
 
+`yarn size:check` packs and installs the command the same way and measures
+what `npx t3core-cli` downloads: the npm archive, the installed files, and
+the JavaScript in `dist` raw and after gzip and brotli. The bundle contains
+every runtime package, so a dependency update can grow it without a change
+in this repository. Chunk names carry a content hash, so the JavaScript is
+summed over all chunks. The check fails when a metric exceeds its limit in
+[`scripts/package-limits.json`](scripts/package-limits.json); the limits
+allow about 5% growth. It also reports the median time of
+`t3core-cli --version`, which loads the whole bundle, without a limit,
+because time depends on the machine. When a change grows the package on
+purpose, run `yarn size:check --update` and explain the growth in the pull
+request. CI and `release:check` run this check.
+
+### Performance, memory and race checks
+
+Players notice four costs: what `npx t3core-cli` downloads, how long it
+takes to start, how often the screen redraws, and games or AI work that
+outlive the screen. The size check above covers the first; tests in the
+running app cover the rest. They render the whole app in Ink with a fake
+terminal through [`renderApp`](src/tests/helpers/renderApp.ts), which also
+counts React commits and terminal bells, and replace the AI with
+[`controlledAI`](src/tests/helpers/controlledAI.ts), a t3core provider that
+answers only when a test calls `respond()`.
+
+| Check | What fails it |
+| --- | --- |
+| [Render budget](src/tests/app/renderBudget.test.ts) | An action, such as a cursor move, a move, an AI reply or a setting toggle, makes more React commits than its budget. Each commit redraws the whole frame. |
+| [Board renders](src/tests/features/Game/components/boardRenders.test.ts) | A cursor move on 15×15 renders more than the two cells it changes. |
+| [Races](src/tests/app/races.test.ts) | After the player leaves a game while the AI thinks or AI vs AI waits, the AI keeps working, or its late answer redraws, rings the bell or changes the game. |
+| [Leaks](src/tests/memory/leaks.test.ts) | A game the player has left is still reachable after garbage collection. The budget is zero, so the result does not depend on the machine. |
+
+All of them run in CI with the other tests. When a change needs more
+commits for an action, raise its budget in the same pull request and name
+the action in the description. The
+[`cli-perf`](.agents/skills/cli-perf/SKILL.md) and
+[`cli-leaks-and-races`](.agents/skills/cli-leaks-and-races/SKILL.md) skills
+describe how to read and extend them.
+
+`yarn bench:compare --baseline <version>` compares the working tree with a
+published version: download and install sizes, and the median and p75
+startup time of `t3core-cli --version` and `--help`. The two packages take
+turns in every round (`--rounds`, default 5, each with `--runs` runs,
+default 5), so warm-up and background load affect both alike; timing changes
+under 10% are marked as noise. `--out <file>` writes the Markdown report. It
+needs network access, so CI does not run it; see
+[Publishing to npm](.github/PUBLISHING.md#create-a-stable-release) for when
+to run it.
+
 For documentation-only changes, check claims against the implementation,
 run changed commands, and run `yarn docs:check` and `git diff --check`.
 `yarn docs:check` verifies relative links and heading anchors in the root
@@ -194,7 +254,7 @@ which documents each kind of change touches.
 
 Tests protect behavior that players rely on; keep each behavior asserted in
 one place. Vitest tests live in [`src/tests`](src/tests) and mirror `src/`
-(components, features, hooks, navigation, services, utils), with shared
+(components, features, hooks, navigation, screens, services, utils), with shared
 helpers in `src/tests/helpers` and console output silenced in
 [`src/tests/setup.ts`](src/tests/setup.ts).
 
@@ -206,8 +266,15 @@ helpers in `src/tests/helpers` and console output silenced in
 - Test game behavior through the [engine adapter](src/features/Game/engine/gameEngine.ts),
   not through t3core internals.
 - Test settings through `useSettingsStore` with the settings repository
-  mocked by `vi.mock`; never write to the user's real settings file.
+  mocked by `vi.mock`, and the repository itself with a temporary home
+  folder; never write to the user's real settings file. Records are kept in
+  memory: the test setup replaces the rankings repository with
+  `memoryRankings` for every test, so no test writes the real
+  `rankings.json`.
 - Control timing with fake timers or deferred promises, never with sleeps.
+- Test behavior that spans screens, keys and AI timing in the running app,
+  with `renderApp` and `controlledAI`, as the tests in
+  [`src/tests/app`](src/tests/app) do.
 - Remove code together with its tests when only tests use it, and do not
   export a helper only so a test can reach it; CI runs `yarn fallow:dead-code`
   to catch both.
@@ -215,7 +282,9 @@ helpers in `src/tests/helpers` and console output silenced in
   [`cli-input-regression`](.agents/skills/cli-input-regression/SKILL.md) map
   before adding a file.
 
-`yarn package:check` is the end-to-end layer for the installed command.
+`yarn package:check` is the end-to-end layer for the installed command, and
+`scripts/check-min-node.mjs` runs the build on the minimum supported Node.js
+version; see [Users and maintainers](#users-and-maintainers).
 Behavior that depends on Ink dispatch, focus or a TTY still needs a check in a
 real terminal.
 
@@ -252,7 +321,9 @@ the language and formatting of existing documents.
 packages into minified ESM for Node.js 22, with code splitting so `index.ts`
 sets `NODE_ENV` before the app loads. Runtime packages are `devDependencies`,
 which tsup bundles, so `npx t3core-cli` downloads a single package. Only
-Ink's optional `react-devtools-core` stays external. The package publishes
+Ink's optional `react-devtools-core` stays external, and a plugin in
+[`tsup.config.ts`](tsup.config.ts) replaces Ink's devtools module, which
+needs it, with an empty one. The package publishes
 `dist/*.js` and `dist/THIRD_PARTY_LICENSES.txt`, which a build plugin in
 [`scripts/third-party-licenses.mjs`](scripts/third-party-licenses.mjs) writes
 from the bundled packages' license files, and exposes the `t3core-cli`
@@ -272,8 +343,14 @@ before running `dist/index.js`.
 ## Users and maintainers
 
 The published package declares its minimum Node.js version in `engines.node`.
-That declaration describes users of the installed command. Raise it only in a
-major release, and describe the change as breaking. The pinned Node.js and
+That declaration describes users of the installed command. CI builds the
+command with the pinned version, then runs
+[`scripts/check-min-node.mjs`](scripts/check-min-node.mjs) on the
+`engines.node` minimum: it runs the built `dist/index.js` with `--help` and
+`--version`, which load the whole bundle, without the development tools, so a
+bundled package that needs a newer Node.js fails there. Locally, run
+`yarn build`, then `nvm exec 22.22.0 node scripts/check-min-node.mjs`. Raise
+`engines.node` only in a major release, and describe the change as breaking. The pinned Node.js and
 Yarn versions above describe contributors, CI, and release tooling; users do
 not need to install this project's development tools.
 

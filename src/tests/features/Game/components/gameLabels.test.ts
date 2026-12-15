@@ -5,6 +5,7 @@ import { getWinnerText } from "@/features/Game/components/GameStatus/getWinnerTe
 import { getHistoryEntryLabel } from "@/features/Game/components/HistoryList/getHistoryEntryLabel";
 import { getPlayerLabel } from "@/features/Game/components/PlayerPrompt/getPlayerLabel";
 import { getPromptedPlayer } from "@/features/Game/components/PlayerPrompt/getPromptedPlayer";
+import { createGameEngine } from "@/features/Game/engine/gameEngine";
 
 const PVP = { mode: "pvp", humanSymbol: null } as const;
 const AI_AS_X = { mode: "ai", humanSymbol: "X" } as const;
@@ -63,48 +64,54 @@ describe("getPromptedPlayer", () => {
 });
 
 describe("getHistoryEntryLabel", () => {
-  const empty = Object.freeze([1, 2, 3, 4, 5, 6, 7, 8, 9]);
-
   it("labels the empty board as the start", () => {
-    expect(getHistoryEntryLabel({ ply: 0, board: empty }, false)).toBe(
+    expect(getHistoryEntryLabel({ ply: 0 }, false)).toBe(
       "Start",
     );
   });
 
   it("labels later positions by move number", () => {
-    expect(getHistoryEntryLabel({ ply: 3, board: empty }, false)).toBe(
+    expect(getHistoryEntryLabel({ ply: 3 }, false)).toBe(
       "Move 3",
     );
   });
 
   it("marks the current position", () => {
-    expect(getHistoryEntryLabel({ ply: 4, board: empty }, true)).toBe(
+    expect(getHistoryEntryLabel({ ply: 4 }, true)).toBe(
       "Move 4 (current)",
     );
   });
 });
 
 describe("getDisplayedBoard", () => {
-  const start = Object.freeze([1, 2, 3, 4, 5, 6, 7, 8, 9]);
-  const current = Object.freeze(["O", 2, 3, 4, 5, 6, 7, 8, 9] as const);
-  const game = {
-    board: current,
-    history: [
-      { ply: 0, board: start },
-      { ply: 1, board: current },
-    ],
+  // A PvP game after O took the first cell, through the engine adapter.
+  const playFirstMove = async () => {
+    const engine = createGameEngine({ mode: "pvp", variant: "classic-3x3" });
+    await engine.start();
+    await engine.playMove(0);
+    const game = engine.getSnapshot();
+    engine.dispose();
+    return game;
   };
 
-  it("shows the game board outside history", () => {
-    expect(getDisplayedBoard(game, null)).toBe(current);
+  it("shows the game board outside history", async () => {
+    const game = await playFirstMove();
+    expect(getDisplayedBoard(game, null)).toBe(game.board);
   });
 
-  it("previews the selected history position", () => {
-    expect(getDisplayedBoard(game, 0)).toBe(start);
+  it("previews the selected history position", async () => {
+    const game = await playFirstMove();
+    expect(getDisplayedBoard(game, 0)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
   });
 
-  it("falls back to the game board for a missing position", () => {
-    expect(getDisplayedBoard(game, 5)).toBe(current);
+  it("shows the game board for the current position", async () => {
+    const game = await playFirstMove();
+    expect(getDisplayedBoard(game, game.history.length - 1)).toBe(game.board);
+  });
+
+  it("falls back to the game board for a missing position", async () => {
+    const game = await playFirstMove();
+    expect(getDisplayedBoard(game, 5)).toBe(game.board);
   });
 });
 
@@ -112,32 +119,40 @@ describe("getWinnerText", () => {
   it("names the winning player in PvP", () => {
     expect(getWinnerText("X", PVP)).toEqual({
       label: "Player",
+      player: "X",
       symbol: "X",
       verb: "wins",
+      ending: "! 🎉",
     });
   });
 
   it("congratulates the user against the AI", () => {
     expect(getWinnerText("O", AI_AS_O)).toEqual({
       label: "You",
+      player: "O",
       symbol: "(O)",
       verb: "win",
+      ending: "! 🎉",
     });
   });
 
-  it("names the AI when it wins", () => {
+  it("tells the user they lost when the AI wins", () => {
     expect(getWinnerText("X", AI_AS_O)).toEqual({
-      label: "AI",
-      symbol: "(X)",
-      verb: "wins",
+      label: "You",
+      player: "O",
+      symbol: "(O)",
+      verb: "lose",
+      ending: " 😞",
     });
   });
 
   it("names the winning AI in AI vs AI", () => {
     expect(getWinnerText("O", AI_VS_AI)).toEqual({
       label: "AI",
+      player: "O",
       symbol: "(O)",
       verb: "wins",
+      ending: "! 🎉",
     });
   });
 });

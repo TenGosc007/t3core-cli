@@ -5,19 +5,37 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   CLI_DIFFICULTIES,
+  CLI_VARIANTS,
   DEFAULT_DIFFICULTY,
+  DEFAULT_VARIANT,
+  RANKED_LEVELS,
+  RANKED_VARIANTS,
   createGameEngine,
+  getHistoryBoard,
 } from "@/features/Game/engine/gameEngine";
+import { getRankedAI } from "@/features/Game/engine/rankedLevels";
 
-const PVP: GameConfig = { mode: "pvp" };
+const VARIANT = DEFAULT_VARIANT;
+const PVP: GameConfig = { mode: "pvp", variant: VARIANT };
 const AI_AS_O: GameConfig = {
   mode: "ai",
+  variant: VARIANT,
   humanSymbol: "O",
   difficulty: "normal",
   seed: 1,
 };
 const AI_AS_X: GameConfig = { ...AI_AS_O, humanSymbol: "X" };
-const AI_VS_AI: GameConfig = { mode: "aivsai", difficulty: "normal", seed: 1 };
+const AI_VS_AI: GameConfig = {
+  mode: "aivsai",
+  variant: VARIANT,
+  difficulty: "normal",
+  seed: 1,
+};
+const RANKED: GameConfig = {
+  mode: "ranked",
+  variant: "four-in-row-5x5",
+  level: "challenger",
+};
 const MOVE_DELAY = 100;
 
 const engines: GameEngine[] = [];
@@ -79,6 +97,50 @@ describe("CLI_DIFFICULTIES", () => {
 
     expect(ai.getSnapshot().movesCount).toBe(1);
     expect(aivsai.getSnapshot().phase).toBe("idle");
+  });
+});
+
+describe("CLI_VARIANTS", () => {
+  it("lists every t3core variant in its order", () => {
+    const listed = TicTacToe.getVariants({ mode: "singleplayer" }).map(
+      (variant) => variant.id,
+    );
+    expect(CLI_VARIANTS).toEqual(listed);
+  });
+
+  it("preselects the t3core default variant", () => {
+    expect(TicTacToe.getCapabilities().variant.id).toBe(DEFAULT_VARIANT);
+  });
+
+  it.each(CLI_VARIANTS)("plays every mode on %s", async (variant) => {
+    const { rows, columns } = TicTacToe.getCapabilities({ variant }).variant;
+    const pvp = await createStartedEngine({ ...PVP, variant });
+    const ai = await createStartedEngine({ ...AI_AS_X, variant });
+    const aivsai = createEngine({ ...AI_VS_AI, variant });
+
+    for (const engine of [pvp, ai, aivsai]) {
+      const snapshot = engine.getSnapshot();
+      expect(snapshot.variant.id).toBe(variant);
+      expect(snapshot.board).toHaveLength(rows * columns);
+    }
+    expect(ai.getSnapshot().movesCount).toBe(1);
+  });
+
+  it("ends a larger board in a draw while cells are still empty", async () => {
+    // A t3core AI vs AI game; after these 16 moves nobody can make four.
+    const engine = await createStartedEngine({
+      ...PVP,
+      variant: "four-in-row-5x5",
+    });
+    await playMoves(
+      engine,
+      [12, 8, 3, 18, 13, 11, 17, 7, 6, 9, 19, 1, 23, 21, 10, 15],
+    );
+    const { phase, gameStatus, board } = engine.getSnapshot();
+
+    expect(phase).toBe("finished");
+    expect(gameStatus.status).toBe("draw");
+    expect(board.some((field) => typeof field === "number")).toBe(true);
   });
 });
 
@@ -150,23 +212,23 @@ describe("gameEngine — PvP", () => {
     const engine = await createStartedEngine(PVP);
     await playMoves(engine, [0, 4, 8]);
 
-    const { history } = engine.getSnapshot();
-    expect(history.map((entry) => entry.ply)).toEqual([0, 1, 2, 3]);
-    expect(history[1].board[0]).toBe("O");
-    expect(history[2].board[4]).toBe("X");
+    const snapshot = engine.getSnapshot();
+    expect(snapshot.history.map((entry) => entry.ply)).toEqual([0, 1, 2, 3]);
+    expect(getHistoryBoard(snapshot, 1)[0]).toBe("O");
+    expect(getHistoryBoard(snapshot, 2)[4]).toBe("X");
   });
 
   it("undoes moves back to a history position", async () => {
     const engine = await createStartedEngine(PVP);
     await playMoves(engine, [0, 4, 8]);
-    const target = engine.getSnapshot().history[1];
+    const previewed = getHistoryBoard(engine.getSnapshot(), 1);
 
     const result = engine.undoTo(1);
 
     const snapshot = engine.getSnapshot();
     expect(result.status).toBe("success");
     expect(snapshot.movesCount).toBe(1);
-    expect(snapshot.board).toEqual(target.board);
+    expect(snapshot.board).toEqual(previewed);
     expect(snapshot.currentPlayer).toBe("X");
     expect(plies(engine)).toEqual([0, 1]);
   });
@@ -454,4 +516,92 @@ describe("gameEngine — AI vs AI", () => {
       reason: "disposed",
     });
   });
+});
+
+describe("gameEngine — Ranked", () => {
+  it("plays as an AI game in which the user starts with O", async () => {
+    const engine = await createStartedEngine(RANKED);
+
+    const snapshot = engine.getSnapshot();
+    expect(snapshot.mode).toBe("ai");
+    expect(snapshot.ranked).toEqual({ level: "challenger" });
+    expect(snapshot.humanSymbol).toBe("O");
+    expect(snapshot.currentPlayer).toBe("O");
+    expect(snapshot.movesCount).toBe(0);
+    expect(snapshot.phase).toBe("human-turn");
+  });
+
+  it("marks only ranked games as ranked", async () => {
+    for (const config of [PVP, AI_AS_O, AI_VS_AI]) {
+      expect(createEngine(config).getSnapshot().ranked).toBeNull();
+    }
+  });
+
+  it("cannot pause or undo, so the measured time stays honest", async () => {
+    const engine = await createStartedEngine(RANKED);
+    await engine.playMove(12);
+
+    expect(engine.stop()).toEqual({ status: "rejected", reason: "disabled" });
+    expect(engine.undoTo(0)).toEqual({ status: "rejected", reason: "disabled" });
+    expect(engine.getSnapshot()).toMatchObject({ movesCount: 2, phase: "human-turn" });
+  });
+
+  it("keeps the game when started again, as after a StrictMode remount", async () => {
+    const engine = await createStartedEngine(RANKED);
+    await engine.playMove(12);
+
+    expect(engine.stop().status).toBe("rejected");
+    expect((await engine.start()).status).toBe("success");
+    expect(engine.getSnapshot().movesCount).toBe(2);
+  });
+
+  it("starts over with the user to move after a restart", async () => {
+    const engine = await createStartedEngine(RANKED);
+    await engine.playMove(12);
+
+    await engine.restart();
+
+    expect(engine.getSnapshot()).toMatchObject({
+      movesCount: 0,
+      currentPlayer: "O",
+      phase: "human-turn",
+      ranked: { level: "challenger" },
+    });
+  });
+
+  it.each(RANKED_VARIANTS.flatMap((variant) => RANKED_LEVELS.map((level) => [variant, level] as const)))(
+    "starts %s at the %s level",
+    async (variant, level) => {
+      const engine = await createStartedEngine({ mode: "ranked", variant, level });
+      expect(engine.getSnapshot()).toMatchObject({ phase: "human-turn", error: null });
+    },
+  );
+});
+
+describe("getRankedAI", () => {
+  it("plays Challenger at the hard preset", () => {
+    for (const variant of RANKED_VARIANTS) {
+      expect(getRankedAI("challenger", variant)).toEqual({
+        engine: "alphabeta",
+        difficulty: "hard",
+      });
+    }
+  });
+
+  it.each(RANKED_VARIANTS)(
+    "plays Master on %s with custom values t3core accepts",
+    (variant) => {
+      const ai = getRankedAI("master", variant);
+      const limits = TicTacToe.getCapabilities({ variant }).aiEngines.find(
+        (engine) => engine.id === "alphabeta",
+      )?.customParameters;
+
+      expect(ai).toMatchObject({ engine: "alphabeta", difficulty: "custom" });
+      expect(ai).not.toHaveProperty("seed");
+      const custom = ai.difficulty === "custom" ? ai.custom : undefined;
+      expect(custom?.maxDepth).toBeGreaterThanOrEqual(limits?.maxDepth?.min ?? Infinity);
+      expect(custom?.maxDepth).toBeLessThanOrEqual(limits?.maxDepth?.max ?? -Infinity);
+      expect(custom?.mistakeRate).toBeGreaterThan(0);
+    },
+  );
 });

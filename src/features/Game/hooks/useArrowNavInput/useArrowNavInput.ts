@@ -11,14 +11,24 @@ type Props = {
   ui: UIState;
   commands: GameCommands;
   isBoardActive: boolean;
+  /** False while a question owns the keyboard, such as giving up. */
+  isActive?: boolean;
 };
 
-export const useArrowNavInput = ({ ui, commands, isBoardActive }: Props) => {
+export const useArrowNavInput = ({
+  ui,
+  commands,
+  isBoardActive,
+  isActive = true,
+}: Props) => {
   const arrowNav = useSettingsStore((s) => s.arrowNav);
 
-  useInput((input, key) => {
-    if (arrowNav) {
-      handleArrowNavInput(input, key, ui, commands, isBoardActive);
-    }
-  });
+  useInput(
+    (input, key) => {
+      if (arrowNav) {
+        handleArrowNavInput(input, key, ui, commands, isBoardActive);
+      }
+    },
+    { isActive },
+  );
 };

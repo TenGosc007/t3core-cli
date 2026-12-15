@@ -10,6 +10,7 @@ import { handleSettingsOption } from "@/features/Settings/hooks/useSettingsToggl
 const makeCommands = () => ({
   toggle: vi.fn(),
   reset: vi.fn(),
+  askClearRecords: vi.fn(),
   navigate: vi.fn(),
 });
 
@@ -26,15 +27,22 @@ const toggleOption: SettingsOption = {
   key: "beep",
 };
 
-const resetOption: SettingsOption = {
+const clearRecordsOption: SettingsOption = {
   id: 4,
+  label: "Clear records",
+  type: "command",
+  command: "clearRecords",
+};
+
+const resetOption: SettingsOption = {
+  id: 5,
   label: "Reset to default",
   type: "command",
   command: "reset",
 };
 
 const backOption: SettingsOption = {
-  id: 5,
+  id: 6,
   label: "Back to Menu",
   type: "command",
   command: "back",
@@ -50,6 +58,13 @@ const disabledOption: SettingsOption = {
 };
 
 describe("handleSettingsOption", () => {
+  it("asks before clearing the records", () => {
+    const commands = makeCommands();
+    handleSettingsOption(clearRecordsOption, defaultSettings, commands);
+    expect(commands.askClearRecords).toHaveBeenCalledTimes(1);
+    expect(commands.reset).not.toHaveBeenCalled();
+  });
+
   it("toggles a toggle option", () => {
     const commands = makeCommands();
     handleSettingsOption(toggleOption, defaultSettings, commands);

@@ -26,6 +26,12 @@ describe("createEngineLifecycle", () => {
     expect(engine.start).toHaveBeenCalledTimes(1);
   });
 
+  it("does not start when told not to, as for a board too wide", () => {
+    const engine = makeEngine();
+    createEngineLifecycle(engine).mount(false);
+    expect(engine.start).not.toHaveBeenCalled();
+  });
+
   it("pauses on unmount and disposes on the next tick", () => {
     const engine = makeEngine();
     const lifecycle = createEngineLifecycle(engine);
@@ -70,7 +76,7 @@ describe("createEngineLifecycle with a real engine", () => {
   const nextTick = () => new Promise((resolve) => setTimeout(resolve, 0));
 
   it("resumes the same game after a StrictMode remount", async () => {
-    const engine = createGameEngine({ mode: "pvp" });
+    const engine = createGameEngine({ mode: "pvp", variant: "classic-3x3" });
     const lifecycle = createEngineLifecycle(engine);
 
     lifecycle.mount();
@@ -86,6 +92,7 @@ describe("createEngineLifecycle with a real engine", () => {
   it("disposes the game after a real unmount", async () => {
     const engine = createGameEngine({
       mode: "ai",
+      variant: "classic-3x3",
       humanSymbol: "X",
       difficulty: "normal",
       seed: 1,

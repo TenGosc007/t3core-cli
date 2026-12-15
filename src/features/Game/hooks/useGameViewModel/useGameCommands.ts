@@ -1,9 +1,14 @@
 import type { GameEngine } from "../../engine/gameEngine";
-import type { Direction, UIAction, UIState } from "../../reducers/gameReducer";
+import type {
+  AfterGameView,
+  Direction,
+  UIAction,
+  UIState,
+} from "../../reducers/gameReducer";
 import type { GameCommands } from "./types";
 import type { Dispatch } from "react";
 
-import { useCallback } from "react";
+import { useCallback, useEffect, useRef } from "react";
 
 import { beep } from "@/services/settings";
 import { useSettingsStore } from "@/services/settings/useSettingsStore";
@@ -26,17 +31,18 @@ export const useGameCommands = ({
 }: UseGameCommandsProps): GameCommands => {
   const restart = useCallback(() => {
     void engine.restart();
-    dispatch({ type: "RESET" });
+    dispatch({ type: "RESET", board: engine.getSnapshot().variant });
   }, [engine, dispatch]);
 
   const toggleHistory = useCallback(() => {
-    const { history, phase, mode } = engine.getSnapshot();
+    const { history, phase, mode, ranked } = engine.getSnapshot();
     const toggle = getHistoryToggle({
       showHistory: useSettingsStore.getState().showHistory,
       isHistoryModeOn: ui.historyMode,
       phase,
       historyLength: history.length,
       isAutoPlay: mode === "aivsai",
+      isRanked: ranked !== null,
     });
 
     if (toggle.type === "error") {
@@ -52,6 +58,31 @@ export const useGameCommands = ({
     [dispatch],
   );
 
+  const setForfeitConfirm = useCallback(
+    (confirming: boolean) => {
+      beep();
+      dispatch({ type: "SET_FORFEIT_CONFIRM", confirming });
+    },
+    [dispatch],
+  );
+
+  const setAfterGameView = useCallback(
+    (view: AfterGameView) => {
+      beep();
+      dispatch({ type: "SET_AFTER_GAME_VIEW", view });
+    },
+    [dispatch],
+  );
+
+  // The error shown now. A move against the AI completes with the AI reply,
+  // so it reads the error at that point: one shown while the AI was thinking
+  // is cleared too. Clearing an error that is not shown would render the game
+  // screen once more after every move.
+  const inputError = useRef(ui.inputError);
+  useEffect(() => {
+    inputError.current = ui.inputError;
+  }, [ui.inputError]);
+
   const makeMove = useCallback(
     (index: number) => {
       if (!engine.getSnapshot().canPlay) return;
@@ -59,7 +90,9 @@ export const useGameCommands = ({
       void engine.playMove(index).then((result) => {
         if (result.status === "success") {
           beep();
-          dispatch({ type: "SET_ERROR", error: null });
+          if (inputError.current !== null) {
+            dispatch({ type: "SET_ERROR", error: null });
+          }
           return;
         }
         const error = getMoveError(result, index);
@@ -85,8 +118,13 @@ export const useGameCommands = ({
   );
 
   const navigate = useCallback(
-    (direction: Direction) => dispatch({ type: "NAVIGATE", direction }),
-    [dispatch],
+    (direction: Direction) =>
+      dispatch({
+        type: "NAVIGATE",
+        direction,
+        board: engine.getSnapshot().variant,
+      }),
+    [engine, dispatch],
   );
 
   const navigateHistory = useCallback(
@@ -106,6 +144,8 @@ export const useGameCommands = ({
     navigateHistory,
     toggleInfo,
     toggleHistory,
+    setForfeitConfirm,
+    setAfterGameView,
     restart,
   };
 };

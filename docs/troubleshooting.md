@@ -34,7 +34,8 @@ Then type option and field numbers and press `Enter`.
 ## The `h` key does not open the move history
 
 **Cause.** Move history is off by default, and it opens only after at least
-one move. In AI vs AI it opens once the game has ended.
+one move. In AI vs AI it opens once the game has ended. Ranked games never
+show history, even when it is enabled.
 
 **Fix.** Turn on **Show Game History** in Settings, or run
 `t3core-cli --showHistory=true`. See [Play a game](play-a-game.md#game).
@@ -44,9 +45,9 @@ one move. In AI vs AI it opens once the game has ended.
 **Cause.** The value is not one of the screen names, so the game falls back
 to `home`.
 
-**Fix.** Use one of `home`, `settings`, `gameMode`, `difficulty`,
-`firstPlayer`, `game` or `about`. Case and separators are ignored, so
-`game-mode` also works.
+**Fix.** Use one of `home`, `settings`, `gameType`, `gameMode`, `board`,
+`difficulty`, `firstPlayer`, `level`, `game`, `records` or `about`. Case and separators
+are ignored, so `game-mode` also works.
 
 ## There is no sound
 
@@ -62,6 +63,35 @@ terminal's settings.
 **Fix.** Choose **Reset to default** in Settings. To start from a clean state
 without opening the game, delete the settings file listed in
 [Command-line options](command-line-options.md#settings).
+
+## I want to clear my records
+
+**Cause.** Records are saved apart from the settings, so **Reset to default**
+keeps them.
+
+**Fix.** Choose **Clear records** in Settings and answer `y`. To remove the
+file as well, quit the game and delete `rankings.json` from the folder listed
+in [Saved records](command-line-options.md#saved-records).
+
+## `Enter` does not start a new ranked game
+
+**Cause.** After a ranked game, `Enter` waits until the summary is shown,
+until a name for a top-10 result is saved or skipped, and one more second.
+Repeated or held presses are ignored, so an accidental press cannot start a
+game.
+
+**Fix.** Wait until the hint `Enter: play again` brightens, then press
+`Enter` once. See [After a ranked game](play-a-game.md#after-a-ranked-game).
+
+## 15×15 does not start, or the game stopped
+
+**Cause.** The 15×15 board needs a terminal at least 97 columns wide. The
+game refuses the board in a narrower window and stops a running game when
+the window becomes narrower than that.
+
+**Fix.** Widen the window or reduce the font size, then go back with `q` and
+start the game again. A stopped game cannot continue. See
+[Play a game](play-a-game.md#board).
 
 ## Report a bug
 

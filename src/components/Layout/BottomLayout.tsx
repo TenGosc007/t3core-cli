@@ -2,21 +2,22 @@ import { Text, useWindowSize } from "ink";
 
 import { getAppVersion } from "@/utils/appInfo";
 
+import { getBorderFill } from "./getBorderFill";
 import { layoutStyles } from "./layoutStyles";
 
-const appVersion = getAppVersion();
+const versionLabel = ` v${getAppVersion()} `;
 
 export const BottomLayout = () => {
   const { columns } = useWindowSize();
-  const count = columns - appVersion.length - 4;
+  const { left, right } = getBorderFill(columns, versionLabel.length, 0.02);
 
   return (
     <Text color={layoutStyles.color} backgroundColor={layoutStyles.background}>
-      ╰{"─".repeat(Math.floor(count * 0.98))}
+      ╰{"─".repeat(left)}
       <Text dimColor color="white">
-        {` v${appVersion} `}
+        {versionLabel}
       </Text>
-      {"─".repeat(Math.floor(count * 0.02))}╯
+      {"─".repeat(right)}╯
     </Text>
   );
 };

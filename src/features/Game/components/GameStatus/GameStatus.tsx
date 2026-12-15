@@ -24,19 +24,23 @@ export const GameStatus = ({ gameStatus, roles }: GameStatusProps) => {
     );
   }
 
-  const { label, symbol, verb } = getWinnerText(gameStatus.winner, roles);
+  const { label, player, symbol, verb, ending } = getWinnerText(
+    gameStatus.winner,
+    roles,
+  );
 
   return (
     <>
       <Text bold color="whiteBright">
         {label}{" "}
       </Text>
-      <Text bold color={SYMBOL_COLORS[gameStatus.winner]}>
+      <Text bold color={SYMBOL_COLORS[player]}>
         {symbol}
       </Text>
       <Text bold color="whiteBright">
         {" "}
-        {verb}! 🎉
+        {verb}
+        {ending}
       </Text>
     </>
   );

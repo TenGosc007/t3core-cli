@@ -1,42 +1,57 @@
 import type { SettingsState } from "@/features/Settings/constants/settingsOptions";
 
-import Conf from "conf";
+import path from "node:path";
 
 import {
   DEFAULT_SETTINGS,
   SETTINGS_KEYS,
 } from "@/features/Settings/constants/settingsOptions";
-import packageJson from "package.json";
+import {
+  currentEnvironment,
+  getConfigFolder,
+  readJsonFile,
+  type StorageEnvironment,
+  writeJsonFile,
+} from "@/services/storage/jsonFile";
 
 export type SettingsRepository = {
   load: () => SettingsState;
   save: (settings: SettingsState) => void;
-  clear: () => void;
 };
 
-type SettingsRecord = Record<string, boolean | string>;
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
 
+/** The saved object, or an empty one when the file is missing or unreadable. */
+const readFile = (file: string): Record<string, unknown> => {
+  const contents = readJsonFile(file);
+  return contents.status === "parsed" && isRecord(contents.data)
+    ? contents.data
+    : {};
+};
+
+/**
+ * Reads and writes the settings file. Missing, invalid or non-boolean values
+ * fall back to their defaults; saving keeps keys this version does not know.
+ */
 export const createSettingsRepository = (
-  conf?: Conf<SettingsRecord>,
+  environment: StorageEnvironment = currentEnvironment(),
 ): SettingsRepository => {
-  const store =
-    conf ??
-    new Conf<SettingsRecord>({
-      projectName: packageJson.name ?? "t3core-cli",
-      defaults: DEFAULT_SETTINGS as SettingsRecord,
-    });
+  const file = path.join(getConfigFolder(environment), "config.json");
+  const keys = Object.values(SETTINGS_KEYS);
 
   return {
-    load: () => ({
-      beep: store.get(SETTINGS_KEYS.beep) as boolean,
-      arrowNav: store.get(SETTINGS_KEYS.arrowNav) as boolean,
-      showHistory: store.get(SETTINGS_KEYS.showHistory) as boolean,
-    }),
-    save: (settings) => {
-      store.set(SETTINGS_KEYS.beep, settings.beep);
-      store.set(SETTINGS_KEYS.arrowNav, settings.arrowNav);
-      store.set(SETTINGS_KEYS.showHistory, settings.showHistory);
+    load: () => {
+      const saved = readFile(file);
+      const settings = { ...DEFAULT_SETTINGS };
+      for (const key of keys) {
+        const value = saved[key];
+        if (typeof value === "boolean") settings[key] = value;
+      }
+      return settings;
     },
-    clear: () => store.clear(),
+    save: (settings) => {
+      writeJsonFile(file, { ...readFile(file), ...settings });
+    },
   };
 };

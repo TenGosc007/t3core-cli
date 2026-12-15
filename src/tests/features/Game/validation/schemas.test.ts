@@ -2,11 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import { getGameInputSchema } from "@/features/Game/validation/gameInputSchema";
 import { historyInputSchema } from "@/features/Game/validation/historyInputSchema";
+import { SETTINGS_OPTIONS } from "@/features/Settings/constants/settingsOptions";
 import { settingsInputSchema } from "@/features/Settings/validation/settingsInputSchema";
 
 describe("getGameInputSchema", () => {
   describe("while the user plays", () => {
-    const schema = getGameInputSchema(true);
+    const schema = getGameInputSchema(true, 9);
 
     it("accepts numbers 1-9", () => {
       for (let i = 1; i <= 9; i++) {
@@ -33,8 +34,21 @@ describe("getGameInputSchema", () => {
     });
   });
 
+  describe.each([25, 49])("on a board with %i cells", (cells) => {
+    const schema = getGameInputSchema(true, cells);
+
+    it("accepts every field number", () => {
+      expect(schema.safeParse("1").success).toBe(true);
+      expect(schema.safeParse(String(cells)).success).toBe(true);
+    });
+
+    it("rejects the number after the last field", () => {
+      expect(schema.safeParse(String(cells + 1)).success).toBe(false);
+    });
+  });
+
   describe("while the user watches", () => {
-    const schema = getGameInputSchema(false);
+    const schema = getGameInputSchema(false, 9);
 
     it("accepts 'i' and 'h'", () => {
       expect(schema.safeParse("i").success).toBe(true);
@@ -68,7 +82,7 @@ describe("historyInputSchema", () => {
 
 describe("settingsInputSchema", () => {
   it("accepts numbers 1 to SETTINGS_OPTIONS.length", () => {
-    for (let i = 1; i <= 5; i++) {
+    for (let i = 1; i <= SETTINGS_OPTIONS.length; i++) {
       expect(settingsInputSchema.safeParse(i).success).toBe(true);
     }
   });
@@ -78,6 +92,6 @@ describe("settingsInputSchema", () => {
   });
 
   it("rejects number > options length", () => {
-    expect(settingsInputSchema.safeParse(6).success).toBe(false);
+    expect(settingsInputSchema.safeParse(SETTINGS_OPTIONS.length + 1).success).toBe(false);
   });
 });

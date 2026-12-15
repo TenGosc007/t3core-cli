@@ -19,8 +19,8 @@ and [CONTRIBUTING.md](CONTRIBUTING.md) for setup and verification. The root
   [`.editorconfig`](.editorconfig) for whitespace and line endings.
 - Keep terminal rendering and input in the UI. Route changes to game state
   through the game engine adapter in `src/features/Game/engine`, the only
-  module that imports `t3core`, and keep persistence in the settings
-  repository. Use the navigation wrapper in `src/navigation`. Edit sources,
+  module that imports `t3core`, and keep persistence in the settings and
+  rankings repositories. Use the navigation wrapper in `src/navigation`. Edit sources,
   not the generated `dist`.
 - Follow the [Rules of React](https://react.dev/reference/rules) enforced by
   `eslint-plugin-react-hooks`. Fix reported code instead of disabling rules
@@ -52,10 +52,14 @@ package name, npm dist-tags, Node.js versions, commands and scope. The
 
 For code changes, run `yarn lint`, `yarn ts:check`, and the relevant Vitest
 suites (`yarn test:cli --run` for the game in `src/tests`, `yarn test:run` for
-the full suite including tooling); keep `yarn fallow:dead-code` clean. Use
-`yarn package:check` for changes to the command's entry point, flags,
-packaging, or runtime dependencies; it also builds. `yarn release:check` runs
-the full quality gate without creating a release.
+the full suite including the leak checks and tooling); keep
+`yarn fallow:dead-code` clean. Use `yarn package:check` for changes to the command's entry point, flags,
+packaging, or runtime dependencies; it also builds. Run `yarn size:check`
+for dependency, build or packaging changes, as the
+[`cli-perf`](.agents/skills/cli-perf/SKILL.md) skill describes, and review new
+effects, timers, subscriptions and awaited engine calls with the
+[`cli-leaks-and-races`](.agents/skills/cli-leaks-and-races/SKILL.md) skill.
+`yarn release:check` runs the full quality gate without creating a release.
 
 For documentation-only changes, check accuracy against the implementation,
 run changed commands, and run `yarn docs:check` and `git diff --check`; add

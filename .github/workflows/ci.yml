@@ -18,7 +18,7 @@ jobs:
       security-events: write
       pull-requests: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -48,13 +48,20 @@ jobs:
       - name: Build and check packed CLI
         run: yarn package:check
 
+      - name: Package size limits
+        run: yarn size:check
+
       - name: Code used only by tests
         run: yarn fallow:dead-code
 
+      # Code scanning receives only functions over the complexity and CRAP
+      # thresholds. Refactoring targets are ranked advice without a threshold,
+      # so they stay in the local `yarn fallow` report instead of opening alerts.
       - uses: fallow-rs/fallow@v3
         with:
           command: health
           coverage: coverage/coverage-final.json
+          args: --complexity
           format: sarif
           auto-changed-since: true
           comment: true
@@ -64,3 +71,33 @@ jobs:
         if: always()
         with:
           sarif_file: fallow-results.sarif
+
+  minimum-node:
+    name: Command on the minimum Node.js version
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup Node.js and Yarn
+        uses: ./.github/actions/setup
+
+      - run: yarn install --frozen-lockfile
+
+      # The development tools need the Node.js version from .nvmrc; build with it.
+      - name: Build
+        run: yarn build
+
+      - name: Read engines.node
+        id: engines
+        run: echo "version=$(node -p "require('./package.json').engines.node.replace(/^>=/, '')")" >> "$GITHUB_OUTPUT"
+
+      - name: Setup minimum Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ steps.engines.outputs.version }}
+          package-manager-cache: false
+
+      - name: Run the built command
+        run: node scripts/check-min-node.mjs

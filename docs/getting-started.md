@@ -37,21 +37,26 @@ t3core-cli --version
 
 ![Home menu](img/menuv2.png)
 
-1. On the home screen, choose **New Game**.
+1. On the home screen, choose **New Game**, then **🎮 Casual**. **🏆 Ranked**
+   plays timed games against the AI; see
+   [Play a game](play-a-game.md#ranked-games).
 2. Choose a game mode: **Player vs Player**, **Player vs AI** or **AI vs AI**.
-3. For a game against the AI, choose the difficulty, then who starts.
-4. Place a move: choose a field with the arrow keys and press `Enter`. With
-   arrow-key navigation disabled, enter a field number from `1` to `9`.
-5. When the game ends, press `Enter` to play again or `q` to go back.
+3. Choose the board: **3×3**, **5×5**, **7×7** or **15×15**.
+4. For a game against the AI, choose the difficulty, then who starts.
+5. Place a move: choose a field with the arrow keys and press `Enter`. With
+   arrow-key navigation disabled, enter a field number: `1`–`9` on 3×3,
+   `1`–`25` on 5×5, `1`–`49` on 7×7 or `1`–`225` on 15×15.
+6. When the game ends, press `Enter` to play again or `q` to go back.
 
 `O` always moves first. `q` or `Esc` returns to the previous screen; `q` on the
 home screen asks whether to quit.
 
 ## Core concepts
 
-- **Screens.** The game has a home menu, a settings screen, an About screen,
-  three setup screens (game mode, difficulty, who starts) and the board. The
-  `--screen` flag opens one of them directly.
+- **Screens.** The game has a home menu, a records screen, a settings
+  screen, an About screen, six setup screens (game type, game mode, board,
+  difficulty, who starts and the ranked level) and the game.
+  The `--screen` flag opens one of them directly.
 - **Input modes.** With arrow-key navigation enabled (the default), you move
   the selection with `↑`/`↓` or the arrow keys and confirm with `Enter`. With
   it disabled, a text prompt at the bottom of the screen accepts option and

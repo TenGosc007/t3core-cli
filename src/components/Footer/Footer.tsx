@@ -1,11 +1,10 @@
 import type * as z from "@/utils/zod";
 
-import { Box, Text } from "ink";
-
 import { useExitConfirm } from "@/hooks/useExitConfirm";
 import { useSettingsArrowNav } from "@/services/settings";
 
 import { ArrowNavHint } from "../ArrowNavHint";
+import { ConfirmQuestion } from "../ConfirmQuestion";
 import { GlobalInput } from "../GlobalInput";
 
 type Props = {
@@ -25,13 +24,7 @@ export const Footer = ({
   const { confirming } = useExitConfirm();
 
   if (confirming) {
-    return (
-      <Box padding={1}>
-        <Text bold>
-          Are you sure you want to quit? <Text underline>Y</Text>/N
-        </Text>
-      </Box>
-    );
+    return <ConfirmQuestion question="Are you sure you want to quit?" />;
   }
 
   if (arrowNav) {

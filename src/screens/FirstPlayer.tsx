@@ -3,14 +3,18 @@ import {
   FIRST_PLAYER_OPTIONS,
   useFirstPlayerNavigation,
 } from "@/features/FirstPlayer";
-import { ROUTES, getSetupBreadcrumbs } from "@/navigation";
+import { ROUTES, getSetupStepTitle, useRouteState } from "@/navigation";
+
+import { getSetupTrail } from "./setupTrail";
 
 export const FirstPlayer = () => {
   const { selectFirstPlayer } = useFirstPlayerNavigation();
+  const choices = useRouteState(ROUTES.firstPlayer);
 
   return (
     <OptionScreen
-      {...getSetupBreadcrumbs(ROUTES.firstPlayer)}
+      title={getSetupStepTitle(ROUTES.firstPlayer)}
+      trail={getSetupTrail(choices)}
       options={FIRST_PLAYER_OPTIONS}
       backHint="esc Back"
       onSelect={selectFirstPlayer}

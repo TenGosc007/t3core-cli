@@ -20,3 +20,9 @@ Use `yarn fallow` for the release health check. Run `yarn test:coverage` first
 so that it reads current Vitest coverage. `yarn fallow:dead-code` reports
 code that only tests use; CI and `release:check` run both. Run other analyses
 on demand and keep `release:check` on these commands.
+
+CI uploads `fallow health --complexity` to GitHub code scanning, so an alert
+there is a function over the cyclomatic, cognitive or CRAP threshold: fix it.
+Refactoring targets and hotspots are ranked advice without a threshold; they
+appear only in the local report, and acting on one is a design decision that
+the [architecture review](../cli-architecture-review/SKILL.md) can inform.

@@ -17,7 +17,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.event.release.tag_name }}
 
@@ -98,6 +98,14 @@ jobs:
       - name: Run tests
         if: steps.check.outputs.published != 'true'
         run: yarn test:run
+
+      # npm records `gitHead` only when it publishes a directory, not an
+      # archive. Without it, npmjs.com cannot link the provenance to its
+      # source commit. The job checks out the release tag, so HEAD is the
+      # commit the provenance names; only this checkout changes.
+      - name: Record the source commit in package.json
+        if: steps.check.outputs.published != 'true'
+        run: npm pkg set gitHead="$(git rev-parse HEAD)"
 
       - name: Build and check packed CLI
         id: package

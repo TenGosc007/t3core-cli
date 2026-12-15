@@ -4,42 +4,59 @@ import type { WinningLines } from "./boardAdapter";
 import { Box } from "ink";
 import { Fragment, useMemo } from "react";
 
-import { toGrid } from "./boardAdapter";
+import { getCellLabelWidth, toGrid } from "./boardAdapter";
 import { BoardRow } from "./components/BoardRow";
 import { Border } from "./components/Border";
 
 type BoardProps = {
   board: readonly BoardField[];
+  /** Cells per row, from the game's variant. */
+  columns: number;
   selectedCell: number;
   /** Lines to highlight; pass them only for the board they belong to. */
   winningLines?: WinningLines;
   /** False in history mode: the selection keeps only its brackets. */
   highlightSelection?: boolean;
+  /** The cell of the AI's latest move, marked with `‹ ›`; see `getLastAIMove`. */
+  lastAIMove?: number | null;
   dimColor?: boolean;
 };
 
 export const Board = ({
   board,
+  columns,
   selectedCell,
   winningLines,
   highlightSelection,
+  lastAIMove = null,
   dimColor,
 }: BoardProps) => {
   const grid = useMemo(
-    () => toGrid(board, selectedCell, winningLines, highlightSelection),
-    [board, selectedCell, winningLines, highlightSelection],
+    () =>
+      toGrid(
+        board,
+        columns,
+        selectedCell,
+        winningLines,
+        highlightSelection,
+        lastAIMove,
+      ),
+    [board, columns, selectedCell, winningLines, highlightSelection, lastAIMove],
   );
+  const labelWidth = getCellLabelWidth(board.length);
 
   return (
     <Box flexDirection="column" alignSelf="center">
-      <Border type="top" />
+      <Border type="top" cols={columns} labelWidth={labelWidth} />
       {grid.map((cells, row) => (
         <Fragment key={row}>
-          <BoardRow cells={cells} dimColor={dimColor} />
-          {row < grid.length - 1 && <Border type="mid" />}
+          <BoardRow cells={cells} labelWidth={labelWidth} dimColor={dimColor} />
+          {row < grid.length - 1 && (
+            <Border type="mid" cols={columns} labelWidth={labelWidth} />
+          )}
         </Fragment>
       ))}
-      <Border type="bot" />
+      <Border type="bot" cols={columns} labelWidth={labelWidth} />
     </Box>
   );
 };

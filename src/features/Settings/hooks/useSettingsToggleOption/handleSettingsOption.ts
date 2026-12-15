@@ -9,6 +9,8 @@ import { ROUTES } from "@/navigation";
 export type SettingsCommands = {
   toggle: (key: SettingsKey) => void;
   reset: () => void;
+  /** Asks whether to clear the records; clearing waits for the answer. */
+  askClearRecords: () => void;
   navigate: (path: (typeof ROUTES)[keyof typeof ROUTES]) => void;
 };
 
@@ -21,6 +23,7 @@ export const handleSettingsOption = (
 
   if (option.type === "command") {
     if (option.command === "back") return commands.navigate(ROUTES.home);
+    if (option.command === "clearRecords") return commands.askClearRecords();
     return commands.reset();
   }
 

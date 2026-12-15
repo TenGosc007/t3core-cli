@@ -1,12 +1,22 @@
+import type { VariantDescriptor } from "../../engine/gameEngine";
+
 import { Box, Newline, Text } from "ink";
 
 import { Container } from "@/components/Container";
 
+import { getGameInfoText } from "./getGameInfoText";
+
 type GameInfoProps = {
   showInfo: boolean;
+  variant: VariantDescriptor;
+  /**
+   * Every setup choice, such as
+   * "🎮 Casual · Player vs AI · 7×7 · Normal · You play O".
+   */
+  setupLabel: string;
 };
 
-export const GameInfo = ({ showInfo }: GameInfoProps) => {
+export const GameInfo = ({ showInfo, variant, setupLabel }: GameInfoProps) => {
   return (
     <Box
       flexDirection="column"
@@ -17,14 +27,20 @@ export const GameInfo = ({ showInfo }: GameInfoProps) => {
       borderColor="yellow"
     >
       <Container>
+        {/* One line ending in "…" when it does not fit; the whole of it,
+            wrapped, while the game info is shown. Ink measures a text's
+            height again only when its content changes, so the key gives each
+            mode its own text. */}
+        <Text
+          key={showInfo ? "wrapped" : "truncated"}
+          wrap={showInfo ? "wrap" : "truncate-end"}
+        >
+          {setupLabel}
+        </Text>
         {showInfo ? (
           <>
             <Text dimColor italic>
-              Tic-tac-toe is a simple two-player game played on a 3x3 grid.
-              Players take turns marking a square with X or O, trying to get
-              three in a row horizontally, vertically, or diagonally. The game
-              ends when one player wins or all squares are filled, resulting in
-              a draw.
+              {getGameInfoText(variant)}
             </Text>
             <Newline />
             <Text italic={false} dimColor>
