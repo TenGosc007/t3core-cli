@@ -90,7 +90,7 @@ describe("the Records screen", () => {
     app = renderApp("/level");
     await app.press(KEYS.enter, "q", "y");
     await vi.waitFor(() => expect(app.frame()).toContain("Stronger than hard"));
-    for (const screen of ["Game Type / Board", "🎮 Casual", "New Game"]) {
+    for (const screen of ["🏆 Ranked / Board", "🎮 Casual", "New Game"]) {
       await app.press("q");
       await vi.waitFor(() => expect(app.frame()).toContain(screen));
     }

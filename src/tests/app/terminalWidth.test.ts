@@ -56,11 +56,11 @@ const openCasual15x15 = async () => {
 const openRanked15x15 = async () => {
   app = renderApp("/level", { columns: ENOUGH });
   await app.press("q");
-  await vi.waitFor(() => expect(app.frame()).toContain("Game Type / Board"));
+  await vi.waitFor(() => expect(app.frame()).toContain("🏆 Ranked / Board"));
   await app.press(KEYS.down, KEYS.enter);
-  await waitForFrame("Board / Level");
+  await waitForFrame("🏆 Ranked / 15×15 / Level");
   await app.press(KEYS.enter);
-  await waitForFrame("Ranked · 🔥 Challenger");
+  await waitForFrame("🏆 Ranked · 15×15 · 🔥 Challenger");
 };
 
 /** The user completes the middle row while the AI fills the top one. */
@@ -170,7 +170,11 @@ describe("a running game in a window that narrows", () => {
     await app.press(KEYS.enter);
     await waitForFrame("You: O");
 
-    for (const screen of ["Difficulty / Who Starts", "Board / Difficulty", "Game Mode / Board"]) {
+    for (const screen of [
+      "🎮 Casual / Player vs AI / 15×15 / Normal / Who Starts",
+      "🎮 Casual / Player vs AI / 15×15 / Difficulty",
+      "🎮 Casual / Player vs AI / Board",
+    ]) {
       await app.press("q");
       await vi.waitFor(() => expect(app.frame()).toContain(screen));
     }

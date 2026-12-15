@@ -260,8 +260,12 @@ so the game route receives a complete `GameConfig`. A missing or invalid
 state, such as after `--screen`, falls back to Player vs AI on the 3×3 board
 at normal difficulty on the casual setup screens, to Ranked on 7×7 on the
 level screen and to Player vs Player on 3×3 in game. The board screen lists
-only the ranked boards in Ranked, and the breadcrumbs follow the casual or
-ranked setup. A screen opened with `--screen` starts with the history of that
+only the ranked boards in Ranked. Each route state carries every earlier
+choice, so a setup screen's breadcrumb lists those choices, followed by its
+own step name (`getSetupStepTitle`), and the game's info line lists all of
+them. [`screens/setupTrail.ts`](src/screens/setupTrail.ts) turns the choices
+into the labels the options show; it sits with the screens because it reads
+the options of several features. A screen opened with `--screen` starts with the history of that
 assumed setup, with the route states the setup screens pass (a test
 compares them with the `get*Target` functions), so going back walks through
 the setup screens to home. "Random" in who starts is resolved

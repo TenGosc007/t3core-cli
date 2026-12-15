@@ -54,7 +54,7 @@ describe("going back from a screen opened with --screen", () => {
     app = renderApp(ROUTES.level);
     await flush();
     expect(app.frame()).toContain("Challenger");
-    expect(app.frame()).toContain("Game Type / Board / Level");
+    expect(app.frame()).toContain("🏆 Ranked / 7×7 / Level");
 
     await app.press("q");
     expect(app.frame()).toContain("Gomoku");

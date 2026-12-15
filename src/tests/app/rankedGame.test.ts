@@ -33,12 +33,12 @@ const openRanked5x5Master = async () => {
   expect(app.frame()).toContain("🏆 Ranked");
 
   await app.press(KEYS.down, KEYS.enter);
-  expect(app.frame()).toContain("Game Type / Board");
+  expect(app.frame()).toContain("🏆 Ranked / Board");
   expect(app.frame()).not.toContain("Classic: three in a row");
 
   // 7×7 is preselected; 5×5 is above it.
   await app.press(KEYS.up, KEYS.enter);
-  expect(app.frame()).toContain("Game Type / Board / Level");
+  expect(app.frame()).toContain("🏆 Ranked / 5×5 / Level");
 
   await app.press(KEYS.down, KEYS.enter);
 };
@@ -46,6 +46,8 @@ const openRanked5x5Master = async () => {
 /** Places the user's move on the selected cell and lets the AI answer. */
 const playAndAnswer = async (...keys: string[]) => {
   await app.press(...keys, KEYS.enter);
+  // On a loaded test run the AI's request can come a moment later.
+  await vi.waitFor(() => expect(controlledAI.pendingCount()).toBe(1));
   controlledAI.respond();
   await flush();
 };
@@ -54,7 +56,7 @@ describe("a ranked game", () => {
   it("is set up through the game type, the board and the level", async () => {
     await openRanked5x5Master();
 
-    expect(app.frame()).toContain("Ranked · 👑 Master");
+    expect(app.frame()).toContain("🏆 Ranked · 5×5 · 👑 Master");
     expect(app.frame()).toContain("esc Give up");
     expect(controlledAI.latestSnapshot()).toMatchObject({
       variant: { id: "four-in-row-5x5" },
@@ -97,7 +99,7 @@ describe("a ranked game", () => {
 
     await app.press("n");
     expect(app.frame()).not.toContain("Give up this game?");
-    expect(app.frame()).toContain("Ranked · 👑 Master");
+    expect(app.frame()).toContain("🏆 Ranked · 5×5 · 👑 Master");
   });
 
   it("leaves and disposes the game when the user gives up", async () => {

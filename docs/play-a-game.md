@@ -7,7 +7,11 @@ and game info. It assumes you can start the game; see
 
 ## Game type
 
-Choosing **New Game** opens the game type screen:
+Choosing **New Game** opens the game type screen. On the next screens, the
+header lists what you have chosen so far, followed by the current step, for
+example `🎮 Casual / Player vs AI / 7×7 / Difficulty` or
+`🏆 Ranked / 15×15 / Level`. `q` or `Esc` goes back one step and drops the
+last choice.
 
 - **🎮 Casual** — every game mode, board and difficulty, with move history
   when it is enabled. The game mode screen comes next.
@@ -76,6 +80,11 @@ arrow-key navigation is enabled. `q` or `Esc` returns to the previous screen.
 
 ## Game
 
+The line at the top of the game shows every choice, for example
+`🎮 Casual · Player vs AI · 7×7 · Normal · You play O`. In a narrow window it
+stays on one line and ends with `…`; press `i` to show the game info and the
+whole line.
+
 - When arrow-key navigation is enabled (the default), use arrow keys to choose a field and `Enter` to confirm.
 - When it is disabled, enter a field number to place a move: `1`–`9` on 3×3, `1`–`25` on 5×5, `1`–`49` on 7×7 or `1`–`225` on 15×15. Fields are numbered row by row from the top left. In AI vs AI, the board only shows the game.
 - With arrow keys, the selection starts in the center of the board and wraps around at its edges.
@@ -104,8 +113,8 @@ After **🏆 Ranked**, choose the board and the level:
 - **Level:** **🔥 Challenger** plays like the Hard difficulty. **👑 Master**
   looks further ahead than Hard and makes fewer mistakes.
 
-The line at the top of the game shows the level, for example
-`Ranked · 👑 Master`. In a ranked game:
+The line at the top of the game shows the board and the level, for example
+`🏆 Ranked · 15×15 · 👑 Master`. In a ranked game:
 
 - You play `O`, so you always start.
 - The game measures your time. It cannot pause and moves cannot be undone,

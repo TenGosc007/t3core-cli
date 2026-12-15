@@ -29,6 +29,10 @@ const VARIANT_DETAILS: Record<CliVariant, ListOption> = {
 
 export type BoardVariantOption = ListOption & { variant: CliVariant };
 
+/** A board's name, such as "7×7", as its option shows it. */
+export const getBoardVariantLabel = (variant: CliVariant): string =>
+  VARIANT_DETAILS[variant].label;
+
 /** Boards, smallest first. */
 const BOARD_VARIANT_OPTIONS: readonly BoardVariantOption[] =
   CLI_VARIANTS.map((variant) => ({ ...VARIANT_DETAILS[variant], variant }));

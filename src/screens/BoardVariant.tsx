@@ -10,12 +10,15 @@ import {
   getRequiredColumns,
 } from "@/features/Game/utils/terminalWidth";
 import { useTerminalColumns } from "@/hooks/useTerminalColumns";
-import { ROUTES, getSetupBreadcrumbs } from "@/navigation";
+import { ROUTES, getSetupStepTitle, useRouteState } from "@/navigation";
 import { beep } from "@/services/settings";
 
+import { getSetupTrail } from "./setupTrail";
+
 export const BoardVariant = () => {
-  const { gameType, options, initialIndex, selectBoardVariant } =
+  const { options, initialIndex, selectBoardVariant } =
     useBoardVariantNavigation();
+  const choices = useRouteState(ROUTES.board);
   const columns = useTerminalColumns();
   const [error, setError] = useState<string | null>(null);
 
@@ -34,7 +37,8 @@ export const BoardVariant = () => {
 
   return (
     <OptionScreen
-      {...getSetupBreadcrumbs(ROUTES.board, gameType)}
+      title={getSetupStepTitle(ROUTES.board)}
+      trail={getSetupTrail(choices)}
       options={options}
       initialIndex={initialIndex}
       backHint="esc Back"

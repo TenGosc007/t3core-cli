@@ -41,14 +41,16 @@ const openRanked5x5Master = async (options: Parameters<typeof renderApp>[1] = {}
   app = renderApp("/level", options);
   // The level screen assumes 7×7; go back to the board screen for 5×5.
   await app.press("q");
-  await vi.waitFor(() => expect(app.frame()).toContain("Game Type / Board"));
+  await vi.waitFor(() => expect(app.frame()).toContain("🏆 Ranked / Board"));
   await app.press(KEYS.up, KEYS.enter, KEYS.down, KEYS.enter);
-  expect(app.frame()).toContain("Ranked · 👑 Master");
+  expect(app.frame()).toContain("🏆 Ranked · 5×5 · 👑 Master");
 };
 
 /** Places the user's move on the selected cell and lets the AI answer. */
 const playAndAnswer = async (...keys: string[]) => {
   await app.press(...keys, KEYS.enter);
+  // On a loaded test run the AI's request can come a moment later.
+  await vi.waitFor(() => expect(controlledAI.pendingCount()).toBe(1));
   controlledAI.respond();
   await flush();
 };

@@ -26,8 +26,8 @@ import { useAIThinkingIndicator } from "./hooks/useAIThinkingIndicator";
 type GameProps = {
   gameState: GameSnapshot;
   ui: UIState;
-  /** The ranked level, such as "🔥 Challenger"; null outside Ranked. */
-  rankedLabel: string | null;
+  /** Every setup choice, such as "🎮 Casual · Player vs AI · 7×7 · Normal". */
+  setupLabel: string;
   /**
    * The view shown after a ranked game, once its summary appears; null
    * shows the game as usual. The tabs then replace the player prompt.
@@ -42,7 +42,7 @@ type GameProps = {
 export const Game = ({
   gameState,
   ui,
-  rankedLabel,
+  setupLabel,
   afterGameView = null,
   afterGameContent,
   boardNotice = null,
@@ -67,7 +67,7 @@ export const Game = ({
       <GameInfo
         showInfo={ui.showInfo}
         variant={gameState.variant}
-        rankedLabel={rankedLabel}
+        setupLabel={setupLabel}
       />
 
       <Container justifyContent="center" marginTop={1} paddingBottom={0}>

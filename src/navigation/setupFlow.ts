@@ -42,32 +42,12 @@ const STEP_LABELS = {
 
 export type SetupStepPath = keyof typeof STEP_LABELS;
 
-const SETUP_STEPS: Record<GameType, readonly SetupStepPath[]> = {
-  casual: [
-    ROUTES.gameType,
-    ROUTES.gameMode,
-    ROUTES.board,
-    ROUTES.difficulty,
-    ROUTES.firstPlayer,
-  ],
-  ranked: [ROUTES.gameType, ROUTES.board, ROUTES.level],
-};
-
 /**
- * Breadcrumbs of a setup screen: its own label as `title`, and the labels
- * of the steps before it in the casual or ranked setup as `trail`.
+ * A setup screen's name for the end of its breadcrumb. The steps before it
+ * show the choices made there; see `src/screens/setupTrail.ts`.
  */
-export const getSetupBreadcrumbs = (
-  path: SetupStepPath,
-  gameType: GameType = "casual",
-) => {
-  const steps = SETUP_STEPS[gameType];
-  const index = Math.max(steps.indexOf(path), 0);
-  return {
-    title: STEP_LABELS[path],
-    trail: steps.slice(0, index).map((step) => STEP_LABELS[step]),
-  };
-};
+export const getSetupStepTitle = (path: SetupStepPath): string =>
+  STEP_LABELS[path];
 
 const isRankedVariant = (variant: CliVariant): variant is RankedVariant =>
   RANKED_VARIANTS.some((ranked) => ranked === variant);

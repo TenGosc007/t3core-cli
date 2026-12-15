@@ -28,6 +28,7 @@ import { useSettingsShowHistory } from "@/services/settings";
 
 import { Game as GameView } from "../features/Game";
 import { GameFooter } from "../features/Game/components/GameFooter";
+import { getGameSetupLabel } from "./setupTrail";
 
 export const Game = () => {
   const config = useRouteState(ROUTES.game);
@@ -113,9 +114,7 @@ export const Game = () => {
       <GameView
         gameState={gameState}
         ui={ui}
-        rankedLabel={
-          gameState.ranked && RANKED_LEVEL_DETAILS[gameState.ranked.level].label
-        }
+        setupLabel={getGameSetupLabel(config)}
         afterGameView={afterGameView}
         afterGameContent={
           summary &&

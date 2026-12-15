@@ -16,7 +16,7 @@ import {
   getInitialEntries,
   getLevelTarget,
   getModeTarget,
-  getSetupBreadcrumbs,
+  getSetupStepTitle,
 } from "@/navigation/setupFlow";
 import { ROUTES } from "@/navigation/types";
 
@@ -119,47 +119,16 @@ describe("ranked setup flow", () => {
   });
 });
 
-describe("getSetupBreadcrumbs", () => {
-  it("shows only the first step on the game type screen", () => {
-    expect(getSetupBreadcrumbs(ROUTES.gameType)).toEqual({
-      title: "Game Type",
-      trail: [],
-    });
-  });
-
-  it("leads to the game mode through the game type", () => {
-    expect(getSetupBreadcrumbs(ROUTES.gameMode)).toEqual({
-      title: "Game Mode",
-      trail: ["Game Type"],
-    });
-  });
-
-  it("leads to the casual board through the game type and mode", () => {
-    expect(getSetupBreadcrumbs(ROUTES.board)).toEqual({
-      title: "Board",
-      trail: ["Game Type", "Game Mode"],
-    });
-  });
-
-  it("lists every earlier casual step on the who starts screen", () => {
-    expect(getSetupBreadcrumbs(ROUTES.firstPlayer)).toEqual({
-      title: "Who Starts",
-      trail: ["Game Type", "Game Mode", "Board", "Difficulty"],
-    });
-  });
-
-  it("leads to the ranked board straight from the game type", () => {
-    expect(getSetupBreadcrumbs(ROUTES.board, "ranked")).toEqual({
-      title: "Board",
-      trail: ["Game Type"],
-    });
-  });
-
-  it("leads to the level through the game type and the board", () => {
-    expect(getSetupBreadcrumbs(ROUTES.level, "ranked")).toEqual({
-      title: "Level",
-      trail: ["Game Type", "Board"],
-    });
+describe("getSetupStepTitle", () => {
+  it.each([
+    [ROUTES.gameType, "Game Type"],
+    [ROUTES.gameMode, "Game Mode"],
+    [ROUTES.board, "Board"],
+    [ROUTES.difficulty, "Difficulty"],
+    [ROUTES.firstPlayer, "Who Starts"],
+    [ROUTES.level, "Level"],
+  ] as const)("names %s %s", (path, title) => {
+    expect(getSetupStepTitle(path)).toBe(title);
   });
 });
 
