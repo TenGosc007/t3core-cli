@@ -228,7 +228,9 @@ active screen and these handlers:
 
 Pure functions such as `handleArrowNavInput`, `shouldGoBack` and
 `handleExitInput` decide what a key does; hooks only connect them to Ink, so
-the decisions are unit-tested without a terminal.
+the decisions are unit-tested without a terminal. On the game screen,
+[`getActiveInputs`](src/screens/gameScreenState.ts) decides which of these
+handlers are active in each state, as the table above describes.
 
 ## Navigation
 

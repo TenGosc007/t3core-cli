@@ -1,3 +1,7 @@
+import type { InteractionKey } from "@/features/Game/constants/gameConstants";
+import type { GameEngine, RankedSummary } from "@/features/Game/engine/gameEngine";
+import type { UIState } from "@/features/Game/reducers/gameReducer";
+
 import { useCallback, useState } from "react";
 
 import { TerminalTooNarrow } from "@/features/Game/components/TerminalTooNarrow";
@@ -32,29 +36,53 @@ import {
 
 import { Game as GameView } from "../features/Game";
 import { GameFooter } from "../features/Game/components/GameFooter";
+import {
+  getActiveInputs,
+  getAfterGameView,
+  getEndFooterProps,
+} from "./gameScreenState";
 import { getGameSetupLabel } from "./setupTrail";
 
-export const Game = () => {
-  const config = useRouteState(ROUTES.game);
-  // A board wider than the terminal breaks the frame: the game does not
-  // start, and a running game stops when the window narrows. The error then
-  // stays until the screen is left.
-  const [size] = useState(() => getVariantDescriptor(config.variant));
-  const { tooNarrow, setTooNarrow } = useInitialTerminalFit(size);
-  const engine = useGameEngine(config, tooNarrow === null);
-  const showHistory = useSettingsShowHistory();
-  const { gameState, ui, commands, makeInteraction } = useGameViewModel(engine);
-  const { isGameOver, canSelectFields, canShowHistory, canForfeit } =
-    getGameControls(gameState, showHistory);
-  const terminal = useStopWhenTooNarrow({
-    engine,
-    size,
-    tooNarrow,
-    setTooNarrow,
-    restart: commands.restart,
-  });
-  const isStopped = tooNarrow !== null;
+type GameCommands = ReturnType<typeof useGameViewModel>["commands"];
 
+/**
+ * After a ranked game the summary replaces the board after a delay, a
+ * top-10 result asks for a name and opens the records once saved, and Enter
+ * plays again only after a lock.
+ */
+const useRankedEnd = (
+  summary: RankedSummary | null,
+  commands: GameCommands,
+  restart: () => void,
+) => {
+  const showRecords = useCallback(
+    () => commands.setAfterGameView("records"),
+    [commands],
+  );
+  const result = useRankedResult(summary, showRecords);
+  const playAgain = usePlayAgainGate(result.playAgainKey, restart);
+  return { result, playAgain };
+};
+
+type KeysProps = {
+  engine: GameEngine;
+  ui: UIState;
+  commands: GameCommands;
+  /** From getActiveInputs: which handlers may read keys. */
+  inputs: ReturnType<typeof getActiveInputs>;
+  isBoardActive: boolean;
+  onEndKey: (key: InteractionKey) => void;
+};
+
+/** The game screen's key handlers, each active as `inputs` says. */
+const useGameScreenKeys = ({
+  engine,
+  ui,
+  commands,
+  inputs,
+  isBoardActive,
+  onEndKey,
+}: KeysProps) => {
   // A running ranked game cannot pause, so `q` and `Esc` ask before giving
   // it up; otherwise they go back. Leaving cannot stop a ranked game, so
   // giving up disposes it at once: an AI answer that arrives before the
@@ -64,110 +92,132 @@ export const Game = () => {
     engine.dispose();
     goBack();
   }, [engine, goBack]);
-  const isForfeitOpen = useForfeitConfirm({
-    isActive: canForfeit && !isStopped,
+  useForfeitConfirm({
+    isActive: inputs.forfeit,
     confirming: ui.forfeitConfirming,
     setConfirming: commands.setForfeitConfirm,
     onForfeit: giveUp,
   });
-
-  // After a ranked game the summary replaces the board after a delay, a
-  // top-10 result asks for a name, and Enter plays again only after a lock.
-  // While the name prompt is open, it alone reads the keyboard.
-  const { rankedSummary: summary, variant } = gameState;
-  const showRecords = useCallback(
-    () => commands.setAfterGameView("records"),
-    [commands],
-  );
-  const result = useRankedResult(summary, showRecords);
-  const playAgain = usePlayAgainGate(result.playAgainKey, terminal.restart);
-  useAfterGameViewInput({
-    isActive: result.isSummaryShown && !result.isPromptOpen && !isStopped,
-    view: ui.afterGameView,
-    setView: commands.setAfterGameView,
-  });
-
-  useGoBack({
-    isActive: isStopped || (!canForfeit && !result.isHoldingLeave),
-  });
+  useGoBack({ isActive: inputs.goBack });
   useArrowNavInput({
     ui,
     commands,
-    isBoardActive: !isGameOver && canSelectFields,
-    isActive: !isForfeitOpen && !result.isPromptOpen && !isStopped,
+    isBoardActive,
+    isActive: inputs.arrowNav,
+  });
+  useAfterGameViewInput({
+    isActive: inputs.afterGameViews,
+    view: ui.afterGameView,
+    setView: commands.setAfterGameView,
   });
   // With typed input, `h` and `i` are typed into the footer during the game;
   // after it, the footer has no input, so they work as single keys.
+  useGameEndKeys({ isActive: inputs.gameEndKeys, onKey: onEndKey });
+};
+
+/**
+ * Everything the game screen renders and every key handler it runs. The
+ * screen only draws what this returns.
+ */
+const useGameScreen = () => {
+  const config = useRouteState(ROUTES.game);
+  // A board wider than the terminal breaks the frame: the game does not
+  // start, and a running game stops when the window narrows. The error then
+  // stays until the screen is left.
+  const [size] = useState(() => getVariantDescriptor(config.variant));
+  const { tooNarrow, setTooNarrow } = useInitialTerminalFit(size);
+  const engine = useGameEngine(config, tooNarrow === null);
+  const showHistory = useSettingsShowHistory();
   const arrowNav = useSettingsArrowNav();
-  useGameEndKeys({
-    isActive:
-      !arrowNav &&
-      isGameOver &&
-      !ui.historyMode &&
-      !result.isPromptOpen &&
-      !isStopped,
-    onKey: makeInteraction,
+  const { gameState, ui, commands, makeInteraction, submitInput } =
+    useGameViewModel(engine);
+  const { isGameOver, canSelectFields, canShowHistory, canForfeit } =
+    getGameControls(gameState, showHistory);
+  const terminal = useStopWhenTooNarrow({
+    engine,
+    size,
+    tooNarrow,
+    setTooNarrow,
+    restart: commands.restart,
   });
 
-  const handleOptionSelect = useCallback(
-    (value: string) => {
-      makeInteraction(value);
-      if (isNaN(+value)) return;
-      if (ui.historyMode) commands.resumeFromHistory(+value);
-      else commands.makeMove(+value - 1);
-    },
-    [makeInteraction, ui.historyMode, commands],
+  const { rankedSummary: summary, variant } = gameState;
+  const { result, playAgain } = useRankedEnd(summary, commands, terminal.restart);
+
+  // Which key handlers may read keys; see getActiveInputs.
+  const inputs = getActiveInputs({
+    canForfeit,
+    forfeitConfirming: ui.forfeitConfirming,
+    isStopped: tooNarrow !== null,
+    isGameOver,
+    arrowNav,
+    isHistoryModeOn: ui.historyMode,
+    isSummaryShown: result.isSummaryShown,
+    isPromptOpen: result.isPromptOpen,
+    isHoldingLeave: result.isHoldingLeave,
+  });
+
+  useGameScreenKeys({
+    engine,
+    ui,
+    commands,
+    inputs,
+    isBoardActive: !isGameOver && canSelectFields,
+    onEndKey: makeInteraction,
+  });
+
+  const afterGameView = getAfterGameView(
+    result.isSummaryShown,
+    ui.afterGameView,
   );
 
-  if (tooNarrow !== null) {
-    return <TerminalTooNarrow lines={getTooNarrowLines(size, tooNarrow)} />;
-  }
+  return {
+    tooNarrowLines: tooNarrow && getTooNarrowLines(size, tooNarrow),
+    view: {
+      gameState,
+      ui,
+      setupLabel: getGameSetupLabel(config),
+      afterGameView,
+      boardNotice: terminal.fits ? null : getHiddenBoardNotice(size),
+    },
+    afterGame: {
+      view: afterGameView,
+      summary,
+      result,
+      boardLabel: `${variant.rows}×${variant.columns}`,
+      levelLabels: RANKED_LEVEL_DETAILS,
+    },
+    footer: {
+      phase: gameState.phase,
+      cellCount: gameState.board.length,
+      historyLength: gameState.history.length,
+      isHistoryModeOn: ui.historyMode,
+      showHistory: canShowHistory,
+      canSelectFields,
+      exitHint: canForfeit ? "esc Give up" : undefined,
+      question: inputs.isForfeitOpen ? "Give up this game?" : null,
+      ...getEndFooterProps({
+        isRankedEnd: summary !== null,
+        isPromptOpen: result.isPromptOpen,
+        isHoldingLeave: result.isHoldingLeave,
+        isPlayAgainUnlocked: playAgain.isUnlocked,
+        confirmPlayAgain: playAgain.confirm,
+        restart: terminal.restart,
+      }),
+      onSubmit: submitInput,
+    },
+  };
+};
 
-  const afterGameView = result.isSummaryShown ? ui.afterGameView : null;
+export const Game = () => {
+  const { tooNarrowLines, view, afterGame, footer } = useGameScreen();
+
+  if (tooNarrowLines) return <TerminalTooNarrow lines={tooNarrowLines} />;
 
   return (
     <>
-      <GameView
-        gameState={gameState}
-        ui={ui}
-        setupLabel={getGameSetupLabel(config)}
-        afterGameView={afterGameView}
-        afterGameContent={
-          summary &&
-          (afterGameView === "summary" || afterGameView === "records") && (
-            <RankedAfterGame
-              view={afterGameView}
-              summary={summary}
-              result={result}
-              boardLabel={`${variant.rows}×${variant.columns}`}
-              levelLabel={RANKED_LEVEL_DETAILS[summary.level].label}
-            />
-          )
-        }
-        boardNotice={terminal.fits ? null : getHiddenBoardNotice(size)}
-      />
-
-      <GameFooter
-        phase={gameState.phase}
-        cellCount={gameState.board.length}
-        historyLength={gameState.history.length}
-        isHistoryModeOn={ui.historyMode}
-        showHistory={canShowHistory}
-        canSelectFields={canSelectFields}
-        exitHint={canForfeit ? "esc Give up" : undefined}
-        question={isForfeitOpen ? "Give up this game?" : null}
-        endMessage={
-          result.isPromptOpen
-            ? "Enter: save the record · Esc: skip"
-            : result.isHoldingLeave
-              ? "Top 10! Name your record in the summary"
-              : undefined
-        }
-        isEndActive={!result.isPromptOpen}
-        isEndReady={summary ? playAgain.isUnlocked : undefined}
-        onSubmit={handleOptionSelect}
-        onRestart={summary ? playAgain.confirm : terminal.restart}
-      />
+      <GameView {...view} afterGameContent={<RankedAfterGame {...afterGame} />} />
+      <GameFooter {...footer} />
     </>
   );
 };

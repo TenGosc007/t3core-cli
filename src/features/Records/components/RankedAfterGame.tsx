@@ -1,5 +1,6 @@
 import type { RankedResult } from "../hooks/useRankedResult";
-import type { RankedSummary } from "@/features/Game/engine/types";
+import type { RankedLevel, RankedSummary } from "@/features/Game/engine/types";
+import type { AfterGameView } from "@/features/Game/reducers/gameReducer";
 
 import { Text } from "ink";
 
@@ -9,11 +10,14 @@ import { RecordNamePrompt } from "./RecordNamePrompt";
 import { RecordsTable } from "./RecordsTable";
 
 type Props = {
-  view: "summary" | "records";
-  summary: RankedSummary;
+  /** The view in the board's place; nothing is shown for the board or null. */
+  view: AfterGameView | null;
+  /** The finished ranked game; null shows nothing. */
+  summary: RankedSummary | null;
   result: RankedResult;
   boardLabel: string;
-  levelLabel: string;
+  /** The label of each level, such as "👑 Master". */
+  levelLabels: Record<RankedLevel, { label: string }>;
 };
 
 /** The summary or the records of a finished ranked game. */
@@ -22,8 +26,9 @@ export const RankedAfterGame = ({
   summary,
   result,
   boardLabel,
-  levelLabel,
+  levelLabels,
 }: Props) => {
+  if (summary === null || view === null || view === "board") return null;
   if (view === "records") {
     return (
       <RecordsTable
@@ -49,7 +54,7 @@ export const RankedAfterGame = ({
     <RankedSummaryView
       summary={summary}
       boardLabel={boardLabel}
-      levelLabel={levelLabel}
+      levelLabel={levelLabels[summary.level].label}
       scoreText={getScoreText({
         summary,
         score: result.score,

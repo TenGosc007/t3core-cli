@@ -3,24 +3,16 @@ import type { RankedSummary } from "@/features/Game/engine/types";
 import { useCallback, useRef, useState } from "react";
 
 import { useShowAfterDelay } from "@/hooks/useShowAfterDelay";
-import {
-  getRecordPosition,
-  SCORE_VERSION,
-  useRankingsStore,
-} from "@/services/rankings";
+import { SCORE_VERSION, useRankingsStore } from "@/services/rankings";
 
 import { SUMMARY_DELAY_MS } from "../constants/recordsConstants";
 import { getRecordName } from "../utils/format";
+import {
+  getRankedResultState,
+  type Resolution,
+} from "../utils/getRankedResultState";
 import { getRankedScore } from "../utils/score";
 import { useRecordEntries } from "./useRecordEntries";
-
-/** How the user answered the name prompt of one game. */
-type Resolution = {
-  summary: RankedSummary;
-  saved: boolean;
-  /** The saved entry's place, or null when skipped or no longer in the table. */
-  position: number | null;
-};
 
 /**
  * The result of a finished ranked game: its score, its place in the records
@@ -38,15 +30,14 @@ export const useRankedResult = (
   const score = summary ? getRankedScore(summary) : null;
 
   const [resolution, setResolution] = useState<Resolution | null>(null);
-  const resolved =
-    resolution !== null && resolution.summary === summary ? resolution : null;
-  const openPosition = score === null ? null : getRecordPosition(table, score);
-  // A result that makes the top 10 asks for a name; until it is saved or
-  // skipped, leaving the screen and playing again wait.
-  const isPending = openPosition !== null && resolved === null;
-
   const isSummaryShown = useShowAfterDelay(summary, SUMMARY_DELAY_MS);
-  const isPromptOpen = isSummaryShown && isPending;
+  const state = getRankedResultState({
+    summary,
+    score,
+    table,
+    resolution,
+    isSummaryShown,
+  });
 
   // The guard a second Enter in the same input chunk would still pass,
   // before the closed prompt renders.
@@ -81,28 +72,7 @@ export const useRankedResult = (
     }
   }, [summary, setResolution]);
 
-  const savedPosition = resolved?.saved ? resolved.position : null;
-
-  return {
-    score,
-    table,
-    lastName,
-    /** The place the score takes, or would take, in the table. */
-    position: resolved?.saved ? savedPosition : openPosition,
-    /** The saved entry's place, to highlight it; null until saved. */
-    savedPosition,
-    isSummaryShown,
-    isPromptOpen,
-    /** The result waits for its name, so `q` and `Esc` must not leave. */
-    isHoldingLeave: isPending,
-    /**
-     * Changes when the lock before playing again starts: when the summary
-     * appears and when the prompt is answered. Null while Enter must wait.
-     */
-    playAgainKey: !isSummaryShown || isPromptOpen ? null : (resolved ?? summary),
-    save,
-    skip,
-  };
+  return { score, table, lastName, isSummaryShown, ...state, save, skip };
 };
 
 export type RankedResult = ReturnType<typeof useRankedResult>;
