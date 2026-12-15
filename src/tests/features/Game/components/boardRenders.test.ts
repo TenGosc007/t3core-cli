@@ -83,6 +83,19 @@ describe("Board renders on 15x15", () => {
     ).toBe(1);
   });
 
+  it("re-renders only the cells the AI's latest move leaves and enters", async () => {
+    const afterFirst = board.map((field, index) => (index === 7 ? "X" : field));
+    await countCellRenders(() =>
+      view.rerender({ board: afterFirst, columns: COLUMNS, selectedCell: 0, lastAIMove: 7 }),
+    );
+    const afterSecond = afterFirst.map((field, index) => (index === 8 ? "X" : field));
+    expect(
+      await countCellRenders(() =>
+        view.rerender({ board: afterSecond, columns: COLUMNS, selectedCell: 0, lastAIMove: 8 }),
+      ),
+    ).toBe(2);
+  });
+
   it("re-renders the cells of a winning line", async () => {
     const winningLines = [[0, 1, 2, 3, 4]];
     expect(

@@ -13,6 +13,9 @@ describe("resolveScreen", () => {
     ["board", ROUTES.board],
     ["difficulty", ROUTES.difficulty],
     ["firstPlayer", ROUTES.firstPlayer],
+    ["gameType", ROUTES.gameType],
+    ["level", ROUTES.level],
+    ["records", ROUTES.records],
   ])("resolves %s", (name, route) => {
     expect(resolveScreen(name)).toBe(route);
   });
@@ -24,6 +27,7 @@ describe("resolveScreen", () => {
     ["game-mode", ROUTES.gameMode],
     ["GAME_MODE", ROUTES.gameMode],
     ["first-player", ROUTES.firstPlayer],
+    ["game-type", ROUTES.gameType],
   ])("ignores casing and separators in %s", (name, route) => {
     expect(resolveScreen(name)).toBe(route);
   });

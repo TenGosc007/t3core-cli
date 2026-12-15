@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { PLAY_AGAIN_LOCK_MS, SUMMARY_DELAY_MS } from "@/features/Records/constants/recordsConstants";
+
 import { controlledAI } from "../helpers/controlledAI";
 import { fakeGameTimers, flush, KEYS, type RenderedApp, renderApp } from "../helpers/renderApp";
 
@@ -17,6 +19,8 @@ const BUDGET = {
   humanMoveAgainstAI: 1, // The move and the AI's turn are one snapshot.
   fastAIReply: 1, // Before the thinking indicator appears.
   aiVsAiMove: 2, // The AI's turn, then its move.
+  summaryAppears: 1, // The summary replaces the board after a ranked game.
+  playAgainUnlocks: 1, // The play-again hint brightens.
 } as const;
 
 vi.mock("@/services/settings/SettingsRepository", () => ({
@@ -95,5 +99,28 @@ describe("render budget", () => {
         }),
       ).toBeLessThanOrEqual(BUDGET.aiVsAiMove);
     }
+  });
+
+  it("shows the summary of a ranked game", async () => {
+    fakeGameTimers();
+    // Ranked 7×7 Challenger; a loss, so no name prompt opens.
+    app = renderApp("/level");
+    await app.press(KEYS.enter);
+    for (const key of ["", KEYS.down, KEYS.down, KEYS.down, KEYS.right]) {
+      await app.press(...(key ? [key] : []), KEYS.enter);
+      controlledAI.respond();
+      await flush();
+    }
+    expect(app.frame()).toContain("You (O) lose");
+
+    expect(
+      await commitsOf(() => vi.advanceTimersByTime(SUMMARY_DELAY_MS)),
+    ).toBeLessThanOrEqual(BUDGET.summaryAppears);
+    expect(app.frame()).toContain("[ Summary ]");
+    expect(
+      await commitsOf(() => vi.advanceTimersByTime(PLAY_AGAIN_LOCK_MS)),
+    ).toBeLessThanOrEqual(BUDGET.playAgainUnlocks);
+    // Nothing renders while the summary stays on screen.
+    expect(await commitsOf(() => vi.advanceTimersByTime(60_000))).toBe(0);
   });
 });

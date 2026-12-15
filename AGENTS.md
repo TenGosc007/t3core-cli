@@ -19,8 +19,8 @@ and [CONTRIBUTING.md](CONTRIBUTING.md) for setup and verification. The root
   [`.editorconfig`](.editorconfig) for whitespace and line endings.
 - Keep terminal rendering and input in the UI. Route changes to game state
   through the game engine adapter in `src/features/Game/engine`, the only
-  module that imports `t3core`, and keep persistence in the settings
-  repository. Use the navigation wrapper in `src/navigation`. Edit sources,
+  module that imports `t3core`, and keep persistence in the settings and
+  rankings repositories. Use the navigation wrapper in `src/navigation`. Edit sources,
   not the generated `dist`.
 - Follow the [Rules of React](https://react.dev/reference/rules) enforced by
   `eslint-plugin-react-hooks`. Fix reported code instead of disabling rules

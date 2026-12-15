@@ -10,7 +10,7 @@ settings are stored. `t3core-cli --help` prints the same flags.
 t3core-cli [options]
 ```
 
-- `--screen` — initial screen to show (`home`, `settings`, `gameMode`, `board`, `difficulty`, `firstPlayer`, `game`, `about`). Case and separators are ignored, so `game-mode` also works. Unknown values open `home`. Setup screens opened this way assume Player vs AI on the 3×3 board at normal difficulty, and `game` starts Player vs Player on 3×3. `q` or `Esc` then goes back through the screens that lead there, as if you had chosen those options, to the home screen. Defaults to `home`.
+- `--screen` — initial screen to show (`home`, `settings`, `gameType`, `gameMode`, `board`, `difficulty`, `firstPlayer`, `level`, `game`, `records`, `about`). Case and separators are ignored, so `game-mode` also works. Unknown values open `home`. Casual setup screens opened this way assume Player vs AI on the 3×3 board at normal difficulty, `level` assumes a ranked game on 7×7, and `game` starts Player vs Player on 3×3. `q` or `Esc` then goes back through the screens that lead there, as if you had chosen those options, to the home screen. Defaults to `home`.
 - `--sound` — enable or disable sound (`true`/`false`). Without it, the saved **Sound** setting applies.
 - `--arrowNav` — enable or disable arrow-key navigation (`true`/`false`). Without it, the saved **Use Arrow Keys** setting applies.
 - `--showHistory` — enable or disable the game history feature (`true`/`false`). Without it, the saved **Show Game History** setting applies.
@@ -28,15 +28,20 @@ t3core-cli --mobile
 
 ## Settings
 
-The Settings screen has three toggles and a reset command:
+The Settings screen has three toggles and two commands:
+
+![Settings screen with Clear records selected](img/settings.png)
 
 | Setting | Flag | Default | Effect |
 | --- | --- | --- | --- |
 | **Sound** | `--sound` | on | Rings the terminal bell on screen changes, moves and rejected input. |
 | **Use Arrow Keys** | `--arrowNav`, `--mobile` | on | Arrow keys and `Enter` instead of a typed-number prompt. |
-| **Show Game History** | `--showHistory` | off | Enables the `h` key and the move history on the board. |
+| **Show Game History** | `--showHistory` | off | Enables the `h` key and the move history on the board. Ranked games never show history. |
 
-**Reset to default** restores the defaults above and saves them.
+**Clear records** asks `Clear all records? Y/N`. `y` deletes every ranked
+records table and keeps the name you entered last; `n` or `Esc` keeps them.
+**Reset to default** restores the defaults above and saves them; it does not
+change the records.
 
 Flags change the settings for the current run only; they are not saved. A
 setting without a flag keeps its saved value, or the default above if
@@ -55,6 +60,21 @@ configuration directory:
 A file that is not valid JSON, or a value that is not `true` or `false`,
 counts as not saved: the default applies, and the next change in the
 Settings screen rewrites the file.
+
+## Saved records
+
+Ranked records are saved in `rankings.json`, in the same folder as
+`config.json`, for example `~/.config/t3core-cli-nodejs/rankings.json` on
+Linux. The file holds the top 10 of each board and level and the name you
+entered last. It is read when the command starts and again just before a
+record is saved or the records are cleared, so a record saved in another
+terminal is kept.
+
+A file that is not valid JSON or not a records file counts as empty. Before
+the next record or **Clear records** replaces it, the old file is copied to
+`rankings.json.bak`.
+A file written by a newer version of `t3core-cli` is never replaced: an
+older version shows no records and keeps new ones until it quits.
 
 ## Next steps
 

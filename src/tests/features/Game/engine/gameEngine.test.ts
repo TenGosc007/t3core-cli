@@ -8,9 +8,12 @@ import {
   CLI_VARIANTS,
   DEFAULT_DIFFICULTY,
   DEFAULT_VARIANT,
+  RANKED_LEVELS,
+  RANKED_VARIANTS,
   createGameEngine,
   getHistoryBoard,
 } from "@/features/Game/engine/gameEngine";
+import { getRankedAI } from "@/features/Game/engine/rankedLevels";
 
 const VARIANT = DEFAULT_VARIANT;
 const PVP: GameConfig = { mode: "pvp", variant: VARIANT };
@@ -27,6 +30,11 @@ const AI_VS_AI: GameConfig = {
   variant: VARIANT,
   difficulty: "normal",
   seed: 1,
+};
+const RANKED: GameConfig = {
+  mode: "ranked",
+  variant: "four-in-row-5x5",
+  level: "challenger",
 };
 const MOVE_DELAY = 100;
 
@@ -508,4 +516,92 @@ describe("gameEngine — AI vs AI", () => {
       reason: "disposed",
     });
   });
+});
+
+describe("gameEngine — Ranked", () => {
+  it("plays as an AI game in which the user starts with O", async () => {
+    const engine = await createStartedEngine(RANKED);
+
+    const snapshot = engine.getSnapshot();
+    expect(snapshot.mode).toBe("ai");
+    expect(snapshot.ranked).toEqual({ level: "challenger" });
+    expect(snapshot.humanSymbol).toBe("O");
+    expect(snapshot.currentPlayer).toBe("O");
+    expect(snapshot.movesCount).toBe(0);
+    expect(snapshot.phase).toBe("human-turn");
+  });
+
+  it("marks only ranked games as ranked", async () => {
+    for (const config of [PVP, AI_AS_O, AI_VS_AI]) {
+      expect(createEngine(config).getSnapshot().ranked).toBeNull();
+    }
+  });
+
+  it("cannot pause or undo, so the measured time stays honest", async () => {
+    const engine = await createStartedEngine(RANKED);
+    await engine.playMove(12);
+
+    expect(engine.stop()).toEqual({ status: "rejected", reason: "disabled" });
+    expect(engine.undoTo(0)).toEqual({ status: "rejected", reason: "disabled" });
+    expect(engine.getSnapshot()).toMatchObject({ movesCount: 2, phase: "human-turn" });
+  });
+
+  it("keeps the game when started again, as after a StrictMode remount", async () => {
+    const engine = await createStartedEngine(RANKED);
+    await engine.playMove(12);
+
+    expect(engine.stop().status).toBe("rejected");
+    expect((await engine.start()).status).toBe("success");
+    expect(engine.getSnapshot().movesCount).toBe(2);
+  });
+
+  it("starts over with the user to move after a restart", async () => {
+    const engine = await createStartedEngine(RANKED);
+    await engine.playMove(12);
+
+    await engine.restart();
+
+    expect(engine.getSnapshot()).toMatchObject({
+      movesCount: 0,
+      currentPlayer: "O",
+      phase: "human-turn",
+      ranked: { level: "challenger" },
+    });
+  });
+
+  it.each(RANKED_VARIANTS.flatMap((variant) => RANKED_LEVELS.map((level) => [variant, level] as const)))(
+    "starts %s at the %s level",
+    async (variant, level) => {
+      const engine = await createStartedEngine({ mode: "ranked", variant, level });
+      expect(engine.getSnapshot()).toMatchObject({ phase: "human-turn", error: null });
+    },
+  );
+});
+
+describe("getRankedAI", () => {
+  it("plays Challenger at the hard preset", () => {
+    for (const variant of RANKED_VARIANTS) {
+      expect(getRankedAI("challenger", variant)).toEqual({
+        engine: "alphabeta",
+        difficulty: "hard",
+      });
+    }
+  });
+
+  it.each(RANKED_VARIANTS)(
+    "plays Master on %s with custom values t3core accepts",
+    (variant) => {
+      const ai = getRankedAI("master", variant);
+      const limits = TicTacToe.getCapabilities({ variant }).aiEngines.find(
+        (engine) => engine.id === "alphabeta",
+      )?.customParameters;
+
+      expect(ai).toMatchObject({ engine: "alphabeta", difficulty: "custom" });
+      expect(ai).not.toHaveProperty("seed");
+      const custom = ai.difficulty === "custom" ? ai.custom : undefined;
+      expect(custom?.maxDepth).toBeGreaterThanOrEqual(limits?.maxDepth?.min ?? Infinity);
+      expect(custom?.maxDepth).toBeLessThanOrEqual(limits?.maxDepth?.max ?? -Infinity);
+      expect(custom?.mistakeRate).toBeGreaterThan(0);
+    },
+  );
 });

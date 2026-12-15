@@ -6,11 +6,19 @@ Interactive Tic Tac Toe game for your terminal, powered by [t3core](https://gith
 
 > Looking for the game engine? See [t3core](https://github.com/TenGosc007/t3core).
 
-![Menu](docs/img/menuv2.png)
-![Game](docs/img/gamev2.png)
+<p align="center">
+  <img src="docs/img/promo.gif" width="600" alt="From the home menu to a casual 7×7 game against the Easy AI, won with a diagonal line; the AI's last move is marked ‹ ›">
+</p>
+<p align="center">
+  From the menu to a win: a 7×7 game against the AI, with its last move marked <code>‹ ›</code>.
+</p>
 
 ## Key features
 
+- **Casual or Ranked**: casual games keep every mode and option; ranked games
+  are timed games against the AI on 5×5, 7×7 or 15×15 at two levels,
+  🔥 Challenger and 👑 Master, without undo or pause. A summary with a
+  score follows each game, and the best wins enter a local top 10.
 - **Three game modes**: Player vs Player on one terminal, Player vs AI with
   three difficulty levels and a choice of who starts, or AI vs AI to watch.
 - **Four boards**: classic 3×3, four in a row on 5×5, five in a row on 7×7,
@@ -19,19 +27,20 @@ Interactive Tic Tac Toe game for your terminal, powered by [t3core](https://gith
 - **Keyboard control**: field numbers, or optional arrow-key navigation in
   interactive terminals.
 - **Move history**: board preview and rollback to an earlier position (opt-in).
-- **Styled board**: colored symbols, the winning line highlighted, and an
-  optional game info panel.
+- **Styled board**: colored symbols, dimmed field numbers, the winning line
+  highlighted, the AI's latest move marked with `‹ ›`, a line with every
+  setup choice and an optional game info panel.
 - **Settings**: sound, navigation and history toggles with reset to
-  defaults; flags override them for a single run.
-- **Menus and prompts**: home menu, settings and About screens, play-again
-  and exit confirmations.
+  defaults, and clearing the records; flags override them for a single run.
+- **Menus and prompts**: home menu, records, settings and About screens,
+  play-again and exit confirmations, and a give-up question in ranked games.
 - **CLI flags**: override settings and choose the initial screen.
 
 ## Documentation
 
 - [Documentation index](docs/README.md): all guides and references.
 - [Getting started](docs/getting-started.md): requirements, running the game and a first game.
-- [Play a game](docs/play-a-game.md): game modes, boards, difficulty, keys and move history.
+- [Play a game](docs/play-a-game.md): casual and ranked games, records, game modes, boards, difficulty, keys and move history.
 - [Command-line options](docs/command-line-options.md): flags, settings and where they are saved.
 - [Troubleshooting](docs/troubleshooting.md): common problems and their fixes.
 - [Changelog](CHANGELOG.md): release notes generated from commit messages.
@@ -55,7 +64,8 @@ Requires Node.js 22.22.0 or newer and an interactive terminal.
 
 ## Quick start
 
-1. Run `npx t3core-cli` and choose **New Game**.
+1. Run `npx t3core-cli`, choose **New Game**, then **🎮 Casual** (or
+   **🏆 Ranked** for a timed game against the AI).
 2. Pick **Player vs Player**, **Player vs AI** or **AI vs AI**, then the board:
    **3×3**, **5×5**, **7×7** or **15×15**. Against the AI, choose the difficulty and who
    starts.
@@ -70,11 +80,15 @@ Continue with [Getting started](docs/getting-started.md) for the full walkthroug
 
 - Arrow keys choose a field and `Enter` places the move. With arrow-key
   navigation disabled, enter a field number, from `1` up to the number of
-  fields on the board (`9`, `25` or `49`).
-- `h` shows or hides move history (when Show Game History is enabled), and
-  `i` shows or hides game info.
-- `q` or `Esc` returns to the previous screen; `q` on the home screen asks
-  whether to quit.
+  fields on the board (`9`, `25`, `49` or `225`).
+- `h` shows or hides move history (when Show Game History is enabled; never
+  in ranked games), and `i` shows or hides game info. With typed input, type
+  the letter and press `Enter` during a game; after it, the letter alone
+  works.
+- `q` or `Esc` returns to the previous screen; in a running ranked game it
+  asks whether to give up, and `q` on the home screen asks whether to quit.
+- After a ranked game, `←` and `→` (or `1`, `2` and `3`) switch between the
+  board, the summary and the records; a top-10 win asks for your name.
 
 See [Play a game](docs/play-a-game.md) for every mode and key.
 

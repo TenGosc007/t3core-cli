@@ -119,32 +119,40 @@ describe("getWinnerText", () => {
   it("names the winning player in PvP", () => {
     expect(getWinnerText("X", PVP)).toEqual({
       label: "Player",
+      player: "X",
       symbol: "X",
       verb: "wins",
+      ending: "! 🎉",
     });
   });
 
   it("congratulates the user against the AI", () => {
     expect(getWinnerText("O", AI_AS_O)).toEqual({
       label: "You",
+      player: "O",
       symbol: "(O)",
       verb: "win",
+      ending: "! 🎉",
     });
   });
 
-  it("names the AI when it wins", () => {
+  it("tells the user they lost when the AI wins", () => {
     expect(getWinnerText("X", AI_AS_O)).toEqual({
-      label: "AI",
-      symbol: "(X)",
-      verb: "wins",
+      label: "You",
+      player: "O",
+      symbol: "(O)",
+      verb: "lose",
+      ending: " 😞",
     });
   });
 
   it("names the winning AI in AI vs AI", () => {
     expect(getWinnerText("O", AI_VS_AI)).toEqual({
       label: "AI",
+      player: "O",
       symbol: "(O)",
       verb: "wins",
+      ending: "! 🎉",
     });
   });
 });

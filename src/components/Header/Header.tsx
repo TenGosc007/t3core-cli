@@ -3,7 +3,10 @@ import { Fragment } from "react";
 
 type Props = {
   label: string;
-  /** Earlier steps, shown dimmed before the label: "Game Mode / Difficulty". */
+  /**
+   * The choices made on earlier screens, shown dimmed before the label, such
+   * as "🎮 Casual / Player vs AI".
+   */
   trail?: readonly string[];
 };
 

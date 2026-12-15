@@ -211,7 +211,10 @@ with `npx t3core-cli@next`.
    successfully. Only `E404` allows publication to proceed; registry,
    network, and authentication errors fail the workflow.
 4. Install dependencies from the lockfile and run lint, TypeScript checks,
-   and tests. Pack the CLI once and run `package:check` against that archive.
+   and tests. Record the tag's commit as `gitHead` in the checked-out
+   `package.json`, so npmjs.com can link the provenance to its source
+   commit; npm adds it by itself only when it publishes a directory. Pack
+   the CLI once and run `package:check` against that archive.
 5. Publish the checked archive through OIDC with provenance and the
    selected dist-tag. Lifecycle scripts are disabled for the publish command
    because the archive has already been built and checked.
@@ -232,6 +235,11 @@ it does not move npm dist-tags.
   proof that a version is available.
 - **Version already published:** the retry succeeds without publishing
   again. To release different code, prepare a new package version.
+- **npmjs.com shows "Unable to fetch the source commit for this package":**
+  check `npm view t3core-cli@<version> gitHead`. It must name the release
+  tag's commit; versions up to 2.0.1 were published without it and cannot
+  be changed. If `gitHead` is set and the message stays, check that the
+  tagged commit is still on GitHub (`gh api repos/TenGosc007/t3core-cli/commits/<sha>`).
 - **Local release stops on Git checks:** merge the implementation first,
   create a `release/*` branch from an up-to-date `main`, and commit any
   intended local changes before starting the release.

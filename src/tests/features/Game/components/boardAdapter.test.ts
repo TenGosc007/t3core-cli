@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import {
   formatCell,
   getCellLabelWidth,
+  getCellStyle,
+  getLastAIMove,
   getSelectedCell,
   getWinningLines,
   toGrid,
@@ -151,5 +153,117 @@ describe("toGrid selection", () => {
       .reduce((cells, row) => cells.concat(row), [])
       .filter((item) => item.isHighlighted);
     expect(highlighted.map((item) => item.index)).toEqual([5]);
+  });
+});
+
+describe("getLastAIMove", () => {
+  // O at 0, X at 4, O at 1, X at 8.
+  const moves = [
+    { player: "O", position: 0 },
+    { player: "X", position: 4 },
+    { player: "O", position: 1 },
+    { player: "X", position: 8 },
+  ] as const;
+  const position = ["O", "O", 3, 4, "X", 6, 7, 8, "X"] as const;
+  const game = (overrides: Partial<Parameters<typeof getLastAIMove>[0]> = {}) => ({
+    mode: "ai" as const,
+    humanSymbol: "O" as const,
+    moves,
+    board: position,
+    ...overrides,
+  });
+
+  it("marks the AI's latest move in a game against the AI", () => {
+    const current = game();
+    expect(getLastAIMove(current, current.board)).toBe(8);
+  });
+
+  it("keeps the AI's move marked after the user's reply", () => {
+    const current = game({ moves: [...moves, { player: "O", position: 2 }] });
+    expect(getLastAIMove(current, current.board)).toBe(8);
+  });
+
+  it("marks the AI's move when the user plays X", () => {
+    const current = game({ humanSymbol: "X" });
+    expect(getLastAIMove(current, current.board)).toBe(1);
+  });
+
+  it("marks the latest move in AI vs AI", () => {
+    const current = game({ mode: "aivsai", humanSymbol: null });
+    expect(getLastAIMove(current, current.board)).toBe(8);
+  });
+
+  it("marks nothing in Player vs Player", () => {
+    const current = game({ mode: "pvp", humanSymbol: null });
+    expect(getLastAIMove(current, current.board)).toBeNull();
+  });
+
+  it("marks nothing before the AI has moved", () => {
+    const current = game({ moves: [moves[0]] });
+    expect(getLastAIMove(current, current.board)).toBeNull();
+  });
+
+  it("marks nothing in a history preview", () => {
+    expect(getLastAIMove(game(), ["O", 2, 3, 4, "X", 6, 7, 8, 9])).toBeNull();
+  });
+});
+
+describe("the AI's latest move on the grid", () => {
+  const cell = (grid: ReturnType<typeof toGrid>, index: number) =>
+    grid[Math.floor(index / 3)][index % 3];
+
+  it("marks only that cell, between ‹ ›", () => {
+    const grid = toGrid(board, 3, -1, [], true, 4);
+    const marked = grid
+      .reduce((cells, row) => cells.concat(row), [])
+      .filter((item) => item.isLastAIMove);
+    expect(marked.map((item) => item.index)).toEqual([4]);
+    expect(formatCell(cell(grid, 4), 1)).toBe("‹X›");
+  });
+
+  it("gives way to the cursor's brackets", () => {
+    const selected = cell(toGrid(board, 3, 4, [], true, 4), 4);
+    expect(selected.isLastAIMove).toBe(false);
+    expect(formatCell(selected, 1)).toBe("[X]");
+  });
+
+  it("gives way to a winning line", () => {
+    expect(cell(toGrid(board, 3, -1, [[0, 1, 2]], true, 2), 2).isLastAIMove).toBe(false);
+  });
+
+  it("keeps the cell width", () => {
+    expect(formatCell({ value: "X", isSelected: false, isLastAIMove: true }, 3)).toBe("‹ X ›");
+  });
+});
+
+describe("getCellStyle", () => {
+  const empty = { value: 7, isHighlighted: false, isWinning: false };
+
+  it("dims the number of an empty field below the gray frame", () => {
+    expect(getCellStyle(empty, false)).toEqual({
+      color: "gray",
+      bold: false,
+      dimColor: true,
+      inverse: false,
+    });
+  });
+
+  it("keeps the cursor on an empty field yellow and bright", () => {
+    expect(getCellStyle({ ...empty, isHighlighted: true }, false)).toMatchObject({
+      color: "yellow",
+      bold: true,
+      dimColor: false,
+    });
+  });
+
+  it("shows O and X in their colors, dimmed only with the whole board", () => {
+    const symbol = { value: "X", isHighlighted: false, isWinning: false } as const;
+    expect(getCellStyle(symbol, false)).toMatchObject({ color: "red", bold: true, dimColor: false });
+    expect(getCellStyle(symbol, true)).toMatchObject({ dimColor: true });
+  });
+
+  it("inverts the cells of a winning line", () => {
+    const winning = { value: "O", isHighlighted: false, isWinning: true } as const;
+    expect(getCellStyle(winning, false)).toMatchObject({ color: "green", inverse: true });
   });
 });

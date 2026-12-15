@@ -26,6 +26,12 @@ describe("createEngineLifecycle", () => {
     expect(engine.start).toHaveBeenCalledTimes(1);
   });
 
+  it("does not start when told not to, as for a board too wide", () => {
+    const engine = makeEngine();
+    createEngineLifecycle(engine).mount(false);
+    expect(engine.start).not.toHaveBeenCalled();
+  });
+
   it("pauses on unmount and disposes on the next tick", () => {
     const engine = makeEngine();
     const lifecycle = createEngineLifecycle(engine);

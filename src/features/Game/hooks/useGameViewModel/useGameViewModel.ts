@@ -22,5 +22,17 @@ export const useGameViewModel = (engine: GameEngine) => {
     [commands],
   );
 
-  return { gameState, ui, commands, makeInteraction };
+  // Typed input: `h` or `i`, a field number, or in history an entry number.
+  const { historyMode } = ui;
+  const submitInput = useCallback(
+    (value: string) => {
+      makeInteraction(value);
+      if (isNaN(+value)) return;
+      if (historyMode) commands.resumeFromHistory(+value);
+      else commands.makeMove(+value - 1);
+    },
+    [makeInteraction, historyMode, commands],
+  );
+
+  return { gameState, ui, commands, makeInteraction, submitInput };
 };

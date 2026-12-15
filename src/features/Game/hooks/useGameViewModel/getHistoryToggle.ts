@@ -7,6 +7,8 @@ type HistoryToggleState = {
   historyLength: number;
   /** AI vs AI: the game plays itself, so history waits for its end. */
   isAutoPlay: boolean;
+  /** A ranked game has no history: it cannot go back. */
+  isRanked: boolean;
 };
 
 export type HistoryToggle = { type: "toggle" } | { type: "error"; error: string };
@@ -17,7 +19,11 @@ export const getHistoryToggle = ({
   phase,
   historyLength,
   isAutoPlay,
+  isRanked,
 }: HistoryToggleState): HistoryToggle => {
+  if (isRanked) {
+    return { type: "error", error: "History is not available in Ranked" };
+  }
   if (!showHistory) return { type: "error", error: "History is disabled" };
   const isOver = phase === "finished" || phase === "error";
   if (!isHistoryModeOn && isAutoPlay && !isOver) {

@@ -15,8 +15,9 @@ const HELP = `
     $ t3core-cli
 
   Options
-    --screen     Initial screen to show (home, settings, gameMode, board,
-                 difficulty, firstPlayer, game, about)
+    --screen     Initial screen to show (home, settings, gameType, gameMode,
+                 board, difficulty, firstPlayer, level, game, records,
+                 about)
     --sound      Enable or disable sound (true/false)
     --arrowNav   Enable or disable arrow key navigation (true/false)
     --showHistory Enable or disable game history display (true/false)

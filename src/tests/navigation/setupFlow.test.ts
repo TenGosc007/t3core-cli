@@ -5,14 +5,18 @@ import {
   parseDifficultyRouteState,
   parseFirstPlayerRouteState,
   parseGameRouteState,
+  parseLevelRouteState,
 } from "@/navigation/routeState";
 import {
+  getBoardGameType,
   getBoardTarget,
   getDifficultyTarget,
   getFirstPlayerTarget,
+  getGameTypeTarget,
   getInitialEntries,
+  getLevelTarget,
   getModeTarget,
-  getSetupBreadcrumbs,
+  getSetupStepTitle,
 } from "@/navigation/setupFlow";
 import { ROUTES } from "@/navigation/types";
 
@@ -80,33 +84,51 @@ describe("setup flow", () => {
   });
 });
 
-describe("getSetupBreadcrumbs", () => {
-  it("shows only the first step on the game mode screen", () => {
-    expect(getSetupBreadcrumbs(ROUTES.gameMode)).toEqual({
-      title: "Game Mode",
-      trail: [],
+describe("ranked setup flow", () => {
+  it("leads Casual to the game mode and Ranked to the board", () => {
+    expect(getGameTypeTarget("casual")).toEqual({ path: ROUTES.gameMode });
+    expect(getGameTypeTarget("ranked")).toEqual({
+      path: ROUTES.board,
+      state: { mode: "ranked" },
     });
   });
 
-  it("leads to the board through the game mode", () => {
-    expect(getSetupBreadcrumbs(ROUTES.board)).toEqual({
-      title: "Board",
-      trail: ["Game Mode"],
+  it("asks for the level after a ranked board", () => {
+    expect(getBoardTarget({ mode: "ranked" }, "gomoku-15x15")).toEqual({
+      path: ROUTES.level,
+      state: { mode: "ranked", variant: "gomoku-15x15" },
     });
   });
 
-  it("leads to the difficulty through the game mode and the board", () => {
-    expect(getSetupBreadcrumbs(ROUTES.difficulty)).toEqual({
-      title: "Difficulty",
-      trail: ["Game Mode", "Board"],
+  it("does not offer the 3×3 board in Ranked", () => {
+    expect(getBoardTarget({ mode: "ranked" }, "classic-3x3")).toBeNull();
+  });
+
+  it("starts the ranked game after the level", () => {
+    expect(
+      getLevelTarget({ mode: "ranked", variant: "four-in-row-5x5" }, "master"),
+    ).toEqual({
+      path: ROUTES.game,
+      state: { mode: "ranked", variant: "four-in-row-5x5", level: "master" },
     });
   });
 
-  it("lists every earlier step on the who starts screen", () => {
-    expect(getSetupBreadcrumbs(ROUTES.firstPlayer)).toEqual({
-      title: "Who Starts",
-      trail: ["Game Mode", "Board", "Difficulty"],
-    });
+  it("tells which setup a board screen belongs to", () => {
+    expect(getBoardGameType({ mode: "ranked" })).toBe("ranked");
+    expect(getBoardGameType({ mode: "aivsai" })).toBe("casual");
+  });
+});
+
+describe("getSetupStepTitle", () => {
+  it.each([
+    [ROUTES.gameType, "Game Type"],
+    [ROUTES.gameMode, "Game Mode"],
+    [ROUTES.board, "Board"],
+    [ROUTES.difficulty, "Difficulty"],
+    [ROUTES.firstPlayer, "Who Starts"],
+    [ROUTES.level, "Level"],
+  ] as const)("names %s %s", (path, title) => {
+    expect(getSetupStepTitle(path)).toBe(title);
   });
 });
 
@@ -115,7 +137,7 @@ describe("getInitialEntries", () => {
     expect(getInitialEntries(ROUTES.home)).toEqual([{ pathname: ROUTES.home }]);
   });
 
-  it.each([ROUTES.settings, ROUTES.about, ROUTES.gameMode])(
+  it.each([ROUTES.settings, ROUTES.about, ROUTES.gameType, ROUTES.records])(
     "goes back from %s to home",
     (screen) => {
       expect(getInitialEntries(screen).map((entry) => entry.pathname)).toEqual([
@@ -128,6 +150,7 @@ describe("getInitialEntries", () => {
   it("walks back through the AI setup from who starts", () => {
     expect(getInitialEntries(ROUTES.firstPlayer)).toEqual([
       { pathname: ROUTES.home },
+      { pathname: ROUTES.gameType, state: undefined },
       { pathname: ROUTES.gameMode, state: undefined },
       { pathname: ROUTES.board, state: { mode: "ai" } },
       { pathname: ROUTES.difficulty, state: { mode: "ai", variant: "classic-3x3" } },
@@ -138,7 +161,7 @@ describe("getInitialEntries", () => {
     ]);
   });
 
-  it.each([ROUTES.board, ROUTES.difficulty])(
+  it.each([ROUTES.gameMode, ROUTES.board, ROUTES.difficulty])(
     "ends the AI setup at %s",
     (screen) => {
       const entries = getInitialEntries(screen);
@@ -150,19 +173,43 @@ describe("getInitialEntries", () => {
   it("walks back from the game through the PvP setup", () => {
     expect(getInitialEntries(ROUTES.game)).toEqual([
       { pathname: ROUTES.home },
+      { pathname: ROUTES.gameType, state: undefined },
       { pathname: ROUTES.gameMode, state: undefined },
       { pathname: ROUTES.board, state: { mode: "pvp" } },
       { pathname: ROUTES.game, state: { mode: "pvp", variant: "classic-3x3" } },
     ]);
   });
 
-  // The opened screen keeps the setup it assumed before it had a history.
+  it("walks back from the level through the ranked setup", () => {
+    expect(getInitialEntries(ROUTES.level)).toEqual([
+      { pathname: ROUTES.home },
+      { pathname: ROUTES.gameType, state: undefined },
+      { pathname: ROUTES.board, state: { mode: "ranked" } },
+      { pathname: ROUTES.level, state: { mode: "ranked", variant: "five-in-row-7x7" } },
+    ]);
+  });
+
+  // The opened screen keeps the setup it assumed before it had a history,
+  // and the steps before it lead there.
   it.each([
     [ROUTES.board, parseBoardRouteState],
     [ROUTES.difficulty, parseDifficultyRouteState],
     [ROUTES.firstPlayer, parseFirstPlayerRouteState],
+    [ROUTES.level, parseLevelRouteState],
     [ROUTES.game, parseGameRouteState],
   ] as const)("gives %s the state it falls back to", (screen, parse) => {
     expect(getInitialEntries(screen).slice(-1)[0]?.state).toEqual(parse(undefined));
+  });
+
+  it.each([
+    [ROUTES.difficulty, getBoardTarget({ mode: "ai" }, "classic-3x3")],
+    [ROUTES.game, getBoardTarget({ mode: "pvp" }, "classic-3x3")],
+    [ROUTES.level, getBoardTarget({ mode: "ranked" }, "five-in-row-7x7")],
+  ] as const)("reaches %s with the state the board screen passes", (screen, target) => {
+    expect(target).not.toBeNull();
+    const entry = getInitialEntries(screen).find(
+      (candidate) => candidate.pathname === target?.path,
+    );
+    expect(entry?.state).toEqual(target && "state" in target ? target.state : undefined);
   });
 });

@@ -37,7 +37,9 @@ t3core-cli --version
 
 ![Home menu](img/menuv2.png)
 
-1. On the home screen, choose **New Game**.
+1. On the home screen, choose **New Game**, then **🎮 Casual**. **🏆 Ranked**
+   plays timed games against the AI; see
+   [Play a game](play-a-game.md#ranked-games).
 2. Choose a game mode: **Player vs Player**, **Player vs AI** or **AI vs AI**.
 3. Choose the board: **3×3**, **5×5**, **7×7** or **15×15**.
 4. For a game against the AI, choose the difficulty, then who starts.
@@ -51,8 +53,9 @@ home screen asks whether to quit.
 
 ## Core concepts
 
-- **Screens.** The game has a home menu, a settings screen, an About screen,
-  four setup screens (game mode, board, difficulty, who starts) and the game.
+- **Screens.** The game has a home menu, a records screen, a settings
+  screen, an About screen, six setup screens (game type, game mode, board,
+  difficulty, who starts and the ranked level) and the game.
   The `--screen` flag opens one of them directly.
 - **Input modes.** With arrow-key navigation enabled (the default), you move
   the selection with `↑`/`↓` or the arrow keys and confirm with `Enter`. With

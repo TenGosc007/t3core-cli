@@ -31,12 +31,21 @@ describe("settingsOptions", () => {
     expect(toggleKeys).toEqual(["beep", "arrowNav", "showHistory"]);
   });
 
-  it("SETTINGS_OPTIONS has Reset and Back to Menu commands", () => {
+  it("SETTINGS_OPTIONS has Clear records, Reset and Back to Menu commands", () => {
     const commands = SETTINGS_OPTIONS.filter((o) => o.type === "command");
-    expect(commands).toHaveLength(2);
-    expect(commands[0].label).toBe("Reset to default");
-    expect(commands[1].label).toBe("Back to Menu");
-    expect(commands[1].emphasis).toBe(true);
+    expect(commands.map((command) => command.label)).toEqual([
+      "Clear records",
+      "Reset to default",
+      "Back to Menu",
+    ]);
+    expect(commands.map((command) => command.id)).toEqual([4, 5, 6]);
+    expect(commands[2].emphasis).toBe(true);
+  });
+
+  it("says that history is for casual games and reset keeps the records", () => {
+    const byLabel = (label: string) => SETTINGS_OPTIONS.find((o) => o.label === label);
+    expect(byLabel("Show Game History")?.description).toBe("Casual games only");
+    expect(byLabel("Reset to default")?.description).toBe("Settings only; records stay");
   });
 
   it("SettingsState is a record of boolean for all keys", () => {

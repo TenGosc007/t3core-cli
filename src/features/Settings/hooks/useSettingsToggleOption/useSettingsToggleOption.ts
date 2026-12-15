@@ -6,7 +6,12 @@ import { useSettingsStore } from "@/services/settings";
 import { SETTINGS_OPTIONS } from "../../constants/settingsOptions";
 import { handleSettingsOption } from "./handleSettingsOption";
 
-export const useSettingsToggleOption = () => {
+/**
+ * Runs the settings option at an index.
+ *
+ * @param onClearRecords - Runs for "Clear records", to ask before clearing.
+ */
+export const useSettingsToggleOption = (onClearRecords: () => void) => {
   const beep = useSettingsStore((s) => s.beep);
   const arrowNav = useSettingsStore((s) => s.arrowNav);
   const showHistory = useSettingsStore((s) => s.showHistory);
@@ -18,9 +23,10 @@ export const useSettingsToggleOption = () => {
       handleSettingsOption(SETTINGS_OPTIONS[index], { beep, arrowNav, showHistory }, {
         toggle,
         reset,
+        askClearRecords: onClearRecords,
         navigate,
       }),
-    [beep, arrowNav, showHistory, toggle, reset, navigate],
+    [beep, arrowNav, showHistory, toggle, reset, onClearRecords, navigate],
   );
 
   return { toggleOption };

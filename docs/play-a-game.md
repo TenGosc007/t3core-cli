@@ -1,12 +1,28 @@
 # Play a game
 
-This guide describes the game modes, the boards, the AI difficulty levels and
-every key on the board, including move history and game info. It assumes you can start
-the game; see [Getting started](getting-started.md) if you cannot.
+This guide describes casual and ranked games, the game modes, the boards,
+the AI difficulty levels and every key on the board, including move history
+and game info. It assumes you can start the game; see
+[Getting started](getting-started.md) if you cannot.
+
+## Game type
+
+Choosing **New Game** opens the game type screen. On the next screens, the
+header lists what you have chosen so far, followed by the current step, for
+example `🎮 Casual / Player vs AI / 7×7 / Difficulty` or
+`🏆 Ranked / 15×15 / Level`. `q` or `Esc` goes back one step and drops the
+last choice.
+
+- **🎮 Casual** — every game mode, board and difficulty, with move history
+  when it is enabled. The game mode screen comes next.
+- **🏆 Ranked** — a timed game against the AI on a larger board; see
+  [Ranked games](#ranked-games).
+
+![Game type screen with Casual selected](img/game-type.png)
 
 ## Game mode
 
-Choosing **New Game** opens the game mode screen:
+After **🎮 Casual**, choose the game mode:
 
 - **Player vs Player** — two players take turns on one terminal. The game
   starts right after you choose the board.
@@ -34,7 +50,19 @@ boards larger than 3×3 the game can end in a draw while some fields are still
 empty. Press `i` during a game to show the rules of the current board.
 
 The 15×15 board needs a terminal at least 97 columns wide and about 47 rows
-tall; in a smaller window the board does not fit in the frame.
+tall; in a smaller window the board does not fit in the frame. The game
+checks the width, in casual and ranked games alike:
+
+- In a narrower window the board screen refuses 15×15 with
+  `Terminal too narrow for 15×15: needs 97 columns, has 80. Widen the window or choose a smaller board.`
+- If the window narrows before the game screen opens, or before `Enter`
+  starts the next game, the game does not start.
+- If the window narrows during a game, the game stops; a ranked game is not
+  recorded. The message stays even when you widen the window again; press `q`
+  or `Esc` to go back.
+- After a game has ended, its result stays. The board alone is replaced by
+  `Widen the terminal to 97 columns to see the 15×15 board.` until the
+  window is wide enough again.
 
 Difficulty levels:
 
@@ -44,7 +72,7 @@ Difficulty levels:
 
 Who starts: **You** (you play `O`), **AI** (the AI plays `O`, you play `X`) or
 **Random**. `O` always moves first. The line at the top of each setup screen
-shows the steps so far.
+shows your choices so far, followed by the current step.
 
 ![Who starts screen](img/who-starts.png)
 
@@ -53,23 +81,143 @@ arrow-key navigation is enabled. `q` or `Esc` returns to the previous screen.
 
 ## Game
 
+The line at the top of the game shows every choice, for example
+`🎮 Casual · Player vs AI · 7×7 · Normal · You play O`. In a narrow window it
+stays on one line and ends with `…`; press `i` to show the game info and the
+whole line.
+
 - When arrow-key navigation is enabled (the default), use arrow keys to choose a field and `Enter` to confirm.
 - When it is disabled, enter a field number to place a move: `1`–`9` on 3×3, `1`–`25` on 5×5, `1`–`49` on 7×7 or `1`–`225` on 15×15. Fields are numbered row by row from the top left. In AI vs AI, the board only shows the game.
 - With arrow keys, the selection starts in the center of the board and wraps around at its edges.
-- Press `h` to show or hide move history after at least one move (only when Show Game History is enabled). In AI vs AI, history opens once the game has ended, and continuing from an earlier position lets the AI players play on from there.
+- Empty fields show their number dimmed, so `O` and `X` stand out; the selection stays bright yellow.
+- In a game against the AI, including ranked games, the AI's latest move is marked with `‹ ›`, for example `‹ X›` on 7×7, until it moves again. In AI vs AI the latest move is marked. The selection's brackets and the winning line take precedence on the same field, and a history preview shows no mark.
+- Press `h` to show or hide move history after at least one move; with typed input, type `h` and press `Enter` during the game, or press `h` alone once it has ended (only when Show Game History is enabled, and never in a ranked game). In AI vs AI, history opens once the game has ended, and continuing from an earlier position lets the AI players play on from there.
 - History opens on the current position. Use `↑`/`↓` (or type the entry number) to preview earlier positions, and `Enter` to continue the game from the selected one. `0` is the first listed position.
 - Rolling back removes the later moves. Against the AI, only positions where it is your turn are listed, and returning to one also removes the AI's reply.
-- Press `i` to show or hide game info: the rules of the current board.
-- Press `q` or `Esc` to return to the previous setup screen.
+- Press `i` to show or hide game info: the rules of the current board. With typed input, type `i` and press `Enter` during the game, or press `i` alone once it has ended.
+- Press `q` or `Esc` to return to the previous setup screen. A running ranked game asks first; see [Ranked games](#ranked-games).
 
 When the game ends, the winning line is highlighted. Press `Enter` to play
-again or `q` to go back.
+again or `q` to go back; `h` and `i` work as single keys in both input modes,
+and the footer lists them, for example
+`Enter: play again · h: history · i: info · q: back`.
 
-![A won game against the AI](img/gamev2.png)
+![A 3×3 game lost to the Hard AI, its winning line highlighted](img/gamev2.png)
 
 Move history previews the selected position on the board:
 
 ![Move history](img/history.png)
+
+## Ranked games
+
+After **🏆 Ranked**, choose the board and the level:
+
+- **Board:** **5×5**, **7×7** (preselected) or **15×15**. The 3×3 board is
+  not offered, because good play on it always ends in a draw.
+- **Level:** **🔥 Challenger** plays like the Hard difficulty. **👑 Master**
+  looks further ahead than Hard and makes fewer mistakes.
+
+The line at the top of the game shows the board and the level, for example
+`🏆 Ranked · 15×15 · 👑 Master`. In a ranked game:
+
+- You play `O`, so you always start.
+- The game measures your time. It cannot pause and moves cannot be undone,
+  so move history is not available, even when Show Game History is enabled.
+- `q` or `Esc` asks `Give up this game? Y/N`. `y` gives up and returns to the
+  level screen; `n` continues the game. The game does not pause while the
+  question is shown, and other keys, including `Enter`, do nothing until you
+  answer.
+- When the game ends, the result line appears under the board. A ranked
+  game always ends with a summary; see the next section.
+
+### After a ranked game
+
+Whatever the result, the summary replaces the board 2.5 seconds after the
+game ends. It shows:
+
+- the board and the level;
+- the score and its place in the records (see [Score](#score));
+- the game time, your time with the average per move, and the AI's time;
+- the moves you and the AI made;
+- how much of the board was filled.
+
+![Summary of a 5×5 Challenger game lost to the AI](img/ranked-summary.png)
+
+The result line stays under the summary. The line above it shows three views:
+`‹ Board · [ Summary ] · Records ›`. Once the summary is shown, `←` and `→`
+switch between them. Without arrow keys, for example with `--mobile`, press
+`1` for the board, `2` for the summary or `3` for the records; with typed
+input the line shows these numbers, `‹ 1 Board · [ 2 Summary ] · 3 Records ›`:
+
+- **Board** shows the final position with the winning line.
+- **Summary** shows the summary.
+- **Records** shows the top 10 of the board and level you just played.
+
+![Records view after a 5×5 Challenger game, with example entries](img/ranked-records.png)
+
+If your score makes the top 10, the summary asks for your name:
+`New #3! Name:`. It offers the name you entered last time.
+
+- Type up to 12 characters. Every key, including `q`, `h`, `i`, space and
+  the arrows, edits the name.
+- `Enter` saves the record and opens the Records view with your entry
+  highlighted. An empty name is saved as `Player`.
+- `Esc` skips the record; the summary stays.
+- Until you save or skip, `q` and `Esc` do not leave the game, so an
+  accidental key cannot lose the record.
+
+A loss, a draw or a score outside the top 10 asks for nothing, and `q` or
+`Esc` goes back at once.
+
+`Enter` or space starts a new ranked game on the same board and level, but
+not right away:
+
+- only once the summary is shown and the name is saved or skipped;
+- only 1 second after that, when the footer hint `Enter: play again`
+  brightens;
+- only as a single press after a short pause: while you keep pressing or
+  holding `Enter`, no new game starts.
+
+### Score
+
+Only a win scores, up to 1000 points:
+
+```text
+score = 1000 × (winning line length ÷ your moves) × (0.5 + 0.5 × time factor)
+time factor = reference ÷ (reference + your average time per move)
+```
+
+The reference is 5 seconds on 5×5, 8 seconds on 7×7 and 10 seconds on 15×15.
+Winning in fewer moves counts the most; a quick player keeps up to all of
+it, and a slow one at least half. For example, a win on 7×7 in 9 moves with
+54 seconds of your time scores 437.
+
+### Records
+
+Each board and level has its own top 10. A new score must be strictly higher
+than an entry to pass it, so on equal scores the older entry stays above. A
+score equal to the 10th place of a full table does not make it. Records are
+saved in `rankings.json`; see
+[Command-line options](command-line-options.md#saved-records).
+
+To see every table, choose **Records** on the home screen:
+
+- The header names the table, for example `Records · 7×7 · 👑 Master`. It
+  first shows the board and level you chose last in this run, otherwise
+  7×7 Master.
+- The row under the header lists all six tables with their numbers, such
+  as `3 7×7 🔥`; the shown one is in brackets.
+- With arrow-key navigation, `←` and `→` switch tables and wrap around at
+  the ends. With typed input, type the table's number (`1`–`6`) and press
+  `Enter`.
+- Each entry shows the place, the name, the score, your moves, your time and
+  the date. An empty table says `No records yet: win a ranked game`.
+- `q` or `Esc` returns to the home screen.
+
+![Records screen showing the 7×7 Master table, with example entries](img/records.png)
+
+**Clear records** in Settings deletes every table; see
+[Command-line options](command-line-options.md#settings).
 
 ## Next steps
 

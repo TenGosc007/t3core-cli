@@ -27,6 +27,12 @@ export const SettingsItem = ({ option, selected, settings }: Props) => {
       {valueText !== null && (
         <Text color={valueText === "ON" ? "green" : "red"}> - {valueText}</Text>
       )}
+      {option.description && (
+        <Text bold={false} color="gray" dimColor>
+          {"  "}
+          {option.description}
+        </Text>
+      )}
     </Text>
   );
 };

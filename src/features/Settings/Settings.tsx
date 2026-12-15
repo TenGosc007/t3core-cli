@@ -8,8 +8,18 @@ import { SettingsItem } from "./components/SettingsItem";
 import { SETTINGS_OPTIONS } from "./constants/settingsOptions";
 import { useSettingsInput } from "./hooks/useSettingsInput";
 
-export const SettingsView = () => {
-  const { selectedIndex, settings, arrowNav } = useSettingsInput();
+type Props = {
+  /** Runs the option at an index. */
+  onSelect: (index: number) => void;
+  /** False while a question owns the keyboard. */
+  isActive: boolean;
+};
+
+export const SettingsView = ({ onSelect, isActive }: Props) => {
+  const { selectedIndex, settings, arrowNav } = useSettingsInput({
+    onSelect,
+    isActive,
+  });
 
   const renderItem = useCallback(
     (option: SettingsOption, index: number) => (
