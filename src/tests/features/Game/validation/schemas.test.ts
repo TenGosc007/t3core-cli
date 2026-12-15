@@ -91,6 +91,7 @@ describe("settingsInputSchema", () => {
   });
 
   it("rejects number > options length", () => {
-    expect(settingsInputSchema.safeParse(6).success).toBe(false);
+    expect(settingsInputSchema.safeParse(6).success).toBe(true);
+    expect(settingsInputSchema.safeParse(7).success).toBe(false);
   });
 });

@@ -168,6 +168,23 @@ score equal to the 10th place of a full table does not make it. Records are
 saved in `rankings.json`; see
 [Command-line options](command-line-options.md#saved-records).
 
+To see every table, choose **Records** on the home screen:
+
+- The header names the table, for example `Records · 7×7 · 👑 Master`. It
+  first shows the board and level you chose last in this run, otherwise
+  7×7 Master.
+- The row under the header lists all six tables with their numbers, such
+  as `3 7×7 🔥`; the shown one is in brackets.
+- With arrow-key navigation, `←` and `→` switch tables and wrap around at
+  the ends. With typed input, type the table's number (`1`–`6`) and press
+  `Enter`.
+- Each entry shows the place, the name, the score, your moves, your time and
+  the date. An empty table says `No records yet: win a ranked game`.
+- `q` or `Esc` returns to the home screen.
+
+**Clear records** in Settings deletes every table; see
+[Command-line options](command-line-options.md#settings).
+
 ## Next steps
 
 - [Command-line options](command-line-options.md): enable move history or

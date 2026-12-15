@@ -121,4 +121,31 @@ describe("RankingsRepository", () => {
     expect(readFileSync(rankingsFile(), "utf8")).toBe(newer);
     expect(existsSync(`${rankingsFile()}.bak`)).toBe(false);
   });
+
+  it("clears every table and keeps the last name and unknown fields", () => {
+    writeSaved(
+      JSON.stringify({
+        schemaVersion: 1,
+        lastName: "Ola",
+        theme: "dark",
+        tables: { [CATEGORY]: [makeRecord(500)], "gomoku-15x15/master-v1": [makeRecord(300)] },
+      }),
+    );
+
+    expect(createRankingsRepository(linux()).clear()).toEqual({ lastName: "Ola", tables: {} });
+    expect(readSaved()).toEqual({ schemaVersion: 1, lastName: "Ola", theme: "dark", tables: {} });
+  });
+
+  it("creates no file when clearing with nothing saved", () => {
+    createRankingsRepository(linux()).clear();
+    expect(existsSync(rankingsFile())).toBe(false);
+  });
+
+  it("leaves records of a newer version when clearing", () => {
+    const newer = JSON.stringify({ schemaVersion: 2 });
+    writeSaved(newer);
+
+    expect(() => createRankingsRepository(linux()).clear()).toThrow("newer version");
+    expect(readFileSync(rankingsFile(), "utf8")).toBe(newer);
+  });
 });

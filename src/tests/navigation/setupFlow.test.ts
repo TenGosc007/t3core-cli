@@ -168,7 +168,7 @@ describe("getInitialEntries", () => {
     expect(getInitialEntries(ROUTES.home)).toEqual([{ pathname: ROUTES.home }]);
   });
 
-  it.each([ROUTES.settings, ROUTES.about, ROUTES.gameType])(
+  it.each([ROUTES.settings, ROUTES.about, ROUTES.gameType, ROUTES.records])(
     "goes back from %s to home",
     (screen) => {
       expect(getInitialEntries(screen).map((entry) => entry.pathname)).toEqual([

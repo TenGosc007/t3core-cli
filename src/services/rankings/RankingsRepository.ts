@@ -33,6 +33,11 @@ export type RankingsRepository = {
     category: string,
     entry: RecordEntry,
   ) => { rankings: Rankings; position: number | null };
+  /**
+   * Empties every table and keeps the last name. Throws for a file of a
+   * newer version, which it leaves as it is.
+   */
+  clear: () => Rankings;
 };
 
 export const EMPTY_RANKINGS: Rankings = { lastName: "", tables: {} };
@@ -129,6 +134,18 @@ export const createRankingsRepository = (
       const kept = saved.status === "valid" ? saved.data : {};
       writeJsonFile(file, { ...kept, schemaVersion: SCHEMA_VERSION, ...next });
       return { rankings: next, position };
+    },
+    clear: () => {
+      const saved = readRankings(file);
+      if (saved.status === "newer") {
+        throw new Error("rankings.json was written by a newer version");
+      }
+      if (saved.status === "missing") return EMPTY_RANKINGS;
+      if (saved.status === "damaged") backUpFile(file);
+      const next: Rankings = { lastName: toRankings(saved).lastName, tables: {} };
+      const kept = saved.status === "valid" ? saved.data : {};
+      writeJsonFile(file, { ...kept, schemaVersion: SCHEMA_VERSION, ...next });
+      return next;
     },
   };
 };

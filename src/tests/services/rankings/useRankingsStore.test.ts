@@ -45,4 +45,21 @@ describe("useRankingsStore", () => {
       tables: { [CATEGORY]: [{ score: 800 }, { score: 500 }] },
     });
   });
+
+  it("clears the tables and keeps the last name", () => {
+    useRankingsStore.getState().clear();
+
+    expect(useRankingsStore.getState()).toMatchObject({ lastName: "Ola", tables: {} });
+    expect(memoryRankings.saved().tables).toEqual({});
+  });
+
+  it("clears the tables for this run when the file cannot be written", () => {
+    vi.spyOn(memoryRankings.repository, "clear").mockImplementation(() => {
+      throw new Error("read-only");
+    });
+
+    useRankingsStore.getState().clear();
+
+    expect(useRankingsStore.getState().tables).toEqual({});
+  });
 });

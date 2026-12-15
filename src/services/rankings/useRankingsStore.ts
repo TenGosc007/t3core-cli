@@ -11,6 +11,12 @@ import {
 import { getCurrentEntries, insertRecord } from "./records";
 
 type RankingsStore = Rankings & {
+  /**
+   * The category of the ranked game chosen last in this run, which the
+   * Records screen opens first; not saved.
+   */
+  lastCategory: string | null;
+  setLastCategory: (category: string) => void;
   load: () => void;
   /**
    * Saves a result and returns its place in the table (1–10), or null when
@@ -18,6 +24,11 @@ type RankingsStore = Rankings & {
    * result is kept for this session only.
    */
   addRecord: (category: string, entry: RecordEntry) => number | null;
+  /**
+   * Empties every table and keeps the last name. When the file cannot be
+   * written, the tables are empty for this session only.
+   */
+  clear: () => void;
 };
 
 const createRankingsStore = (
@@ -25,6 +36,11 @@ const createRankingsStore = (
 ) =>
   create<RankingsStore>((set, get) => ({
     ...EMPTY_RANKINGS,
+    lastCategory: null,
+
+    setLastCategory: (category) => {
+      set({ lastCategory: category });
+    },
 
     load: () => {
       set(repository.load());
@@ -45,6 +61,14 @@ const createRankingsStore = (
           tables: { ...state.tables, [category]: table },
         }));
         return position;
+      }
+    },
+
+    clear: () => {
+      try {
+        set(repository.clear());
+      } catch {
+        set({ tables: {} });
       }
     },
   }));

@@ -53,9 +53,9 @@ home screen asks whether to quit.
 
 ## Core concepts
 
-- **Screens.** The game has a home menu, a settings screen, an About screen,
-  six setup screens (game type, game mode, board, difficulty, who starts and
-  the ranked level) and the game.
+- **Screens.** The game has a home menu, a records screen, a settings
+  screen, an About screen, six setup screens (game type, game mode, board,
+  difficulty, who starts and the ranked level) and the game.
   The `--screen` flag opens one of them directly.
 - **Input modes.** With arrow-key navigation enabled (the default), you move
   the selection with `↑`/`↓` or the arrow keys and confirm with `Enter`. With

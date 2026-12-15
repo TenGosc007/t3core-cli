@@ -45,7 +45,7 @@ flowchart LR
 | [`src/utils`](src/utils) | CLI flag parsing, startup, app version, shared arrow-key helpers, the zod entry point. | Pure helpers and startup only. |
 | [`src/navigation`](src/navigation) | Route paths, typed navigation with route state, `--screen` resolution, game setup flow, validation of route state. | The only place that wraps the router's `useNavigate`; ESLint rejects importing it from `react-router` elsewhere. |
 | [`src/screens`](src/screens) | One component per route. Composes features, footers and shared hooks. | Thin: no game rules, persistence or input parsing. |
-| [`src/features/<Feature>`](src/features) | `Menu`, `GameType`, `GameMode`, `BoardVariant`, `Difficulty`, `FirstPlayer`, `RankedLevel`, `Settings`, `Game` and `Records`: feature views, options, input and navigation hooks, and zod input schemas. The setup features hold only options and navigation hooks and render the shared `OptionScreen`. `Records` scores a finished ranked game and renders its summary, the name prompt and the records table. | Features import each other only for shared types: the setup features, `Records` and `navigation` use the game config types and constants from `Game/engine`, and the settings service uses the `Settings` constants. |
+| [`src/features/<Feature>`](src/features) | `Menu`, `GameType`, `GameMode`, `BoardVariant`, `Difficulty`, `FirstPlayer`, `RankedLevel`, `Settings`, `Game` and `Records`: feature views, options, input and navigation hooks, and zod input schemas. The setup features hold only options and navigation hooks and render the shared `OptionScreen`. `Records` scores a finished ranked game and renders its summary, the name prompt, the records table and the categories of the Records screen. | Features import each other only for shared types: the setup features, `Records` and `navigation` use the game config types and constants from `Game/engine`, and the settings service uses the `Settings` constants. Level labels stay in `RankedLevel`; the screens pass them to `Records`. |
 | [`src/features/Game/engine`](src/features/Game/engine) | Adapter over a t3core session and derived history entries. | The only module that imports `t3core`. |
 | [`src/components`](src/components) | Shared Ink components: layout, header, footer, lists, option screens, text input. | Presentation and generic input; no feature state. |
 | [`src/hooks`](src/hooks) | Shared input hooks: going back, exit confirmation, option lists, delayed indicators. | Navigation and app services only. |
@@ -207,6 +207,8 @@ active screen and these handlers:
 | [`useExitConfirm`](src/hooks/useExitConfirm/useExitConfirm.ts) (in `Footer`) | Every screen with a footer. | `q` on the home screen asks to quit; `y`/`n` answer. |
 | [`GameEndFooter`](src/features/Game/components/GameFooter/GameEndFooter.tsx) | The game has ended and history is closed, except while the name prompt is open. | `Enter` and space play again; after a ranked game through `usePlayAgainGate`. |
 | [`useAfterGameViewInput`](src/features/Game/hooks/useAfterGameViewInput/useAfterGameViewInput.ts) | A ranked game's summary is shown and the name prompt is not open; in both input modes. | `←` and `→` switch between the board, the summary and the records. |
+| [`useRecordCategory`](src/features/Records/hooks/useRecordCategory.ts) | The Records screen with arrow-key navigation. | `←` and `→` switch tables; with typed input, `Footer` takes the table number instead. |
+| [`useClearRecordsConfirm`](src/features/Settings/hooks/useClearRecordsConfirm/useClearRecordsConfirm.ts) | The Settings screen while it asks `Clear all records?`. | `y` clears, `n` or `Esc` cancels. Meanwhile `useGoBack` and `useSettingsInput` are inactive and the footer shows the question instead of `TextInput`. |
 | [`RecordNamePrompt`](src/features/Records/components/RecordNamePrompt.tsx) (`TextInput` and its own `Esc` handler) | A top-10 result waits for its name. | Every key edits the name; `Enter` saves, `Esc` skips. `useGoBack`, `useArrowNavInput`, `useAfterGameViewInput` and `GameEndFooter` are inactive meanwhile. |
 
 Pure functions such as `handleArrowNavInput`, `shouldGoBack` and
@@ -215,9 +217,9 @@ the decisions are unit-tested without a terminal.
 
 ## Navigation
 
-[`ROUTES`](src/navigation/types.ts) lists the ten screens: home, settings,
-game type, game mode, board, difficulty, first player, level, game and
-about. The typed
+[`ROUTES`](src/navigation/types.ts) lists the eleven screens: home,
+settings, game type, game mode, board, difficulty, first player, level,
+game, records and about. The typed
 [`useNavigate`](src/navigation/useNavigate.ts) requires route state where a
 route declares it and rings the bell when enabled; `useNavigateTo` takes a
 `RouteTarget` chosen at runtime.
@@ -279,8 +281,11 @@ when it is chosen, not while rendering.
   the same atomic write as the settings; a file that fails validation is
   copied to `rankings.json.bak` first. `appInit` loads it into
   [`useRankingsStore`](src/services/rankings/useRankingsStore.ts); a failed
-  write keeps the record for the current run. The test setup replaces the
-  repository with one in memory for every test.
+  write keeps the record for the current run. `clear` empties every table
+  and keeps the last name; Settings calls it after a confirmation. The store
+  also keeps `lastCategory`, set when a ranked level is chosen, for the
+  Records screen; it is not saved. The test setup replaces the repository
+  with one in memory for every test.
 
 ## Build and package
 

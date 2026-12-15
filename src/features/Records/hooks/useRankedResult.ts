@@ -1,10 +1,9 @@
 import type { RankedSummary } from "@/features/Game/engine/types";
 
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 
 import { useShowAfterDelay } from "@/hooks/useShowAfterDelay";
 import {
-  getCurrentEntries,
   getRecordPosition,
   SCORE_VERSION,
   useRankingsStore,
@@ -13,6 +12,7 @@ import {
 import { SUMMARY_DELAY_MS } from "../constants/recordsConstants";
 import { getRecordName } from "../utils/format";
 import { getRankedScore } from "../utils/score";
+import { useRecordEntries } from "./useRecordEntries";
 
 /** How the user answered the name prompt of one game. */
 type Resolution = {
@@ -33,11 +33,8 @@ export const useRankedResult = (
   summary: RankedSummary | null,
   onSaved: () => void,
 ) => {
-  const savedEntries = useRankingsStore((state) =>
-    summary ? state.tables[summary.category] : undefined,
-  );
+  const table = useRecordEntries(summary?.category ?? null);
   const lastName = useRankingsStore((state) => state.lastName);
-  const table = useMemo(() => getCurrentEntries(savedEntries), [savedEntries]);
   const score = summary ? getRankedScore(summary) : null;
 
   const [resolution, setResolution] = useState<Resolution | null>(null);

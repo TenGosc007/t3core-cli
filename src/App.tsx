@@ -11,6 +11,7 @@ import { GameMode } from "./screens/GameMode";
 import { GameType } from "./screens/GameType";
 import { Home } from "./screens/Home";
 import { Level } from "./screens/Level";
+import { Records } from "./screens/Records";
 import { Settings } from "./screens/Settings";
 
 type AppProps = {
@@ -31,6 +32,7 @@ export const App = ({ initialScreen = ROUTES.home }: AppProps) => {
           <Route path={ROUTES.firstPlayer} element={<FirstPlayer />} />
           <Route path={ROUTES.level} element={<Level />} />
           <Route path={ROUTES.game} element={<Game />} />
+          <Route path={ROUTES.records} element={<Records />} />
           <Route path={ROUTES.about} element={<About />} />
         </Routes>
       </MemoryRouter>

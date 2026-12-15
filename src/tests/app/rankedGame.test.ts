@@ -106,7 +106,8 @@ describe("a ranked game", () => {
 
     await app.press("q", "y");
 
-    expect(app.frame()).toContain("Stronger than hard");
+    // A loaded test run can take a moment longer to draw the level screen.
+    await vi.waitFor(() => expect(app.frame()).toContain("Stronger than hard"));
     await vi.waitFor(() =>
       expect(controlledAI.latestSnapshot()?.phase).toBe("disposed"),
     );

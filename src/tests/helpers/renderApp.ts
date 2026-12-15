@@ -66,6 +66,7 @@ export const renderApp = (
   useSettingsStore.setState({ beep: sound, arrowNav: true, showHistory });
   useExitAppStore.setState({ confirming: false });
   memoryRankings.reset(rankings);
+  useRankingsStore.setState({ lastCategory: null });
   useRankingsStore.getState().load();
   const stdout = Object.assign(new PassThrough(), { columns: 100, rows: 40 });
   const stdin = Object.assign(new PassThrough(), {

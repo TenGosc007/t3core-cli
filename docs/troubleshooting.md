@@ -45,7 +45,7 @@ one move. In AI vs AI it opens once the game has ended.
 to `home`.
 
 **Fix.** Use one of `home`, `settings`, `gameType`, `gameMode`, `board`,
-`difficulty`, `firstPlayer`, `level`, `game` or `about`. Case and separators
+`difficulty`, `firstPlayer`, `level`, `game`, `records` or `about`. Case and separators
 are ignored, so `game-mode` also works.
 
 ## There is no sound
@@ -68,8 +68,9 @@ without opening the game, delete the settings file listed in
 **Cause.** Records are saved apart from the settings, so **Reset to default**
 keeps them.
 
-**Fix.** Quit the game and delete `rankings.json` from the folder listed in
-[Saved records](command-line-options.md#saved-records).
+**Fix.** Choose **Clear records** in Settings and answer `y`. To remove the
+file as well, quit the game and delete `rankings.json` from the folder listed
+in [Saved records](command-line-options.md#saved-records).
 
 ## `Enter` does not start a new ranked game
 

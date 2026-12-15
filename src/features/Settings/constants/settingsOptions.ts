@@ -17,6 +17,8 @@ export const DEFAULT_SETTINGS: SettingsState = {
 type BaseSettingsOption = {
   id: number;
   label: string;
+  /** Shown dimmed after the label and the value. */
+  description?: string;
   emphasis?: boolean;
   disabled?: (settings: SettingsState) => boolean;
 };
@@ -28,7 +30,7 @@ type ToggleSettingsOption = BaseSettingsOption & {
 
 type CommandSettingsOption = BaseSettingsOption & {
   type: "command";
-  command: "reset" | "back";
+  command: "clearRecords" | "reset" | "back";
 };
 
 export type SettingsOption = ToggleSettingsOption | CommandSettingsOption;
@@ -49,17 +51,25 @@ export const SETTINGS_OPTIONS: readonly SettingsOption[] = [
   {
     id: 3,
     label: "Show Game History",
+    description: "Casual games only",
     type: "toggle",
     key: "showHistory",
   },
   {
     id: 4,
+    label: "Clear records",
+    type: "command",
+    command: "clearRecords",
+  },
+  {
+    id: 5,
     label: "Reset to default",
+    description: "Settings only; records stay",
     type: "command",
     command: "reset",
   },
   {
-    id: 5,
+    id: 6,
     label: "Back to Menu",
     type: "command",
     command: "back",

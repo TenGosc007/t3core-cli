@@ -15,6 +15,7 @@ describe("resolveScreen", () => {
     ["firstPlayer", ROUTES.firstPlayer],
     ["gameType", ROUTES.gameType],
     ["level", ROUTES.level],
+    ["records", ROUTES.records],
   ])("resolves %s", (name, route) => {
     expect(resolveScreen(name)).toBe(route);
   });

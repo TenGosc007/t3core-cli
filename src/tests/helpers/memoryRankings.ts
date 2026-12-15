@@ -18,6 +18,11 @@ const repository: RankingsRepository = {
     writes += 1;
     return { rankings: saved, position };
   },
+  clear: () => {
+    saved = { lastName: saved.lastName, tables: {} };
+    writes += 1;
+    return saved;
+  },
 };
 
 /** An entry of the current score version, for seeding tables. */

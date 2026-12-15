@@ -26,16 +26,16 @@ Interactive Tic Tac Toe game for your terminal, powered by [t3core](https://gith
 - **Styled board**: colored symbols, the winning line highlighted, the AI's
   latest move marked with `‹ ›`, and an optional game info panel.
 - **Settings**: sound, navigation and history toggles with reset to
-  defaults; flags override them for a single run.
-- **Menus and prompts**: home menu, settings and About screens, play-again
-  and exit confirmations, and a give-up question in ranked games.
+  defaults, and clearing the records; flags override them for a single run.
+- **Menus and prompts**: home menu, records, settings and About screens,
+  play-again and exit confirmations, and a give-up question in ranked games.
 - **CLI flags**: override settings and choose the initial screen.
 
 ## Documentation
 
 - [Documentation index](docs/README.md): all guides and references.
 - [Getting started](docs/getting-started.md): requirements, running the game and a first game.
-- [Play a game](docs/play-a-game.md): casual and ranked games, game modes, boards, difficulty, keys and move history.
+- [Play a game](docs/play-a-game.md): casual and ranked games, records, game modes, boards, difficulty, keys and move history.
 - [Command-line options](docs/command-line-options.md): flags, settings and where they are saved.
 - [Troubleshooting](docs/troubleshooting.md): common problems and their fixes.
 - [Changelog](CHANGELOG.md): release notes generated from commit messages.

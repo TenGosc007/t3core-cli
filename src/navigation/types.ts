@@ -16,6 +16,7 @@ export const ROUTES = {
   firstPlayer: "/first-player",
   level: "/level",
   game: "/game",
+  records: "/records",
   about: "/about",
 } as const;
 
