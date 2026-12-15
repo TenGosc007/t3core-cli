@@ -41,6 +41,7 @@ const openRanked5x5Master = async () => {
   expect(app.frame()).toContain("🏆 Ranked / 5×5 / Level");
 
   await app.press(KEYS.down, KEYS.enter);
+  await controlledAI.waitForUserTurn();
 };
 
 /** Places the user's move on the selected cell and lets the AI answer. */
@@ -137,6 +138,7 @@ describe("giving up a ranked game with typed input", () => {
     useSettingsStore.setState({ arrowNav: false });
     await app.press("1", KEYS.enter);
     expect(app.frame()).toContain("Select the number of the field (1-49)");
+    await controlledAI.waitForUserTurn();
 
     await app.press("q");
     expect(app.frame()).toContain("Give up this game?");

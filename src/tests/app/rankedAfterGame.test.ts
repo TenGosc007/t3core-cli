@@ -44,6 +44,7 @@ const openRanked5x5Master = async (options: Parameters<typeof renderApp>[1] = {}
   await vi.waitFor(() => expect(app.frame()).toContain("🏆 Ranked / Board"));
   await app.press(KEYS.up, KEYS.enter, KEYS.down, KEYS.enter);
   expect(app.frame()).toContain("🏆 Ranked · 5×5 · 👑 Master");
+  await controlledAI.waitForUserTurn();
 };
 
 /** Places the user's move on the selected cell and lets the AI answer. */
