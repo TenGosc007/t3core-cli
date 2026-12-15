@@ -235,6 +235,10 @@ it does not move npm dist-tags.
   proof that a version is available.
 - **Version already published:** the retry succeeds without publishing
   again. To release different code, prepare a new package version.
+- **`yarn install` fails with "Failed to replace env in config: ${NODE_AUTH_TOKEN}":**
+  setup-node's `registry-url` writes that variable into `.npmrc`, and Yarn 1
+  needs it to exist. The publish job sets it to an empty value; keep that
+  line, since publication authenticates through OIDC.
 - **npmjs.com shows "Unable to fetch the source commit for this package":**
   check `npm view t3core-cli@<version> gitHead`. It must name the release
   tag's commit; versions up to 2.0.1 were published without it and cannot
