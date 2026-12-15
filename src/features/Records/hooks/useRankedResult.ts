@@ -63,8 +63,10 @@ export const useRankedResult = (
         score,
         scoreVersion: SCORE_VERSION,
         moves: summary.humanMoves,
-        playerTimeMs: summary.playerTimeMs,
-        gameTimeMs: summary.gameTimeMs,
+        // Whole milliseconds keep the file readable; the score uses the
+        // exact times.
+        playerTimeMs: Math.round(summary.playerTimeMs),
+        gameTimeMs: Math.round(summary.gameTimeMs),
         date: new Date().toISOString(),
       });
       setResolution({ summary, saved: true, position });

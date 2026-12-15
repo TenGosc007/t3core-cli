@@ -120,11 +120,11 @@ describe("a ranked game", () => {
     await playAndAnswer(KEYS.down);
     await playAndAnswer(KEYS.down);
     await playAndAnswer(KEYS.right);
-    expect(app.frame()).toContain("You (O) lose");
+    await vi.waitFor(() => expect(app.frame()).toContain("You (O) lose"));
 
     await app.press("q");
 
-    expect(app.frame()).toContain("Stronger than hard");
+    await vi.waitFor(() => expect(app.frame()).toContain("Stronger than hard"));
   });
 });
 

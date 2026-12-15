@@ -1,5 +1,6 @@
 import type { ListOption } from "../OptionList";
 
+import { Box, Text } from "ink";
 import { useMemo } from "react";
 
 import { useGoBack } from "@/hooks/useGoBack";
@@ -19,6 +20,8 @@ type Props<T extends ListOption> = {
   initialIndex?: number;
   /** Footer hint for `Esc`, for example "esc Back to Menu". */
   backHint: string;
+  /** Shown under the options, such as why a choice was refused. */
+  error?: string | null;
   onSelect: (option: T) => void;
 };
 
@@ -32,6 +35,7 @@ export const OptionScreen = <T extends ListOption>({
   options,
   initialIndex,
   backHint,
+  error = null,
   onSelect,
 }: Props<T>) => {
   useGoBack();
@@ -66,6 +70,11 @@ export const OptionScreen = <T extends ListOption>({
           selectedIndex={selectedIndex}
           arrowNav={arrowNav}
         />
+        {error && (
+          <Box marginTop={1}>
+            <Text color="red">{error}</Text>
+          </Box>
+        )}
       </Container>
 
       <Footer

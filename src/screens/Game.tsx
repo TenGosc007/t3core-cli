@@ -1,11 +1,21 @@
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 
+import { TerminalTooNarrow } from "@/features/Game/components/TerminalTooNarrow";
+import { getVariantDescriptor } from "@/features/Game/engine/gameEngine";
 import { useAfterGameViewInput } from "@/features/Game/hooks/useAfterGameViewInput";
 import { useArrowNavInput } from "@/features/Game/hooks/useArrowNavInput";
 import { useForfeitConfirm } from "@/features/Game/hooks/useForfeitConfirm";
 import { useGameEngine } from "@/features/Game/hooks/useGameEngine";
 import { useGameViewModel } from "@/features/Game/hooks/useGameViewModel";
 import { getGameControls } from "@/features/Game/hooks/useGameViewModel/getGameControls";
+import {
+  useInitialTerminalFit,
+  useStopWhenTooNarrow,
+} from "@/features/Game/hooks/useTerminalFit";
+import {
+  getHiddenBoardNotice,
+  getTooNarrowLines,
+} from "@/features/Game/utils/terminalWidth";
 import { RANKED_LEVEL_DETAILS } from "@/features/RankedLevel";
 import {
   RankedAfterGame,
@@ -20,11 +30,25 @@ import { Game as GameView } from "../features/Game";
 import { GameFooter } from "../features/Game/components/GameFooter";
 
 export const Game = () => {
-  const engine = useGameEngine(useRouteState(ROUTES.game));
+  const config = useRouteState(ROUTES.game);
+  // A board wider than the terminal breaks the frame: the game does not
+  // start, and a running game stops when the window narrows. The error then
+  // stays until the screen is left.
+  const [size] = useState(() => getVariantDescriptor(config.variant));
+  const { tooNarrow, setTooNarrow } = useInitialTerminalFit(size);
+  const engine = useGameEngine(config, tooNarrow === null);
   const showHistory = useSettingsShowHistory();
   const { gameState, ui, commands, makeInteraction } = useGameViewModel(engine);
   const { isGameOver, canSelectFields, canShowHistory, canForfeit } =
     getGameControls(gameState, showHistory);
+  const terminal = useStopWhenTooNarrow({
+    engine,
+    size,
+    tooNarrow,
+    setTooNarrow,
+    restart: commands.restart,
+  });
+  const isStopped = tooNarrow !== null;
 
   // A running ranked game cannot pause, so `q` and `Esc` ask before giving
   // it up; otherwise they go back. Leaving cannot stop a ranked game, so
@@ -36,7 +60,7 @@ export const Game = () => {
     goBack();
   }, [engine, goBack]);
   const isForfeitOpen = useForfeitConfirm({
-    isActive: canForfeit,
+    isActive: canForfeit && !isStopped,
     confirming: ui.forfeitConfirming,
     setConfirming: commands.setForfeitConfirm,
     onForfeit: giveUp,
@@ -51,19 +75,21 @@ export const Game = () => {
     [commands],
   );
   const result = useRankedResult(summary, showRecords);
-  const playAgain = usePlayAgainGate(result.playAgainKey, commands.restart);
+  const playAgain = usePlayAgainGate(result.playAgainKey, terminal.restart);
   useAfterGameViewInput({
-    isActive: result.isSummaryShown && !result.isPromptOpen,
+    isActive: result.isSummaryShown && !result.isPromptOpen && !isStopped,
     view: ui.afterGameView,
     setView: commands.setAfterGameView,
   });
 
-  useGoBack({ isActive: !canForfeit && !result.isHoldingLeave });
+  useGoBack({
+    isActive: isStopped || (!canForfeit && !result.isHoldingLeave),
+  });
   useArrowNavInput({
     ui,
     commands,
     isBoardActive: !isGameOver && canSelectFields,
-    isActive: !isForfeitOpen && !result.isPromptOpen,
+    isActive: !isForfeitOpen && !result.isPromptOpen && !isStopped,
   });
 
   const handleOptionSelect = useCallback(
@@ -75,6 +101,10 @@ export const Game = () => {
     },
     [makeInteraction, ui.historyMode, commands],
   );
+
+  if (tooNarrow !== null) {
+    return <TerminalTooNarrow lines={getTooNarrowLines(size, tooNarrow)} />;
+  }
 
   const afterGameView = result.isSummaryShown ? ui.afterGameView : null;
 
@@ -99,6 +129,7 @@ export const Game = () => {
             />
           )
         }
+        boardNotice={terminal.fits ? null : getHiddenBoardNotice(size)}
       />
 
       <GameFooter
@@ -120,7 +151,7 @@ export const Game = () => {
         isEndActive={!result.isPromptOpen}
         isEndReady={summary ? playAgain.isUnlocked : undefined}
         onSubmit={handleOptionSelect}
-        onRestart={summary ? playAgain.confirm : commands.restart}
+        onRestart={summary ? playAgain.confirm : terminal.restart}
       />
     </>
   );

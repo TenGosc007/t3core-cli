@@ -44,7 +44,20 @@ boards larger than 3×3 the game can end in a draw while some fields are still
 empty. Press `i` during a game to show the rules of the current board.
 
 The 15×15 board needs a terminal at least 97 columns wide and about 47 rows
-tall; in a smaller window the board does not fit in the frame.
+tall; in a smaller window the board does not fit in the frame. The game
+checks the width, in casual and ranked games alike:
+
+- In a narrower window the board screen refuses 15×15 with
+  `Terminal too narrow for 15×15: needs 97 columns, has 80.` Widen the window
+  or choose a smaller board.
+- If the window narrows before the game screen opens, or before `Enter`
+  starts the next game, the game does not start.
+- If the window narrows during a game, the game stops; a ranked game is not
+  recorded. The message stays even when you widen the window again; press `q`
+  or `Esc` to go back.
+- After a game has ended, its result stays. The board alone is replaced by
+  `Widen the terminal to 97 columns to see the 15×15 board.` until the
+  window is wide enough again.
 
 Difficulty levels:
 

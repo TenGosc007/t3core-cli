@@ -3,7 +3,8 @@ import type { GameEngine } from "../../engine/gameEngine";
 type LifecycleEngine = Pick<GameEngine, "start" | "stop" | "dispose">;
 
 export type EngineLifecycle = {
-  mount: () => void;
+  /** Cancels a pending disposal and, unless `start` is false, starts the game. */
+  mount: (start?: boolean) => void;
   unmount: () => void;
 };
 
@@ -19,12 +20,12 @@ export const createEngineLifecycle = (
   let pendingDispose: ReturnType<typeof setTimeout> | null = null;
 
   return {
-    mount: () => {
+    mount: (start = true) => {
       if (pendingDispose !== null) {
         clearTimeout(pendingDispose);
         pendingDispose = null;
       }
-      void engine.start();
+      if (start) void engine.start();
     },
     unmount: () => {
       engine.stop();

@@ -1,4 +1,5 @@
 import type {
+  CliVariant,
   GameConfig,
   GameMode,
   GameSnapshot,
@@ -11,6 +12,7 @@ import type {
   StartResult,
   StopResult,
   UndoToResult,
+  VariantDescriptor,
 } from "./types";
 import type {
   AIDifficulty,
@@ -29,6 +31,16 @@ import { GAME_MODE, RANKED_MODE } from "./types";
 export * from "./types";
 export { getHistoryBoard } from "./history";
 export { getRankedCategory } from "./rankedLevels";
+
+/**
+ * A board's size, line length and draw rule, before any game exists; the
+ * board screen uses it to check that the board fits the terminal.
+ */
+export const getVariantDescriptor = (variant: CliVariant): VariantDescriptor => {
+  const descriptor = TicTacToe.getVariants().find((item) => item.id === variant);
+  if (!descriptor) throw new Error(`Unknown variant: ${variant}`);
+  return descriptor;
+};
 
 /** Pause before each AI-vs-AI move, so the user can follow the game. */
 const AI_VS_AI_MOVE_DELAY_MS = 600;

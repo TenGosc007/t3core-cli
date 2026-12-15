@@ -122,6 +122,9 @@ describe("after a ranked game", () => {
       lastName: "Ola",
       tables: { [CATEGORY]: [{ name: "Ola" }, { name: "Older" }] },
     });
+    const [saved] = memoryRankings.saved().tables[CATEGORY] ?? [];
+    expect(Number.isInteger(saved?.playerTimeMs)).toBe(true);
+    expect(Number.isInteger(saved?.gameTimeMs)).toBe(true);
 
     // The Enter that saved the name does not play again, nor does the next one.
     await app.press(KEYS.enter);

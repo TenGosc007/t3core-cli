@@ -48,7 +48,7 @@ flowchart LR
 | [`src/features/<Feature>`](src/features) | `Menu`, `GameType`, `GameMode`, `BoardVariant`, `Difficulty`, `FirstPlayer`, `RankedLevel`, `Settings`, `Game` and `Records`: feature views, options, input and navigation hooks, and zod input schemas. The setup features hold only options and navigation hooks and render the shared `OptionScreen`. `Records` scores a finished ranked game and renders its summary, the name prompt, the records table and the categories of the Records screen. | Features import each other only for shared types: the setup features, `Records` and `navigation` use the game config types and constants from `Game/engine`, and the settings service uses the `Settings` constants. Level labels stay in `RankedLevel`; the screens pass them to `Records`. |
 | [`src/features/Game/engine`](src/features/Game/engine) | Adapter over a t3core session and derived history entries. | The only module that imports `t3core`. |
 | [`src/components`](src/components) | Shared Ink components: layout, header, footer, lists, option screens, text input. | Presentation and generic input; no feature state. |
-| [`src/hooks`](src/hooks) | Shared input hooks: going back, exit confirmation, option lists, delayed indicators. | Navigation and app services only. |
+| [`src/hooks`](src/hooks) | Shared input hooks: going back, exit confirmation, option lists, delayed indicators, the terminal width. | Navigation and app services only. |
 | [`src/services/settings`](src/services/settings) | Settings store (zustand), persistence repository (a JSON file) and the terminal bell. | The only module that reads or writes the settings file. |
 | [`src/services/rankings`](src/services/rankings) | Records store (zustand), persistence repository (`rankings.json`) and the top-10 rules. | The only module that reads or writes the records file. Tables are keyed by a category string, so it imports nothing from the game. |
 | [`src/services/storage`](src/services/storage) | The configuration folder, JSON reads and atomic writes shared by both repositories. | File access only. |
@@ -154,6 +154,18 @@ flowchart LR
   [`getMoveError`](src/features/Game/validation/getMoveError.ts).
 - [`useAIThinkingIndicator`](src/features/Game/hooks/useAIThinkingIndicator.ts)
   shows the spinner only when an AI turn lasts longer than a short delay.
+- **Terminal width.**
+  [`getRequiredColumns`](src/features/Game/utils/terminalWidth.ts) adds the
+  board's width (`getBoardWidth`) to the frame and padding around it: 97
+  columns for 15×15. The board screen refuses a board that does not fit,
+  using `getVariantDescriptor` from the adapter.
+  [`useInitialTerminalFit`](src/features/Game/hooks/useTerminalFit/useTerminalFit.ts)
+  decides before `useGameEngine` whether the game may start.
+  `useStopWhenTooNarrow` disposes a running game in the `resize` event from
+  [`useTerminalColumns`](src/hooks/useTerminalColumns/useTerminalColumns.ts)
+  and checks the width again before a restart. The resulting error replaces
+  the screen until it is left. A finished game keeps its result, and only its
+  board is replaced by a notice while the window is too narrow.
 
 ### After a ranked game
 
@@ -202,7 +214,7 @@ active screen and these handlers:
 | --- | --- | --- |
 | [`TextInput`](src/components/TextInput/TextInput.tsx) in [`Footer`](src/components/Footer/Footer.tsx) | Arrow-key navigation is off and no exit confirmation or give-up question is shown. | Typed text and `Enter`; zod schemas in each feature's `validation/`, or `createOptionInputSchema` on option screens, check submissions. |
 | Input hooks (`useMenuInput`, [`useOptionListInput`](src/hooks/useOptionListInput/useOptionListInput.ts), `useSettingsInput`, [`useArrowNavInput`](src/features/Game/hooks/useArrowNavInput/useArrowNavInput.ts)) | Arrow-key navigation is on. | Arrows and `Enter`; the game also uses `h` and `i`. |
-| [`useGoBack`](src/hooks/useGoBack/useGoBack.ts) | Screens that call it; on the game screen, except during a running ranked game and while a top-10 result waits for its name. | `q` and `Esc` navigate back. |
+| [`useGoBack`](src/hooks/useGoBack/useGoBack.ts) | Screens that call it; on the game screen, except during a running ranked game and while a top-10 result waits for its name. Always in the narrow-terminal error, where every other game handler is inactive. | `q` and `Esc` navigate back. |
 | [`useForfeitConfirm`](src/features/Game/hooks/useForfeitConfirm/useForfeitConfirm.ts) | A running ranked game. | `q` and `Esc` ask to give up; `y`/`n` answer. While the question is open, `useArrowNavInput` is inactive and the footer shows the question instead of `TextInput`. |
 | [`useExitConfirm`](src/hooks/useExitConfirm/useExitConfirm.ts) (in `Footer`) | Every screen with a footer. | `q` on the home screen asks to quit; `y`/`n` answer. |
 | [`GameEndFooter`](src/features/Game/components/GameFooter/GameEndFooter.tsx) | The game has ended and history is closed, except while the name prompt is open. | `Enter` and space play again; after a ranked game through `usePlayAgainGate`. |

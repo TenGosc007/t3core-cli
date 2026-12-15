@@ -82,6 +82,16 @@ game.
 **Fix.** Wait until the hint `Enter: play again` brightens, then press
 `Enter` once. See [After a ranked game](play-a-game.md#after-a-ranked-game).
 
+## 15×15 does not start, or the game stopped
+
+**Cause.** The 15×15 board needs a terminal at least 97 columns wide. The
+game refuses the board in a narrower window and stops a running game when
+the window becomes narrower than that.
+
+**Fix.** Widen the window or reduce the font size, then go back with `q` and
+start the game again. A stopped game cannot continue. See
+[Play a game](play-a-game.md#board).
+
 ## Report a bug
 
 Open a [bug report](https://github.com/TenGosc007/t3core-cli/issues/new?template=bug_report.yml)

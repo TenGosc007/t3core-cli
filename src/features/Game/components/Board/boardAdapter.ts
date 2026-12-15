@@ -106,6 +106,13 @@ export const getCellLabelWidth = (cellCount: number): number =>
   String(cellCount).length;
 
 /**
+ * Characters the rendered board takes across: each cell's label with a space
+ * or bracket on both sides, and a border before, after and between cells.
+ */
+export const getBoardWidth = (columns: number, cellCount: number): number =>
+  columns * (getCellLabelWidth(cellCount) + 2) + columns + 1;
+
+/**
  * Lines the rendered board takes: a border above, below and between rows.
  * Views that replace the board after a game keep this height, so the screen
  * does not jump.

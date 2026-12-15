@@ -2,7 +2,7 @@ import type { GameSnapshot } from "./engine/gameEngine";
 import type { AfterGameView, UIState } from "./reducers/gameReducer";
 import type { ReactNode } from "react";
 
-import { Box } from "ink";
+import { Box, Text } from "ink";
 import { useMemo } from "react";
 
 import { Container } from "@/components/Container";
@@ -35,6 +35,8 @@ type GameProps = {
   afterGameView?: AfterGameView | null;
   /** The summary or the records, shown instead of the board. */
   afterGameContent?: ReactNode;
+  /** Shown instead of the board, such as when the window is too narrow. */
+  boardNotice?: string | null;
 };
 
 export const Game = ({
@@ -43,6 +45,7 @@ export const Game = ({
   rankedLabel,
   afterGameView = null,
   afterGameContent,
+  boardNotice = null,
 }: GameProps) => {
   const arrowNav = useSettingsArrowNav();
   // Typed input selects an entry directly, so only arrow navigation previews.
@@ -55,6 +58,9 @@ export const Game = ({
     [gameState, previewIndex],
   );
   const isAIThinking = useAIThinkingIndicator(gameState);
+  // The board, or the notice that replaces it; the views after a ranked
+  // game take its place otherwise.
+  const showsBoard = afterGameView === null || afterGameView === "board";
 
   return (
     <Box flexDirection="column" width="100%">
@@ -74,7 +80,7 @@ export const Game = ({
         ) : (
           <AfterGameTabs view={afterGameView} />
         )}
-        {afterGameView === null || afterGameView === "board" ? (
+        {showsBoard && boardNotice === null ? (
           <Board
             board={board}
             columns={gameState.variant.columns}
@@ -91,7 +97,11 @@ export const Game = ({
             alignItems="center"
             minHeight={getBoardHeight(gameState.variant.rows)}
           >
-            {afterGameContent}
+            {showsBoard ? (
+              <Text color="yellow">{boardNotice}</Text>
+            ) : (
+              afterGameContent
+            )}
           </Box>
         )}
         <GameMessages
