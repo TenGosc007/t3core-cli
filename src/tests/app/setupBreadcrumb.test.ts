@@ -76,4 +76,3 @@ describe("the setup breadcrumb", () => {
     expect(app.frame()).not.toContain("3×3");
   });
 });
-
