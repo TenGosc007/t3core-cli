@@ -4,7 +4,10 @@ import type {
   GameSnapshot,
 } from "../../engine/gameEngine";
 
-import { NO_SELECTION } from "@/features/Game/constants/gameConstants";
+import {
+  NO_SELECTION,
+  SYMBOL_COLORS,
+} from "@/features/Game/constants/gameConstants";
 
 import { getHistoryBoard } from "../../engine/gameEngine";
 
@@ -137,6 +140,38 @@ export const formatCell = (
   const label = padLabel(value, width);
   if (isSelected) return `[${label}]`;
   return isLastAIMove ? `‹${label}›` : ` ${label} `;
+};
+
+/** How a cell's label is drawn. */
+export type CellStyle = {
+  color: "yellow" | "green" | "red" | "gray";
+  bold: boolean;
+  dimColor: boolean;
+  inverse: boolean;
+};
+
+/**
+ * The cursor is yellow, O and X take their colors, and empty fields show a
+ * dimmed gray number, fainter than the gray board frame, so the symbols
+ * stand out. `isDim` dims the whole board, as while the AI is thinking.
+ */
+export const getCellStyle = (
+  cell: Pick<CellViewModel, "value" | "isHighlighted" | "isWinning">,
+  isDim: boolean,
+): CellStyle => {
+  const inverse = cell.isWinning;
+  if (cell.isHighlighted) {
+    return { color: "yellow", bold: true, dimColor: isDim, inverse };
+  }
+  if (typeof cell.value === "number") {
+    return { color: "gray", bold: false, dimColor: true, inverse };
+  }
+  return {
+    color: SYMBOL_COLORS[cell.value],
+    bold: true,
+    dimColor: isDim,
+    inverse,
+  };
 };
 
 /**

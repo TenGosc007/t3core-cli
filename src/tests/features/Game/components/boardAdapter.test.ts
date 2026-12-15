@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   formatCell,
   getCellLabelWidth,
+  getCellStyle,
   getLastAIMove,
   getSelectedCell,
   getWinningLines,
@@ -232,5 +233,37 @@ describe("the AI's latest move on the grid", () => {
 
   it("keeps the cell width", () => {
     expect(formatCell({ value: "X", isSelected: false, isLastAIMove: true }, 3)).toBe("‹ X ›");
+  });
+});
+
+describe("getCellStyle", () => {
+  const empty = { value: 7, isHighlighted: false, isWinning: false };
+
+  it("dims the number of an empty field below the gray frame", () => {
+    expect(getCellStyle(empty, false)).toEqual({
+      color: "gray",
+      bold: false,
+      dimColor: true,
+      inverse: false,
+    });
+  });
+
+  it("keeps the cursor on an empty field yellow and bright", () => {
+    expect(getCellStyle({ ...empty, isHighlighted: true }, false)).toMatchObject({
+      color: "yellow",
+      bold: true,
+      dimColor: false,
+    });
+  });
+
+  it("shows O and X in their colors, dimmed only with the whole board", () => {
+    const symbol = { value: "X", isHighlighted: false, isWinning: false } as const;
+    expect(getCellStyle(symbol, false)).toMatchObject({ color: "red", bold: true, dimColor: false });
+    expect(getCellStyle(symbol, true)).toMatchObject({ dimColor: true });
+  });
+
+  it("inverts the cells of a winning line", () => {
+    const winning = { value: "O", isHighlighted: false, isWinning: true } as const;
+    expect(getCellStyle(winning, false)).toMatchObject({ color: "green", inverse: true });
   });
 });
