@@ -87,13 +87,13 @@ describe("a board too wide for the terminal", () => {
     await app.press(KEYS.down, KEYS.down, KEYS.down, KEYS.enter);
 
     // The message wraps at 80 columns.
-    expect(app.frame()).toContain("Terminal too narrow for 15×15: needs 97 columns, has 80.");
-    expect(app.frame()).toContain("or choose a smaller board.");
+    await app.showing("Terminal too narrow for 15×15: needs 97 columns, has 80.");
+    await app.showing("or choose a smaller board.");
     expect(app.frame()).not.toContain("Difficulty");
 
     // A smaller board still works and clears the message.
     await app.press(KEYS.up, KEYS.enter);
-    expect(app.frame()).toContain("Difficulty");
+    await app.showing("Difficulty");
   });
 
   it("fits at exactly 97 columns, frame and all", async () => {
@@ -115,8 +115,8 @@ describe("a board too wide for the terminal", () => {
     await app.press(KEYS.enter);
     await waitForFrame("The game cannot start");
 
-    expect(app.frame()).toContain("The game cannot start: the terminal is too narrow for 15×15.");
-    expect(app.frame()).toContain("It needs 97 columns; it has 80.");
+    await app.showing("The game cannot start: the terminal is too narrow for 15×15.");
+    await app.showing("It needs 97 columns; it has 80.");
     expect(controlledAI.latestSnapshot()?.movesCount).toBe(0);
     expect(controlledAI.stats().requests).toBe(0);
   });
@@ -132,8 +132,8 @@ describe("a running game in a window that narrows", () => {
     await app.resize(NARROW);
 
     await waitForFrame("The game was stopped: the terminal is too narrow for 15×15.");
-    expect(app.frame()).toContain("It needs 97 columns; it had 80.");
-    expect(app.frame()).toContain("q / Esc Back");
+    await app.showing("It needs 97 columns; it had 80.");
+    await app.showing("q / Esc Back");
     expect(controlledAI.latestSnapshot()?.phase).toBe("disposed");
     // No AI move arrives after the stop.
     controlledAI.respond();
@@ -141,9 +141,9 @@ describe("a running game in a window that narrows", () => {
     expect(controlledAI.latestSnapshot()?.movesCount).toBe(3);
 
     await app.resize(120);
-    expect(app.frame()).toContain("The game was stopped");
+    await app.showing("The game was stopped");
     await app.press(KEYS.enter, KEYS.left);
-    expect(app.frame()).toContain("The game was stopped");
+    await app.showing("The game was stopped");
 
     await app.press("q");
     await waitForFrame("Who Starts");
@@ -154,11 +154,11 @@ describe("a running game in a window that narrows", () => {
     await playAndAnswer();
 
     await app.resize(NARROW);
-    expect(app.frame()).toContain("The game was stopped");
+    await app.showing("The game was stopped");
 
     await app.press("q");
     expect(app.frame()).not.toContain("Give up this game?");
-    expect(app.frame()).toContain("Stronger than hard");
+    await app.showing("Stronger than hard");
     expect(memoryRankings.writes()).toBe(0);
   });
 
@@ -192,20 +192,20 @@ describe("a finished game in a window that narrows", () => {
     await win();
 
     await app.resize(NARROW);
-    expect(app.frame()).toContain("Widen the terminal to 97 columns to see the 15×15 board.");
-    expect(app.frame()).toContain("You (O) win!");
+    await app.showing("Widen the terminal to 97 columns to see the 15×15 board.");
+    await app.showing("You (O) win!");
     expect(app.frame()).not.toContain("The game was stopped");
 
     vi.advanceTimersByTime(SUMMARY_DELAY_MS);
     await flush();
-    expect(app.frame()).toContain("New #1! Name:");
+    await app.showing("New #1! Name:");
 
     await app.resize(ENOUGH);
     await app.press(KEYS.escape);
     await vi.waitFor(() => expect(app.frame()).not.toContain("Name:"));
     await app.press(KEYS.left);
-    expect(app.frame()).toContain("[ Board ]");
-    expect(app.frame()).toContain("┌─────┬");
+    await app.showing("[ Board ]");
+    await app.showing("┌─────┬");
   });
 
   it("does not start the next game while the window is too narrow", async () => {

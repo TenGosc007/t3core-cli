@@ -44,12 +44,12 @@ const winTypedPvP = async () => {
 describe("h and i after a game with typed input", () => {
   it("open history without Enter and lists the keys", async () => {
     await winTypedPvP();
-    expect(app.frame()).toContain("Enter: play again · h: history · i: info · q: back");
+    await app.showing("Enter: play again · h: history · i: info · q: back");
 
     await app.press("h");
 
     await waitForFrame("Move 5 (current)");
-    expect(app.frame()).toContain("Select a move to return to (0-5)");
+    await app.showing("Select a move to return to (0-5)");
 
     // The input is back: a number returns to that position.
     await typeField("0");
@@ -138,6 +138,6 @@ describe("after a ranked game with typed input", () => {
     await app.press("h", "i");
 
     await waitForFrame("Name: hi");
-    expect(app.frame()).toContain('Press "i" to hide game info');
+    await app.showing('Press "i" to hide game info');
   });
 });

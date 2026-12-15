@@ -4,7 +4,7 @@ import type { Rankings } from "@/services/rankings/RankingsRepository";
 import { render } from "ink";
 import { PassThrough } from "node:stream";
 import { createElement, Profiler } from "react";
-import { vi } from "vitest";
+import { expect, vi } from "vitest";
 
 import { App } from "@/App";
 import { useExitAppStore } from "@/services/app";
@@ -27,6 +27,10 @@ const BELL = "\u0007";
 
 // Captured before a test fakes timers, so `flush` works in both modes.
 const realSetTimeout = globalThis.setTimeout;
+const realNow = () => performance.now();
+
+/** How long `showing` waits for a screen before it fails. */
+const SHOWING_TIMEOUT_MS = 3000;
 
 /** Commits and frames of every rendered app, so `flush` sees work going on. */
 let activity = 0;
@@ -137,6 +141,24 @@ export const renderApp = (
     },
     /** `resize` listeners on the terminal, to check that screens remove theirs. */
     resizeListeners: () => stdout.listenerCount("resize"),
+    /**
+     * Waits until the frame shows `text`. A loaded test run, such as CI with
+     * coverage, can draw a new screen a moment after its key was pressed, so
+     * check what a key leads to with this rather than with `frame()` at once.
+     * It waits on real timers and never moves faked time, so delays that a
+     * test measures with fake timers stay exact.
+     */
+    showing: async (text: string | RegExp) => {
+      const shows = () =>
+        typeof text === "string" ? frame.includes(text) : text.test(frame);
+      const deadline = realNow() + SHOWING_TIMEOUT_MS;
+      while (!shows() && realNow() < deadline) {
+        await new Promise((resolve) => realSetTimeout(resolve, 10));
+        await flush();
+      }
+      if (typeof text === "string") expect(frame).toContain(text);
+      else expect(frame).toMatch(text);
+    },
     press: async (...inputs: string[]) => {
       for (const input of inputs) {
         stdin.write(input);

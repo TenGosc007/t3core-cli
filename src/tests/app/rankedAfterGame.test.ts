@@ -43,7 +43,7 @@ const openRanked5x5Master = async (options: Parameters<typeof renderApp>[1] = {}
   await app.press("q");
   await vi.waitFor(() => expect(app.frame()).toContain("🏆 Ranked / Board"));
   await app.press(KEYS.up, KEYS.enter, KEYS.down, KEYS.enter);
-  expect(app.frame()).toContain("🏆 Ranked · 5×5 · 👑 Master");
+  await app.showing("🏆 Ranked · 5×5 · 👑 Master");
   await controlledAI.waitForUserTurn();
 };
 
@@ -62,7 +62,7 @@ const win = async () => {
   await playAndAnswer(KEYS.right);
   await playAndAnswer(KEYS.right);
   await app.press(KEYS.left, KEYS.left, KEYS.left, KEYS.enter);
-  expect(app.frame()).toContain("You (O) win!");
+  await app.showing("You (O) win!");
 };
 
 /** The AI completes row 1 while the user scatters moves. */
@@ -71,7 +71,7 @@ const lose = async () => {
   await playAndAnswer(KEYS.down);
   await playAndAnswer(KEYS.down);
   await playAndAnswer(KEYS.right);
-  expect(app.frame()).toContain("You (O) lose");
+  await app.showing("You (O) lose");
 };
 
 const showSummary = async () => {
@@ -94,19 +94,19 @@ describe("after a ranked game", () => {
 
     vi.advanceTimersByTime(SUMMARY_DELAY_MS - 1);
     await flush();
-    expect(app.frame()).toContain("Game over");
+    await app.showing("Game over");
     expect(app.frame()).not.toContain("Your time");
 
     vi.advanceTimersByTime(1);
     await flush();
-    expect(app.frame()).toContain("[ Summary ]");
-    expect(app.frame()).toContain("Ranked · 5×5 · 👑 Master");
-    expect(app.frame()).toContain("New record! 🏆");
-    expect(app.frame()).toContain("you 4 · AI 3");
-    expect(app.frame()).toContain("7 / 25 (28 %)");
-    expect(app.frame()).toContain("New #1! Name:");
+    await app.showing("[ Summary ]");
+    await app.showing("Ranked · 5×5 · 👑 Master");
+    await app.showing("New record! 🏆");
+    await app.showing("you 4 · AI 3");
+    await app.showing("7 / 25 (28 %)");
+    await app.showing("New #1! Name:");
     // The result line stays under the summary.
-    expect(app.frame()).toContain("You (O) win!");
+    await app.showing("You (O) win!");
   });
 
   it("saves a named record and shows it highlighted in the records", async () => {
@@ -118,9 +118,9 @@ describe("after a ranked game", () => {
 
     await app.press("O", "l", "a", KEYS.enter);
 
-    expect(app.frame()).toContain("[ Records ]");
-    expect(app.frame()).toMatch(/▶ 1\.\s+Ola/);
-    expect(app.frame()).toContain("Older");
+    await app.showing("[ Records ]");
+    await app.showing(/▶ 1\.\s+Ola/);
+    await app.showing("Older");
     expect(memoryRankings.saved()).toMatchObject({
       lastName: "Ola",
       tables: { [CATEGORY]: [{ name: "Ola" }, { name: "Older" }] },
@@ -131,7 +131,7 @@ describe("after a ranked game", () => {
 
     // The Enter that saved the name does not play again, nor does the next one.
     await app.press(KEYS.enter);
-    expect(app.frame()).toContain("[ Records ]");
+    await app.showing("[ Records ]");
     expect(movesCount()).toBe(7);
   });
 
@@ -139,7 +139,7 @@ describe("after a ranked game", () => {
     await openRanked5x5Master({ rankings: { lastName: "Ola", tables: {} } });
     await win();
     await showSummary();
-    expect(app.frame()).toContain("Name: Ola");
+    await app.showing("Name: Ola");
 
     await app.press("\u007F", "\u007F", "\u007F", KEYS.enter);
 
@@ -153,8 +153,8 @@ describe("after a ranked game", () => {
 
     await app.press("q", "h", "i", " ", "x");
 
-    expect(app.frame()).toContain("Name: qhi x");
-    expect(app.frame()).toContain("[ Summary ]");
+    await app.showing("Name: qhi x");
+    await app.showing("[ Summary ]");
     expect(app.frame()).not.toContain("Press \"i\" to hide game info");
     expect(movesCount()).toBe(7);
   });
@@ -166,25 +166,25 @@ describe("after a ranked game", () => {
 
     await pressEscape(() => expect(app.frame()).not.toContain("Name:"));
 
-    expect(app.frame()).toContain("[ Summary ]");
+    await app.showing("[ Summary ]");
     expect(memoryRankings.writes()).toBe(0);
 
     await app.press("q");
-    expect(app.frame()).toContain("Stronger than hard");
+    await app.showing("Stronger than hard");
   });
 
   it("keeps the screen on q until a top-10 result is named or skipped", async () => {
     await openRanked5x5Master();
     await win();
-    expect(app.frame()).toContain("Top 10! Name your record in the summary");
+    await app.showing("Top 10! Name your record in the summary");
     expect(app.frame()).not.toContain("q: back");
 
     await app.press("q");
-    expect(app.frame()).toContain("You (O) win!");
+    await app.showing("You (O) win!");
 
     await showSummary();
-    expect(app.frame()).toContain("New #1! Name:");
-    expect(app.frame()).toContain("Enter: save the record · Esc: skip");
+    await app.showing("New #1! Name:");
+    await app.showing("Enter: save the record · Esc: skip");
   });
 
   it("switches views with the arrows only after the summary and not during the prompt", async () => {
@@ -196,17 +196,17 @@ describe("after a ranked game", () => {
 
     await showSummary();
     await app.press("a", KEYS.right, KEYS.left, "b");
-    expect(app.frame()).toContain("Name: ba");
-    expect(app.frame()).toContain("[ Summary ]");
+    await app.showing("Name: ba");
+    await app.showing("[ Summary ]");
 
     await pressEscape(() => expect(app.frame()).not.toContain("Name:"));
     await app.press(KEYS.right);
-    expect(app.frame()).toContain("[ Records ]");
-    expect(app.frame()).toContain("No records yet");
+    await app.showing("[ Records ]");
+    await app.showing("No records yet");
 
     await app.press(KEYS.left, KEYS.left, KEYS.left);
-    expect(app.frame()).toContain("[ Board ]");
-    expect(app.frame()).toContain("┌────┬");
+    await app.showing("[ Board ]");
+    await app.showing("┌────┬");
   });
 
   it("switches views with numbers or arrows with typed input", async () => {
@@ -217,40 +217,40 @@ describe("after a ranked game", () => {
       controlledAI.respond();
       await flush();
     }
-    expect(app.frame()).toContain("You (O) win!");
+    await app.showing("You (O) win!");
     await showSummary();
-    expect(app.frame()).toContain("1 Board · [ 2 Summary ] · 3 Records");
+    await app.showing("1 Board · [ 2 Summary ] · 3 Records");
 
     // While the name prompt is open, numbers go into the name.
     await app.press("3");
-    expect(app.frame()).toContain("Name: 3");
-    expect(app.frame()).toContain("[ 2 Summary ]");
+    await app.showing("Name: 3");
+    await app.showing("[ 2 Summary ]");
     await pressEscape(() => expect(app.frame()).not.toContain("Name:"));
-    expect(app.frame()).toContain("1 Board · 2 Summary · 3 Records");
+    await app.showing("1 Board · 2 Summary · 3 Records");
 
     // Without arrow keys, the numbers switch views.
     await app.press("3");
-    expect(app.frame()).toContain("[ 3 Records ]");
+    await app.showing("[ 3 Records ]");
     await app.press("1");
-    expect(app.frame()).toContain("[ 1 Board ]");
+    await app.showing("[ 1 Board ]");
     await app.press("2");
-    expect(app.frame()).toContain("[ 2 Summary ]");
+    await app.showing("[ 2 Summary ]");
 
     // The arrows still work where the terminal has them.
     await app.press(KEYS.left);
-    expect(app.frame()).toContain("[ 1 Board ]");
+    await app.showing("[ 1 Board ]");
   });
 
   it("leaves after a loss on q at once, with no score", async () => {
     await openRanked5x5Master();
     await lose();
     await showSummary();
-    expect(app.frame()).toContain("No score: only wins count");
+    await app.showing("No score: only wins count");
     expect(app.frame()).not.toContain("Name:");
 
     await app.press("q");
 
-    expect(app.frame()).toContain("Stronger than hard");
+    await app.showing("Stronger than hard");
   });
 
   it("plays again only on a fresh Enter after the lock", async () => {
@@ -276,7 +276,7 @@ describe("after a ranked game", () => {
 
     expect(movesCount()).toBe(0);
     expect(app.frame()).not.toContain("[ Summary ]");
-    expect(app.frame()).toContain("You:");
+    await app.showing("You:");
   });
 });
 
@@ -291,11 +291,11 @@ describe("whether a ranked win asks for a name", () => {
     await win();
     await showSummary();
 
-    expect(app.frame()).toMatch(/not in the top 10 \(10th: 1001\)/);
+    await app.showing(/not in the top 10 \(10th: 1001\)/);
     expect(app.frame()).not.toContain("Name:");
 
     await app.press("q");
-    expect(app.frame()).toContain("Stronger than hard");
+    await app.showing("Stronger than hard");
   });
 
   it("asks when the score passes the 10th place", async () => {
@@ -305,6 +305,6 @@ describe("whether a ranked win asks for a name", () => {
     await win();
     await showSummary();
 
-    expect(app.frame()).toContain("New #1! Name:");
+    await app.showing("New #1! Name:");
   });
 });

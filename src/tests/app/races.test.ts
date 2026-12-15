@@ -63,7 +63,7 @@ describe("leaving the game while the AI is thinking", () => {
 
     expect(controlledAI.stats().aborted).toBe(1);
     expect(controlledAI.pendingCount()).toBe(0);
-    expect(app.frame()).toContain("Who Starts");
+    await app.showing("Who Starts");
   });
 
   it("ignores an answer that arrives after the player left", async () => {
@@ -96,7 +96,7 @@ describe("moving while the AI is thinking", () => {
     expect(controlledAI.stats().requests).toBe(1);
     controlledAI.respond();
     await flush();
-    expect(app.frame()).toMatch(/\bX\b/);
+    await app.showing(/\bX\b/);
   });
 });
 
@@ -106,7 +106,7 @@ describe("an error shown while the AI is thinking", () => {
     app = renderApp("/first-player");
     await app.press(KEYS.enter, KEYS.enter);
     await app.press("h");
-    expect(app.frame()).toContain("History is disabled");
+    await app.showing("History is disabled");
 
     controlledAI.respond();
     await flush();

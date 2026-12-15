@@ -68,7 +68,7 @@ describe("the setup breadcrumb", () => {
     await app.press("i");
 
     await waitForFrame("3×3");
-    expect(app.frame()).toContain("Player vs");
+    await app.showing("Player vs");
     expect(infoLine()).not.toContain("…");
 
     await app.press("i");

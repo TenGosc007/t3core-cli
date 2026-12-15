@@ -29,16 +29,16 @@ afterEach(() => {
 const openRanked5x5Master = async () => {
   app = renderApp("/", { showHistory: true });
   await app.press(KEYS.enter);
-  expect(app.frame()).toContain("🎮 Casual");
-  expect(app.frame()).toContain("🏆 Ranked");
+  await app.showing("🎮 Casual");
+  await app.showing("🏆 Ranked");
 
   await app.press(KEYS.down, KEYS.enter);
-  expect(app.frame()).toContain("🏆 Ranked / Board");
+  await app.showing("🏆 Ranked / Board");
   expect(app.frame()).not.toContain("Classic: three in a row");
 
   // 7×7 is preselected; 5×5 is above it.
   await app.press(KEYS.up, KEYS.enter);
-  expect(app.frame()).toContain("🏆 Ranked / 5×5 / Level");
+  await app.showing("🏆 Ranked / 5×5 / Level");
 
   await app.press(KEYS.down, KEYS.enter);
   await controlledAI.waitForUserTurn();
@@ -57,8 +57,8 @@ describe("a ranked game", () => {
   it("is set up through the game type, the board and the level", async () => {
     await openRanked5x5Master();
 
-    expect(app.frame()).toContain("🏆 Ranked · 5×5 · 👑 Master");
-    expect(app.frame()).toContain("esc Give up");
+    await app.showing("🏆 Ranked · 5×5 · 👑 Master");
+    await app.showing("esc Give up");
     expect(controlledAI.latestSnapshot()).toMatchObject({
       variant: { id: "four-in-row-5x5" },
       humanSymbol: "O",
@@ -70,10 +70,10 @@ describe("a ranked game", () => {
     await openRanked5x5Master();
     await playAndAnswer();
     // The AI answers in the first free cell.
-    expect(app.frame()).toContain("│‹ X›│");
+    await app.showing("│‹ X›│");
 
     await playAndAnswer(KEYS.right);
-    expect(app.frame()).toContain("│  X │‹ X›│");
+    await app.showing("│  X │‹ X›│");
   });
 
   it("refuses move history, even when the setting is on", async () => {
@@ -82,7 +82,7 @@ describe("a ranked game", () => {
 
     await app.press("h");
 
-    expect(app.frame()).toContain("History is not available in Ranked");
+    await app.showing("History is not available in Ranked");
     expect(app.frame()).not.toContain("h Show history");
   });
 
@@ -96,11 +96,11 @@ describe("a ranked game", () => {
     // Enter answers nothing while the question is open: no move is placed.
     await app.press(KEYS.enter);
     expect(controlledAI.latestSnapshot()?.movesCount).toBe(0);
-    expect(app.frame()).toContain("Give up this game?");
+    await app.showing("Give up this game?");
 
     await app.press("n");
     expect(app.frame()).not.toContain("Give up this game?");
-    expect(app.frame()).toContain("🏆 Ranked · 5×5 · 👑 Master");
+    await app.showing("🏆 Ranked · 5×5 · 👑 Master");
   });
 
   it("leaves and disposes the game when the user gives up", async () => {
@@ -137,11 +137,11 @@ describe("giving up a ranked game with typed input", () => {
     app = renderApp("/level");
     useSettingsStore.setState({ arrowNav: false });
     await app.press("1", KEYS.enter);
-    expect(app.frame()).toContain("Select the number of the field (1-49)");
+    await app.showing("Select the number of the field (1-49)");
     await controlledAI.waitForUserTurn();
 
     await app.press("q");
-    expect(app.frame()).toContain("Give up this game?");
+    await app.showing("Give up this game?");
     await app.press("1", "3", KEYS.enter);
     expect(controlledAI.latestSnapshot()?.movesCount).toBe(0);
 
@@ -152,7 +152,7 @@ describe("giving up a ranked game with typed input", () => {
     expect(controlledAI.latestSnapshot()?.movesCount).toBe(2);
 
     await app.press("q", "y");
-    expect(app.frame()).toContain("Stronger than hard");
+    await app.showing("Stronger than hard");
     expect(controlledAI.latestSnapshot()?.phase).toBe("disposed");
   });
 });

@@ -29,7 +29,7 @@ describe("going back from a screen opened with --screen", () => {
       expect(app.frame()).not.toContain(HOME);
 
       await app.press("q");
-      expect(app.frame()).toContain(HOME);
+      await app.showing(HOME);
     },
   );
 
@@ -53,27 +53,27 @@ describe("going back from a screen opened with --screen", () => {
   it("walks back from the level through the ranked setup to home", async () => {
     app = renderApp(ROUTES.level);
     await flush();
-    expect(app.frame()).toContain("Challenger");
-    expect(app.frame()).toContain("🏆 Ranked / 7×7 / Level");
+    await app.showing("Challenger");
+    await app.showing("🏆 Ranked / 7×7 / Level");
 
     await app.press("q");
-    expect(app.frame()).toContain("Gomoku");
+    await app.showing("Gomoku");
     expect(app.frame()).not.toContain("Classic: three in a row");
 
     await app.press("q");
-    expect(app.frame()).toContain("Ranked");
+    await app.showing("Ranked");
 
     await app.press("q");
-    expect(app.frame()).toContain(HOME);
+    await app.showing(HOME);
   });
 
   it("returns from the game to the board choice of Player vs Player", async () => {
     app = renderApp(ROUTES.game);
     await flush();
     await app.press("q");
-    expect(app.frame()).toContain("Classic: three in a row");
+    await app.showing("Classic: three in a row");
 
     await app.press("q");
-    expect(app.frame()).toContain("Player vs Player");
+    await app.showing("Player vs Player");
   });
 });

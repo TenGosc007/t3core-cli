@@ -29,11 +29,11 @@ describe("history preview", () => {
     expect(middleRow()).toContain("│4│O│[X]│");
 
     await app.press(KEYS.up);
-    expect(app.frame()).toContain("❯ Move 1");
+    await app.showing("❯ Move 1");
     expect(middleRow()).toContain("│4│O│[6]│");
 
     await app.press(KEYS.up);
-    expect(app.frame()).toContain("❯ Start");
+    await app.showing("❯ Start");
     expect(middleRow()).toContain("│4│5│[6]│");
 
     await app.press(KEYS.down, KEYS.down);

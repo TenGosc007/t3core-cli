@@ -40,24 +40,24 @@ describe("the Records screen", () => {
     app = renderApp("/", {
       rankings: { lastName: "", tables: { [MASTER_7X7]: [makeRecord(437, { name: "Ola" })] } },
     });
-    expect(app.frame()).toContain("Records");
+    await app.showing("Records");
 
     await app.press(KEYS.down, KEYS.enter);
 
-    expect(app.frame()).toContain("Records · 7×7 · 👑 Master");
-    expect(app.frame()).toContain("[ 4 7×7 👑 ]");
-    expect(app.frame()).toMatch(/1\.\s+Ola\s+437/);
+    await app.showing("Records · 7×7 · 👑 Master");
+    await app.showing("[ 4 7×7 👑 ]");
+    await app.showing(/1\.\s+Ola\s+437/);
   });
 
   it("switches tables with the arrows, wrapping around", async () => {
     app = renderApp("/records");
 
     await app.press(KEYS.right);
-    expect(app.frame()).toContain("Records · 15×15 · 🔥 Challenger");
+    await app.showing("Records · 15×15 · 🔥 Challenger");
     await app.press(KEYS.right, KEYS.right);
-    expect(app.frame()).toContain("Records · 5×5 · 🔥 Challenger");
+    await app.showing("Records · 5×5 · 🔥 Challenger");
     await app.press(KEYS.left);
-    expect(app.frame()).toContain("Records · 15×15 · 👑 Master");
+    await app.showing("Records · 15×15 · 👑 Master");
   });
 
   it("switches tables with typed numbers", async () => {
@@ -65,12 +65,12 @@ describe("the Records screen", () => {
       rankings: { lastName: "", tables: { [CHALLENGER_5X5]: [makeRecord(800, { name: "Ela" })] } },
     });
     useSettingsStore.setState({ arrowNav: false });
-    expect(app.frame()).toContain("No records yet: win a ranked game");
+    await app.showing("No records yet: win a ranked game");
 
     await app.press("1", KEYS.enter);
 
-    expect(app.frame()).toContain("Records · 5×5 · 🔥 Challenger");
-    expect(app.frame()).toMatch(/1\.\s+Ela\s+800/);
+    await app.showing("Records · 5×5 · 🔥 Challenger");
+    await app.showing(/1\.\s+Ela\s+800/);
   });
 
   it("hides entries of another score version", async () => {
@@ -81,7 +81,7 @@ describe("the Records screen", () => {
       },
     });
 
-    expect(app.frame()).toContain("No records yet");
+    await app.showing("No records yet");
     expect(app.frame()).not.toContain("Old");
   });
 
@@ -97,7 +97,7 @@ describe("the Records screen", () => {
 
     await app.press(KEYS.down, KEYS.enter);
 
-    expect(app.frame()).toContain("Records · 7×7 · 🔥 Challenger");
+    await app.showing("Records · 7×7 · 🔥 Challenger");
   });
 
   it("goes back to the home menu on Esc", async () => {
@@ -115,21 +115,21 @@ describe("Clear records in Settings", () => {
   /** Settings, with the cursor moved to Clear records and the question open. */
   const askToClear = async () => {
     app = renderApp("/settings", { rankings: saved() });
-    expect(app.frame()).toContain("Casual games only");
-    expect(app.frame()).toContain("Settings only; records stay");
+    await app.showing("Casual games only");
+    await app.showing("Settings only; records stay");
     await app.press(KEYS.down, KEYS.down, KEYS.down, KEYS.enter);
-    expect(app.frame()).toContain("Clear all records?");
+    await app.showing("Clear all records?");
   };
 
   it("clears every table and keeps the last name on y", async () => {
     await askToClear();
     // Enter answers nothing while the question is open.
     await app.press(KEYS.enter);
-    expect(app.frame()).toContain("Clear all records?");
+    await app.showing("Clear all records?");
 
     await app.press("y");
 
-    expect(app.frame()).toContain("Records cleared");
+    await app.showing("Records cleared");
     expect(app.frame()).not.toContain("Clear all records?");
     expect(memoryRankings.saved()).toEqual({ lastName: "Ola", tables: {} });
   });
@@ -149,7 +149,7 @@ describe("Clear records in Settings", () => {
 
     await pressEscape(() => expect(app.frame()).not.toContain("Clear all records?"));
 
-    expect(app.frame()).toContain("Clear records");
+    await app.showing("Clear records");
     expect(memoryRankings.saved()).toEqual(saved());
   });
 
@@ -158,10 +158,10 @@ describe("Clear records in Settings", () => {
     useSettingsStore.setState({ arrowNav: false });
 
     await app.press("4", KEYS.enter);
-    expect(app.frame()).toContain("Clear all records?");
+    await app.showing("Clear all records?");
     await app.press("y");
 
-    expect(app.frame()).toContain("Records cleared");
+    await app.showing("Records cleared");
     expect(memoryRankings.saved().tables).toEqual({});
   });
 });
