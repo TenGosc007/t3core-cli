@@ -81,7 +81,7 @@ export const Game = ({
             isAIThinking={isAIThinking}
           />
         ) : (
-          <AfterGameTabs view={afterGameView} />
+          <AfterGameTabs view={afterGameView} showNumbers={!arrowNav} />
         )}
         {showsBoard && boardNotice === null ? (
           <Board

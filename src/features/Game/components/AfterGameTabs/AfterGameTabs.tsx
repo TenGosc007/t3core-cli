@@ -11,12 +11,17 @@ const LABELS: Record<AfterGameView, string> = {
   records: "Records",
 };
 
+const getTabLabel = (tab: AfterGameView, index: number, showNumbers: boolean) =>
+  showNumbers ? `${index + 1} ${LABELS[tab]}` : LABELS[tab];
+
 type Props = {
   view: AfterGameView;
+  /** Shows each view's number key, for typed input without arrow keys. */
+  showNumbers?: boolean;
 };
 
 /** The views after a ranked game, with the shown one in brackets. */
-export const AfterGameTabs = ({ view }: Props) => {
+export const AfterGameTabs = ({ view, showNumbers = false }: Props) => {
   const index = AFTER_GAME_VIEWS.indexOf(view);
 
   return (
@@ -26,9 +31,9 @@ export const AfterGameTabs = ({ view }: Props) => {
         <Fragment key={tab}>
           {i > 0 && <Text dimColor> · </Text>}
           {tab === view ? (
-            <Text bold>[ {LABELS[tab]} ]</Text>
+            <Text bold>[ {getTabLabel(tab, i, showNumbers)} ]</Text>
           ) : (
-            <Text dimColor>{LABELS[tab]}</Text>
+            <Text dimColor>{getTabLabel(tab, i, showNumbers)}</Text>
           )}
         </Fragment>
       ))}

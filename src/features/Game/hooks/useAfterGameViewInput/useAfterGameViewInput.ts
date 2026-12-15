@@ -12,13 +12,15 @@ type Props = {
 };
 
 /**
- * `←` and `→` switch between the board, the summary and the records after a
- * ranked game, with arrow navigation and with typed input alike.
+ * `←` and `→`, or `1`, `2` and `3`, switch between the board, the summary
+ * and the records after a ranked game, with arrow navigation and with typed
+ * input alike. There is no text input after a game, so the numbers are
+ * single keys.
  */
 export const useAfterGameViewInput = ({ isActive, view, setView }: Props) => {
   useInput(
-    (_, key) => {
-      const next = getNextAfterGameView(view, key);
+    (input, key) => {
+      const next = getNextAfterGameView(view, input, key);
       if (next !== null) setView(next);
     },
     { isActive },

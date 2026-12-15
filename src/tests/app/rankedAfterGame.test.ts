@@ -208,7 +208,7 @@ describe("after a ranked game", () => {
     expect(app.frame()).toContain("┌────┬");
   });
 
-  it("switches views with typed input too", async () => {
+  it("switches views with numbers or arrows with typed input", async () => {
     await openRanked5x5Master();
     useSettingsStore.setState({ arrowNav: false });
     for (const field of ["13", "14", "15", "12"]) {
@@ -218,11 +218,26 @@ describe("after a ranked game", () => {
     }
     expect(app.frame()).toContain("You (O) win!");
     await showSummary();
+    expect(app.frame()).toContain("1 Board · [ 2 Summary ] · 3 Records");
+
+    // While the name prompt is open, numbers go into the name.
+    await app.press("3");
+    expect(app.frame()).toContain("Name: 3");
+    expect(app.frame()).toContain("[ 2 Summary ]");
     await pressEscape(() => expect(app.frame()).not.toContain("Name:"));
+    expect(app.frame()).toContain("1 Board · 2 Summary · 3 Records");
 
+    // Without arrow keys, the numbers switch views.
+    await app.press("3");
+    expect(app.frame()).toContain("[ 3 Records ]");
+    await app.press("1");
+    expect(app.frame()).toContain("[ 1 Board ]");
+    await app.press("2");
+    expect(app.frame()).toContain("[ 2 Summary ]");
+
+    // The arrows still work where the terminal has them.
     await app.press(KEYS.left);
-
-    expect(app.frame()).toContain("[ Board ]");
+    expect(app.frame()).toContain("[ 1 Board ]");
   });
 
   it("leaves after a loss on q at once, with no score", async () => {

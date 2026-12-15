@@ -145,7 +145,9 @@ game ends. It shows:
 
 The result line stays under the summary. The line above it shows three views:
 `‹ Board · [ Summary ] · Records ›`. Once the summary is shown, `←` and `→`
-switch between them, with arrow-key navigation and with typed input:
+switch between them. Without arrow keys, for example with `--mobile`, press
+`1` for the board, `2` for the summary or `3` for the records; with typed
+input the line shows these numbers, `‹ 1 Board · [ 2 Summary ] · 3 Records ›`:
 
 - **Board** shows the final position with the winning line.
 - **Summary** shows the summary.

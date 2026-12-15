@@ -4,6 +4,8 @@ import type { AfterGameView } from "@/features/Game/reducers/gameReducer";
 
 import { Text } from "ink";
 
+import { useSettingsArrowNav } from "@/services/settings";
+
 import { getScoreText } from "../utils/getScoreText";
 import { RankedSummaryView } from "./RankedSummaryView";
 import { RecordNamePrompt } from "./RecordNamePrompt";
@@ -28,6 +30,7 @@ export const RankedAfterGame = ({
   boardLabel,
   levelLabels,
 }: Props) => {
+  const arrowNav = useSettingsArrowNav();
   if (summary === null || view === null || view === "board") return null;
   if (view === "records") {
     return (
@@ -47,7 +50,11 @@ export const RankedAfterGame = ({
         onSkip={result.skip}
       />
     ) : (
-      <Text dimColor>← → Board · Summary · Records</Text>
+      <Text dimColor>
+        {arrowNav
+          ? "← → Board · Summary · Records"
+          : "1 Board · 2 Summary · 3 Records"}
+      </Text>
     );
 
   return (

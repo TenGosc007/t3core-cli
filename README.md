@@ -87,8 +87,8 @@ Continue with [Getting started](docs/getting-started.md) for the full walkthroug
   works.
 - `q` or `Esc` returns to the previous screen; in a running ranked game it
   asks whether to give up, and `q` on the home screen asks whether to quit.
-- After a ranked game, `←` and `→` switch between the board, the summary
-  and the records; a top-10 win asks for your name.
+- After a ranked game, `←` and `→` (or `1`, `2` and `3`) switch between the
+  board, the summary and the records; a top-10 win asks for your name.
 
 See [Play a game](docs/play-a-game.md) for every mode and key.
 
