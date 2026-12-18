@@ -39,6 +39,19 @@ lockfile and commit it with changes to dependencies. Add packages that the
 game uses at run time to `devDependencies`: the build bundles them, and the
 published package has no `dependencies`; see [Package output](#package-output).
 
+[Dependabot](.github/dependabot.yml) opens monthly pull requests for npm
+packages and GitHub Actions. Minor and patch npm updates are grouped as
+`t3core`, `ui` (Ink, React and react-router), `state` (zod and zustand),
+`typescript`, `vitest`, `build` and `dev-tools` for everything else; majors
+arrive one per pull request. A bump inside a declared range changes only
+`yarn.lock`, which decides what the build bundles. Every npm pull request is
+titled `chore(deps-dev)`, and the release notes hide `chore`: squash-merge an
+update of a bundled package that fixes something players hit as
+`fix(deps): …`. To review or finish one, or to upgrade by hand, use the
+[`deps-upgrade`](.agents/skills/deps-upgrade/SKILL.md) skill. Majors of
+Fallow, the gitleaks version and `.nvmrc` are updated by hand; the
+[`deps-audit`](.agents/skills/deps-audit/SKILL.md) skill reports them.
+
 `yarn start` and `yarn dev` set `NODE_ENV=development`. This loads React's
 development build, where the app's `StrictMode` renders twice and re-runs
 effects to expose impure code and missing cleanup. The production build
@@ -99,6 +112,8 @@ guide to the documentation index and images to `docs/img/`.
 | [`cli-perf`](.agents/skills/cli-perf/SKILL.md) | Check the package size limits, find which bundled package grew, and measure startup time and rendering on large boards. |
 | [`cli-leaks-and-races`](.agents/skills/cli-leaks-and-races/SKILL.md) | Review a change for games and timers that outlive the screen, stale asynchronous results and extra renders. |
 | [`repo-structure`](.agents/skills/repo-structure/SKILL.md) | Audit or align the repository layout, README, docs index and community files with the standard shared with t3core. |
+| [`deps-audit`](.agents/skills/deps-audit/SKILL.md) | Report security advisories and outdated dependencies by coupled group, separate the packages bundled into the command from development tools, and list what Dependabot does not cover; changes nothing. |
+| [`deps-upgrade`](.agents/skills/deps-upgrade/SKILL.md) | Upgrade one coupled group of dependencies, or finish a Dependabot pull request, and verify it. |
 
 In Codex, mention the skill with `$`, e.g. `$cli-contract-review`. In Claude
 Code, use `/`, e.g. `/cli-contract-review`. For a PR draft with verification,
@@ -115,7 +130,7 @@ delegate to those same files.
 
 | Hook | Check |
 | --- | --- |
-| `pre-commit` | ESLint for staged JavaScript/TypeScript paths, including module extensions. Deleted paths are skipped. |
+| `pre-commit` | [gitleaks](https://github.com/gitleaks/gitleaks) on staged changes when `gitleaks` is installed, otherwise skipped; then ESLint for staged JavaScript/TypeScript paths, including module extensions. Deleted paths are skipped. |
 | `commit-msg` | Commitlint with [`commitlint.config.mjs`](commitlint.config.mjs), using Conventional Commits. |
 
 Lefthook's development dependency normally installs the hooks during a local
@@ -124,6 +139,15 @@ including after an install with scripts disabled. The lint hook does not
 auto-fix files or change the Git index. It lints the working-tree versions
 of staged paths, so a partially staged file is checked with its unstaged
 edits too. Hook installation does not reset an existing `core.hooksPath`.
+
+Install gitleaks (for example `brew install gitleaks`) to scan staged changes
+for secrets before they are committed. CI scans the commits of every pull
+request and every push to `main` with
+[`secret-scan.yml`](.github/workflows/secret-scan.yml), whether or not the
+hook ran. Add a reviewed false positive to [`.gitleaksignore`](.gitleaksignore)
+by its fingerprint, with a comment that explains why it is safe; rotate a real
+secret instead. The hook tests exclude the scan through `LEFTHOOK_EXCLUDE` and
+test it with a stub, so they pass with or without gitleaks installed.
 
 Use `type(scope): description`, with optional scope and `!` for a breaking
 change. Examples:
@@ -140,6 +164,9 @@ Supported types are `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`,
 the description, omit its trailing period, and keep the header within
 100 characters. Describe required migrations in a `BREAKING CHANGE:` footer
 when applicable; see the [CLI contract checklist](#cli-contract-and-compatibility).
+Refer to issues and pull requests in other repositories with the full
+reference, such as `TenGosc007/t3core#N`. A bare `#N` links to this
+repository in the changelog.
 The release tooling generates [CHANGELOG.md](CHANGELOG.md) from these
 messages.
 
@@ -281,6 +308,11 @@ helpers in `src/tests/helpers` and console output silenced in
 - A regression test must fail before the fix. Find the closest suite with the
   [`cli-input-regression`](.agents/skills/cli-input-regression/SKILL.md) map
   before adding a file.
+- [`src/tests/docsCoverage.test.ts`](src/tests/docsCoverage.test.ts) fails
+  when the help text does not list exactly the flags the parser reads, when
+  the README or the [options guide](docs/command-line-options.md) does not
+  name a flag, or when the screen lists in the help text and the guide differ
+  from the routes. Update the text; do not add an allow-list to the test.
 
 `yarn package:check` is the end-to-end layer for the installed command, and
 `scripts/check-min-node.mjs` runs the build on the minimum supported Node.js
@@ -300,8 +332,9 @@ keyboard controls, saved settings and supported Node.js versions:
    Run `yarn package:check` for changes to the command, flags, dependencies
    or packaging.
 3. Update the [README](README.md) and the [guides](docs/README.md) in the same
-   change. Update [ARCHITECTURE.md](ARCHITECTURE.md) when module
-   responsibilities, dependency direction, or data flow change.
+   change; `src/tests/docsCoverage.test.ts` checks the flags and screens.
+   Update [ARCHITECTURE.md](ARCHITECTURE.md) when module responsibilities,
+   dependency direction, or data flow change.
 4. For an incompatible change, such as a removed or renamed flag, a changed
    default or key, settings that a new version cannot read, or a higher
    `engines.node`, describe who is affected, the previous and replacement
