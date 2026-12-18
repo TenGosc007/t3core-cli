@@ -14,6 +14,15 @@ and [CONTRIBUTING.md](CONTRIBUTING.md) for setup and verification. The root
   messages and PR titles; see [the commit guide](CONTRIBUTING.md#local-git-checks-and-commit-messages).
   Pre-commit lints staged paths; full checks remain required in CI. Releases
   follow [Publishing to npm](.github/PUBLISHING.md).
+- Actions that need the user's approval in the current request:
+  - `git commit` and `git push`;
+  - `yarn release`, and publishing a GitHub release (which triggers
+    `publish.yml` and publishes to npm);
+  - changes to `name`, `bin`, `files`, `engines` or `packageManager` in
+    `package.json`, or to `.nvmrc` (see [Users and maintainers](CONTRIBUTING.md#users-and-maintainers));
+  - a major upgrade of a package bundled into the command: t3core, ink,
+    react, react-router, zod or zustand.
+- Never read or commit `.env` files or `.npmrc`.
 - Write code comments and new developer documentation in English. Preserve
   the language and conventions of existing documents; follow
   [`.editorconfig`](.editorconfig) for whitespace and line endings.
