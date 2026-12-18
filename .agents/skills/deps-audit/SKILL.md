@@ -77,7 +77,7 @@ the installed one. Sort the result into the coupled groups of `deps-upgrade`:
 | UI | `ink`, `react`, `@types/react`, `react-router` | Yes, except `@types/react` |
 | State | `zod`, `zustand` | Yes |
 | TypeScript | `typescript`, `typescript-eslint` | No |
-| Vitest | `vitest`, `@vitest/coverage-v8`, `vite-tsconfig-paths` | No |
+| Vitest | `vitest`, `@vitest/coverage-v8`, `vite`, `vite-tsconfig-paths` | No |
 | Build | `tsup`, `tsx` | No |
 | Fallow | `fallow` (exact pin) and `fallow-rs/fallow@vN` in `ci.yml` | No |
 | Git tooling | `lefthook`, `@commitlint/*` | No |

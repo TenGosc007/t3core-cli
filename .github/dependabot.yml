@@ -79,6 +79,7 @@ updates:
         patterns:
           - vitest
           - "@vitest/*"
+          - vite
           - vite-tsconfig-paths
         update-types:
           - minor
