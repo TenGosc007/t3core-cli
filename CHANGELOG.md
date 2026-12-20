@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.2.0](https://github.com/TenGosc007/t3core-cli/compare/v3.1.0...v3.2.0) (2026-12-20)
+
+### Features
+
+* **game:** name the AI engine in the game info ([#57](https://github.com/TenGosc007/t3core-cli/issues/57)) ([f828b9e](https://github.com/TenGosc007/t3core-cli/commit/f828b9ef0d889bbbb13a80eabc4b7774f681a740))
+
 ## [3.1.0](https://github.com/TenGosc007/t3core-cli/compare/v3.0.0...v3.1.0) (2026-12-20)
 
 ### Features
