@@ -83,6 +83,17 @@ game.
 **Fix.** Wait until the hint `Enter: play again` brightens, then press
 `Enter` once. See [After a ranked game](play-a-game.md#after-a-ranked-game).
 
+## The turn clock is missing in a ranked game
+
+**Cause.** The clock is hidden while the window is not taller than the game
+screen. In a window that is too low, every redraw clears the whole terminal,
+so a clock that redraws every second would make the screen flicker.
+
+**Fix.** Make the window taller; the clock returns within a second. With
+arrow keys the window needs at least 28 rows on 5×5, 32 on 7×7 and 48 on
+15×15. Typed input needs 2 more rows. Game info (`i`) needs 5 to 7 more
+while it is shown, more in a narrower window.
+
 ## 15×15 does not start, or the game stopped
 
 **Cause.** The 15×15 board needs a terminal at least 97 columns wide. The

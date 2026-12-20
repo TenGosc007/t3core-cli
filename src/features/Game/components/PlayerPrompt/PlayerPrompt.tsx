@@ -1,5 +1,6 @@
 import type { PlayerSymbol } from "../../engine/gameEngine";
 import type { PlayerRoles } from "./getPlayerLabel";
+import type { ReactNode } from "react";
 
 import { Box, Text } from "ink";
 
@@ -13,12 +14,15 @@ type PlayerPromptProps = {
   player: PlayerSymbol | null;
   roles: PlayerRoles;
   isAIThinking: boolean;
+  /** The turn clock after the player, in a timed game. */
+  clock?: ReactNode;
 };
 
 export const PlayerPrompt = ({
   player,
   roles,
   isAIThinking,
+  clock = null,
 }: PlayerPromptProps) => {
   if (player === null) {
     return (
@@ -35,6 +39,7 @@ export const PlayerPrompt = ({
         {player}
       </Text>
       {isAIThinking ? <Spinner /> : null}
+      {clock}
     </Box>
   );
 };

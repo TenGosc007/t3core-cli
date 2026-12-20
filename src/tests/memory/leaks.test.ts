@@ -55,6 +55,21 @@ describe("games the player has left", () => {
     expect(await countRetained(controlledAI.sessions())).toBe(0);
   });
 
+  it("are collected after ranked games given up while the turn clock runs", async () => {
+    // The level screen opens Ranked 7×7; Enter starts a Challenger game.
+    app = renderApp("/level");
+    for (let game = 0; game < GAMES; game++) {
+      await app.press(KEYS.enter);
+      // The clock's timer now waits for the next second.
+      await app.showing(/You:\s+O\s+0:00/);
+      await app.press("q", "y");
+      await app.showing("Stronger than hard");
+    }
+
+    expect(controlledAI.sessions()).toHaveLength(GAMES);
+    expect(await countRetained(controlledAI.sessions())).toBe(0);
+  });
+
   it("are collected when the player leaves AI vs AI between and during moves", async () => {
     fakeGameTimers();
     // Game mode → AI vs AI → 3×3 → Normal.

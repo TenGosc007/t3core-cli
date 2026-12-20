@@ -17,8 +17,8 @@ Interactive Tic Tac Toe game for your terminal, powered by [t3core](https://gith
 
 - **Casual or Ranked**: casual games keep every mode and option; ranked games
   are timed games against the AI on 5×5, 7×7 or 15×15 at two levels,
-  🔥 Challenger and 👑 Master, without undo or pause. A summary with a
-  score follows each game, and the best wins enter a local top 10.
+  🔥 Challenger and 👑 Master, without undo or pause. A clock shows the
+  time of each turn, a summary with a score follows each game, and the best wins enter a local top 10.
 - **Three game modes**: Player vs Player on one terminal, Player vs AI with
   three difficulty levels and a choice of who starts, or AI vs AI to watch.
 - **Four boards**: classic 3×3, four in a row on 5×5, five in a row on 7×7,

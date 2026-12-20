@@ -21,6 +21,7 @@ import { GameInfo } from "./components/GameInfo";
 import { GameMessages } from "./components/GameMessages";
 import { PlayerPrompt } from "./components/PlayerPrompt";
 import { getPromptedPlayer } from "./components/PlayerPrompt/getPromptedPlayer";
+import { CurrentTurnClock } from "./components/TurnClock";
 import { useAIThinkingIndicator } from "./hooks/useAIThinkingIndicator";
 
 type GameProps = {
@@ -31,6 +32,8 @@ type GameProps = {
    * "🎮 Casual · Player vs AI · 7×7 · Normal · You play O".
    */
   setupLabel: string;
+  /** `GameEngine.getTurnElapsedMs`, which the turn clock of a timed game reads. */
+  getTurnElapsedMs: () => number | null;
   /**
    * The view shown after a ranked game, once its summary appears; null
    * shows the game as usual. The tabs then replace the player prompt.
@@ -46,6 +49,7 @@ export const Game = ({
   gameState,
   ui,
   setupLabel,
+  getTurnElapsedMs,
   afterGameView = null,
   afterGameContent,
   boardNotice = null,
@@ -79,6 +83,13 @@ export const Game = ({
             player={getPromptedPlayer(gameState, isAIThinking)}
             roles={gameState}
             isAIThinking={isAIThinking}
+            clock={
+              <CurrentTurnClock
+                game={gameState}
+                isAIThinkingShown={isAIThinking}
+                readElapsedMs={getTurnElapsedMs}
+              />
+            }
           />
         ) : (
           <AfterGameTabs view={afterGameView} showNumbers={!arrowNav} />

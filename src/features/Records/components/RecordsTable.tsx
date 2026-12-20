@@ -2,7 +2,9 @@ import type { RecordEntry } from "@/services/rankings";
 
 import { Box, Text } from "ink";
 
-import { formatDate, formatDuration } from "../utils/format";
+import { formatDuration } from "@/utils/formatDuration";
+
+import { formatDate } from "../utils/format";
 
 type Props = {
   /** The current entries of one category, best first. */

@@ -170,6 +170,11 @@ export type GameSnapshot = {
   /** The ranked level, or null outside Ranked. */
   readonly ranked: RankedGame | null;
   readonly phase: GamePhase;
+  /**
+   * Whether t3core measures the game's time, which only a ranked game does.
+   * Only then does `GameEngine.getTurnElapsedMs` return a number.
+   */
+  readonly timed: boolean;
   /** Board size, winning line length and draw rule; fixed for a game. */
   readonly variant: VariantDescriptor;
   /** Row-major cells; `variant.columns` cells per row. */
