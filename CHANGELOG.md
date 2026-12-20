@@ -1,5 +1,15 @@
 # Changelog
 
+## [3.1.0](https://github.com/TenGosc007/t3core-cli/compare/v3.0.0...v3.1.0) (2026-12-20)
+
+### Features
+
+* **game:** show a turn clock in ranked games ([#54](https://github.com/TenGosc007/t3core-cli/issues/54)) ([454d46b](https://github.com/TenGosc007/t3core-cli/commit/454d46b8e3a0009ac9965919aedae24ba4a23df5))
+
+### Bug Fixes
+
+* **deps:** bump ink from 7.1.0 to 8.0.0 ([#55](https://github.com/TenGosc007/t3core-cli/issues/55)) ([0d0bd27](https://github.com/TenGosc007/t3core-cli/commit/0d0bd2760b0c9ce8e4b230f61177acfed377de07))
+
 ## [3.0.0](https://github.com/TenGosc007/t3core-cli/compare/v2.0.1...v3.0.0) (2026-12-15)
 
 ### ⚠ BREAKING CHANGES
