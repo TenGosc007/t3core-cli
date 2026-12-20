@@ -4,9 +4,9 @@ import { thirdPartyLicenses } from "./scripts/third-party-licenses.mjs";
 
 type EsbuildPlugin = NonNullable<Options["esbuildPlugins"]>[number];
 
-// Ink imports its devtools module, which bundles ws, only when it can resolve
-// react-devtools-core. That package stays external and is never installed
-// with the command, so the module is replaced with an empty one.
+// Ink imports its devtools module, with a browser window polyfill, only when
+// it can resolve react-devtools-core. That package stays external and is
+// never installed with the command, so the module is replaced with an empty one.
 const skipInkDevtools: EsbuildPlugin = {
   name: "skip-ink-devtools",
   setup(build) {

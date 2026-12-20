@@ -1,6 +1,8 @@
 import { useStdout } from "ink";
 import { useEffect, useEffectEvent, useState } from "react";
 
+import { terminalColumns } from "@/utils/terminalSize";
+
 /** Width assumed when the output is not a terminal and reports none. */
 const DEFAULT_COLUMNS = 80;
 
@@ -13,11 +15,11 @@ const DEFAULT_COLUMNS = 80;
 export const useTerminalColumns = (onResize?: (columns: number) => void) => {
   const { stdout } = useStdout();
   const [columns, setColumns] = useState(
-    () => stdout.columns ?? DEFAULT_COLUMNS,
+    () => terminalColumns(stdout) ?? DEFAULT_COLUMNS,
   );
 
   const handleResize = useEffectEvent(() => {
-    const next = stdout.columns ?? DEFAULT_COLUMNS;
+    const next = terminalColumns(stdout) ?? DEFAULT_COLUMNS;
     onResize?.(next);
     setColumns(next);
   });

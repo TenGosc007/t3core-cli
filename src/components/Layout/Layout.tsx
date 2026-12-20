@@ -3,6 +3,8 @@ import type { DOMElement } from "ink";
 import { Box, measureElement, useStdout } from "ink";
 import { type ReactNode, useCallback, useRef } from "react";
 
+import { terminalRows } from "@/utils/terminalSize";
+
 import { BottomLayout } from "./BottomLayout";
 import { FrameFitContext } from "./frameFit";
 import { layoutStyles } from "./layoutStyles";
@@ -24,7 +26,7 @@ export const Layout = ({ children }: Props) => {
     const box = boxRef.current;
     if (box === null) return true;
     // Output that is not a terminal reports no rows and never clears.
-    const rows = stdout.rows ?? Number.POSITIVE_INFINITY;
+    const rows = terminalRows(stdout) ?? Number.POSITIVE_INFINITY;
     return measureElement(box).height + BORDER_ROWS < rows;
   }, [stdout]);
 
