@@ -42,12 +42,12 @@ flowchart LR
 | Module | Responsibility | Boundary |
 | --- | --- | --- |
 | [`index.ts`](index.ts), [`src/main.tsx`](src/main.tsx) | Command entry, environment and first render. | No game or screen logic. |
-| [`src/utils`](src/utils) | CLI flag parsing, startup, app version, shared arrow-key helpers, the zod entry point. | Pure helpers and startup only. |
+| [`src/utils`](src/utils) | CLI flag parsing, startup, app version, shared arrow-key helpers, the zod entry point, the `m:ss` duration format of the turn clock and the ranked summary. | Pure helpers and startup only. |
 | [`src/navigation`](src/navigation) | Route paths, typed navigation with route state, `--screen` resolution, game setup flow, validation of route state. | The only place that wraps the router's `useNavigate`; ESLint rejects importing it from `react-router` elsewhere. |
 | [`src/screens`](src/screens) | One component per route, plus pure helpers that combine several features: `setupTrail.ts` (setup labels) and `gameScreenState.ts` (the game screen's active key handlers and end footer). Composes features, footers and shared hooks. | Thin: no game rules, persistence or input parsing. |
 | [`src/features/<Feature>`](src/features) | `Menu`, `GameType`, `GameMode`, `BoardVariant`, `Difficulty`, `FirstPlayer`, `RankedLevel`, `Settings`, `Game` and `Records`: feature views, options, input and navigation hooks, and zod input schemas. The setup features hold options and navigation hooks (and, in `FirstPlayer`, `resolveHumanSymbol`); their screens render the shared `OptionScreen`. `RankedLevel` also holds the level labels and icons. `Records` scores a finished ranked game and renders its summary, the name prompt, the records table and the categories of the Records screen. | Features import each other only for shared types: the setup features, `Records` and `navigation` use the game config types and constants from `Game/engine`, `RankedLevel` and `Records` name the records tables with its `getRankedCategory`, `Records` takes the `AfterGameView` type from `Game/reducers`, and the settings service uses the `Settings` constants. Level labels stay in `RankedLevel`; the screens pass them to `Records`. |
 | [`src/features/Game/engine`](src/features/Game/engine) | Adapter over a t3core session and derived history entries. | The only module that imports `t3core`. |
-| [`src/components`](src/components) | Shared Ink components: layout, header, footer, lists, option screens, text input. | Presentation and generic input; no feature state. |
+| [`src/components`](src/components) | Shared Ink components: layout, header, footer, lists, option screens, text input. `Layout` also tells, through `useFrameFitsTerminal`, whether the frame is lower than the window. | Presentation and generic input; no feature state. |
 | [`src/hooks`](src/hooks) | Shared input hooks: going back, exit confirmation, option lists, delayed indicators, the terminal width. | Navigation and app services only. |
 | [`src/services/settings`](src/services/settings) | Settings store (zustand), persistence repository (a JSON file) and the terminal bell. | The only module that reads or writes the settings file. |
 | [`src/services/rankings`](src/services/rankings) | Records store (zustand), persistence repository (`rankings.json`) and the top-10 rules. | The only module that reads or writes the records file. Tables are keyed by a category string, so it imports nothing from the game. |
@@ -87,7 +87,8 @@ persistence in the settings and rankings repositories.
 
 [`createGameEngine`](src/features/Game/engine/gameEngine.ts) wraps one
 t3core `TicTacToe` session and exposes `GameEngine`: `subscribe`,
-`getSnapshot`, `start`, `playMove`, `restart`, `stop`, `undoTo` and `dispose`.
+`getSnapshot`, `getTurnElapsedMs`, `start`, `playMove`, `restart`, `stop`,
+`undoTo` and `dispose`.
 
 - **Modes.** The CLI offers `pvp`, `ai` and `aivsai`
   ([`engine/types.ts`](src/features/Game/engine/types.ts)). A `GameConfig`
@@ -156,6 +157,20 @@ flowchart LR
   [`getMoveError`](src/features/Game/validation/getMoveError.ts).
 - [`useAIThinkingIndicator`](src/features/Game/hooks/useAIThinkingIndicator.ts)
   shows the spinner only when an AI turn lasts longer than a short delay.
+- **Turn clock.** In a timed game (`GameSnapshot.timed`, only Ranked),
+  [`getTurnClock`](src/features/Game/components/TurnClock/getTurnClock.ts)
+  picks the turn the prompt names: the AI's turn only once its spinner shows,
+  so a quick reply keeps the user's last time.
+  [`CurrentTurnClock`](src/features/Game/components/TurnClock/TurnClock.tsx)
+  shows the time of that turn, from 0:00 for each new turn. It polls
+  `engine.getTurnElapsedMs()` through
+  [`useTurnClock`](src/features/Game/hooks/useTurnClock/useTurnClock.ts) at
+  each second boundary, and only it redraws; the snapshot does not change
+  while the time runs. Its timer stops with the turn and on unmount. Ink
+  clears the whole terminal on every redraw of a frame that does not fit
+  the window, so each tick first asks `useFrameFitsTerminal` from
+  [`Layout`](src/components/Layout/Layout.tsx); while the frame does not fit,
+  the clock is hidden and redraws nothing.
 - **Terminal width.**
   [`getRequiredColumns`](src/features/Game/utils/terminalWidth.ts) adds the
   board's width (`getBoardWidth`) to the frame and padding around it: 97

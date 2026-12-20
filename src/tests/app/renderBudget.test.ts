@@ -18,6 +18,7 @@ const BUDGET = {
   toggleSetting: 1,
   humanMoveAgainstAI: 1, // The move and the AI's turn are one snapshot.
   fastAIReply: 1, // Before the thinking indicator appears.
+  clockTick: 1, // The turn clock of a ranked game, once a second.
   aiVsAiMove: 2, // The AI's turn, then its move.
   summaryAppears: 1, // The summary replaces the board after a ranked game.
   playAgainUnlocks: 1, // The play-again hint brightens.
@@ -80,6 +81,20 @@ describe("render budget", () => {
     // Who starts → "You".
     app = renderApp("/first-player");
     expect(await commitsOf(() => app.press(KEYS.enter))).toBeLessThanOrEqual(BUDGET.openGame);
+    expect(await commitsOf(() => app.press(KEYS.enter))).toBeLessThanOrEqual(BUDGET.humanMoveAgainstAI);
+    expect(controlledAI.pendingCount()).toBe(1);
+    expect(await commitsOf(() => controlledAI.respond())).toBeLessThanOrEqual(BUDGET.fastAIReply);
+  });
+
+  it("plays a ranked game, whose turn clock redraws once a second", async () => {
+    // Ranked 7×7 Challenger.
+    app = renderApp("/level");
+    expect(await commitsOf(() => app.press(KEYS.enter))).toBeLessThanOrEqual(BUDGET.openGame);
+    await app.showing(/You:\s+O\s+0:00/);
+    // Waits on the real clock, which t3core times turns with.
+    expect(await commitsOf(() => app.showing(/You:\s+O\s+0:01/))).toBeLessThanOrEqual(
+      BUDGET.clockTick,
+    );
     expect(await commitsOf(() => app.press(KEYS.enter))).toBeLessThanOrEqual(BUDGET.humanMoveAgainstAI);
     expect(controlledAI.pendingCount()).toBe(1);
     expect(await commitsOf(() => controlledAI.respond())).toBeLessThanOrEqual(BUDGET.fastAIReply);

@@ -49,6 +49,13 @@ const AI_VS_AI_MOVE_DELAY_MS = 600;
 export type GameEngine = {
   subscribe: (callback: () => void) => () => void;
   getSnapshot: () => GameSnapshot;
+  /**
+   * Milliseconds spent in the current turn so far, or null when the game is
+   * not timed (see `GameSnapshot.timed`). It reads the clock on every call
+   * and notifies nobody, so a view polls it while it shows the time. It
+   * reports 0 outside `human-turn` and `ai-thinking`.
+   */
+  getTurnElapsedMs: () => number | null;
   start: () => Promise<StartResult>;
   /**
    * Plays the user's move. Against the AI the result arrives only after the
@@ -182,6 +189,7 @@ const toGameSnapshot = (
   mode,
   ranked,
   phase: session.phase,
+  timed: session.timing !== null,
   variant: session.variant,
   board: session.board,
   currentPlayer: session.currentPlayer,
@@ -243,6 +251,7 @@ const createHumanEngine = (
   return {
     subscribe: session.subscribe,
     getSnapshot: createSnapshotReader(toSnapshotContext(config), session),
+    getTurnElapsedMs: () => session.getTurnElapsedMs(),
     start: () => session.start(),
     playMove: (index) => session.playMove(index),
     restart: () => session.restart(),
@@ -272,6 +281,7 @@ const createAivsAiEngine = (
   return {
     subscribe: session.subscribe,
     getSnapshot: createSnapshotReader(toSnapshotContext(config), session),
+    getTurnElapsedMs: () => session.getTurnElapsedMs(),
     start: () => {
       if (session.getSnapshot().phase === "disposed") {
         return Promise.resolve(DISPOSED);

@@ -537,6 +537,18 @@ describe("gameEngine — Ranked", () => {
     }
   });
 
+  it("times only ranked games, so only they report the turn's time", async () => {
+    const engine = await createStartedEngine(RANKED);
+    expect(engine.getSnapshot().timed).toBe(true);
+    expect(engine.getTurnElapsedMs()).toEqual(expect.any(Number));
+
+    for (const config of [PVP, AI_AS_O, AI_VS_AI]) {
+      const untimed = await createStartedEngine(config);
+      expect(untimed.getSnapshot().timed).toBe(false);
+      expect(untimed.getTurnElapsedMs()).toBeNull();
+    }
+  });
+
   it("cannot pause or undo, so the measured time stays honest", async () => {
     const engine = await createStartedEngine(RANKED);
     await engine.playMove(12);

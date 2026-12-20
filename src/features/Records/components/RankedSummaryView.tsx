@@ -3,7 +3,9 @@ import type { ReactNode } from "react";
 
 import { Box, Text } from "ink";
 
-import { formatDuration, formatSeconds } from "../utils/format";
+import { formatDuration } from "@/utils/formatDuration";
+
+import { formatSeconds } from "../utils/format";
 
 type Props = {
   summary: RankedSummary;

@@ -177,6 +177,7 @@ const useGameScreen = () => {
       gameState,
       ui,
       setupLabel: getGameSetupLabel(config),
+      getTurnElapsedMs: engine.getTurnElapsedMs,
       afterGameView,
       boardNotice: terminal.fits ? null : getHiddenBoardNotice(size),
     },

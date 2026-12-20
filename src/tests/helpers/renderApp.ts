@@ -83,7 +83,14 @@ export const renderApp = (
     showHistory = false,
     rankings,
     columns = 100,
-  }: { sound?: boolean; showHistory?: boolean; rankings?: Rankings; columns?: number } = {},
+    rows = 40,
+  }: {
+    sound?: boolean;
+    showHistory?: boolean;
+    rankings?: Rankings;
+    columns?: number;
+    rows?: number;
+  } = {},
 ) => {
   // Module-level stores outlive an app; a real process runs only one.
   useSettingsStore.setState({ beep: sound, arrowNav: true, showHistory });
@@ -91,7 +98,7 @@ export const renderApp = (
   memoryRankings.reset(rankings);
   useRankingsStore.setState({ lastCategory: null });
   useRankingsStore.getState().load();
-  const stdout = Object.assign(new PassThrough(), { columns, rows: 40 });
+  const stdout = Object.assign(new PassThrough(), { columns, rows });
   const stdin = Object.assign(new PassThrough(), {
     isTTY: true,
     setRawMode: () => {},
@@ -133,9 +140,10 @@ export const renderApp = (
     frame: () => frame,
     commits: () => commits,
     bells: () => bells,
-    /** Changes the terminal's width, as when the user resizes the window. */
-    resize: async (width: number) => {
+    /** Changes the terminal's size, as when the user resizes the window. */
+    resize: async (width: number, height = stdout.rows) => {
       stdout.columns = width;
+      stdout.rows = height;
       stdout.emit("resize");
       await flush();
     },

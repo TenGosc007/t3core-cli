@@ -123,6 +123,13 @@ The line at the top of the game shows the board and the level, for example
 - You play `O`, so you always start.
 - The game measures your time. It cannot pause and moves cannot be undone,
   so move history is not available, even when Show Game History is enabled.
+- The line above the board shows how long the current turn has lasted, for
+  example `You: O 0:12`. Your clock starts at `0:00` when your turn begins
+  and stops when you move. The AI's turn starts its own clock once its
+  thinking indicator appears, for example `AI: X ⠋ 0:03`; a quick reply
+  keeps your last time until your next turn. Casual games show no clock.
+  The clock is hidden while the window is not tall enough for the whole
+  game screen; see [Troubleshooting](troubleshooting.md#the-turn-clock-is-missing-in-a-ranked-game).
 - `q` or `Esc` asks `Give up this game? Y/N`. `y` or `Y` gives up and returns
   to the level screen; `n` or `N` continues the game. The game does not pause while the
   question is shown, and other keys, including `Enter`, do nothing until you

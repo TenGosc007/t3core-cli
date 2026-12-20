@@ -3,11 +3,11 @@ import { describe, expect, it } from "vitest";
 import {
   editName,
   formatDate,
-  formatDuration,
   formatSeconds,
   getRecordName,
   sanitizeName,
 } from "@/features/Records/utils/format";
+import { formatDuration } from "@/utils/formatDuration";
 
 describe("formatDuration", () => {
   it.each([
