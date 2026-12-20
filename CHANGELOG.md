@@ -29,7 +29,7 @@
 
 ### Performance Improvements
 
-* **game:** upgrade t3core to 3.0.0 and build history previews with replayBoard ([#38](https://github.com/TenGosc007/t3core-cli/issues/38)) ([915adc2](https://github.com/TenGosc007/t3core-cli/commit/915adc2bd37c2af369a5b3bf15315e9d104bedf1)), references [#68](https://github.com/TenGosc007/t3core-cli/issues/68)
+* **game:** upgrade t3core to 3.0.0 and build history previews with replayBoard ([#38](https://github.com/TenGosc007/t3core-cli/issues/38)) ([915adc2](https://github.com/TenGosc007/t3core-cli/commit/915adc2bd37c2af369a5b3bf15315e9d104bedf1)), references [TenGosc007/t3core#68](https://github.com/TenGosc007/t3core/issues/68)
 * redraw once per move and check leaks, races, render budgets and release size ([#35](https://github.com/TenGosc007/t3core-cli/issues/35)) ([2736d57](https://github.com/TenGosc007/t3core-cli/commit/2736d573b0d6cfc309d12190ab65fc911567190d))
 * shrink the bundle by 40% and re-render only the board cells that change ([#33](https://github.com/TenGosc007/t3core-cli/issues/33)) ([ba91ab6](https://github.com/TenGosc007/t3core-cli/commit/ba91ab678389ad1346277712bb1a51ea0cb0b3d4)), references [#32](https://github.com/TenGosc007/t3core-cli/issues/32)
 
