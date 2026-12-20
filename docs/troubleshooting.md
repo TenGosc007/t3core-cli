@@ -91,7 +91,7 @@ so a clock that redraws every second would make the screen flicker.
 
 **Fix.** Make the window taller; the clock returns within a second. With
 arrow keys the window needs at least 28 rows on 5×5, 32 on 7×7 and 48 on
-15×15. Typed input needs 2 more rows. Game info (`i`) needs 5 to 7 more
+15×15. Typed input needs 2 more rows. Game info (`i`) needs 6 to 8 more
 while it is shown, more in a narrower window.
 
 ## 15×15 does not start, or the game stopped
