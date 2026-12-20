@@ -5,6 +5,7 @@ import { useStdout } from "ink";
 import { useCallback, useState } from "react";
 
 import { useTerminalColumns } from "@/hooks/useTerminalColumns";
+import { terminalColumns } from "@/utils/terminalSize";
 
 import { getRequiredColumns } from "../../utils/terminalWidth";
 
@@ -23,7 +24,7 @@ const isRunning = (phase: GamePhase) =>
 export const useInitialTerminalFit = (size: BoardSize) => {
   const { stdout } = useStdout();
   const [tooNarrow, setTooNarrow] = useState<TooNarrow | null>(() => {
-    const columns = stdout.columns ?? DEFAULT_COLUMNS;
+    const columns = terminalColumns(stdout) ?? DEFAULT_COLUMNS;
     return columns < getRequiredColumns(size)
       ? { reason: "start", columns }
       : null;
@@ -65,7 +66,7 @@ export const useStopWhenTooNarrow = ({
   });
 
   const checkedRestart = useCallback(() => {
-    const current = stdout.columns ?? DEFAULT_COLUMNS;
+    const current = terminalColumns(stdout) ?? DEFAULT_COLUMNS;
     if (current >= required) {
       restart();
       return;

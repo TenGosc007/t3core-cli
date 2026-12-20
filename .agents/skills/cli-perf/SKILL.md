@@ -37,8 +37,8 @@ bundle.
   background load affects both alike; timing changes under 10% are marked as
   noise. Use the latest release (`npm view t3core-cli version`) as baseline.
 - `tsup.config.ts` replaces Ink's devtools module with an empty chunk of a
-  few bytes. If `ws` or `react-devtools-core` code shows up in `dist`, that
-  plugin no longer matches Ink's import.
+  few bytes. If Ink's `devtools-window-polyfill` or `react-devtools-core`
+  code shows up in `dist`, that plugin no longer matches Ink's import.
 
 ## 3. Find what grew
 
