@@ -3,6 +3,7 @@ import type {
   BoardSnapshot,
   EngineError,
   GameMove,
+  GamePlayers,
   GameStatus,
   PlayerSymbol,
   SessionPhase,
@@ -14,10 +15,12 @@ export { PLAYER_SYMBOLS } from "t3core";
 
 export type {
   AIDifficulty,
+  AIPlayerSummary,
   BoardField,
   BoardSnapshot,
   EngineError,
   GameMove,
+  GamePlayers,
   GameStatus,
   PlayerSymbol,
   PlayMoveResult,
@@ -183,6 +186,12 @@ export type GameSnapshot = {
   readonly gameStatus: GameStatus;
   /** Symbol controlled by the user in AI mode, otherwise null. */
   readonly humanSymbol: PlayerSymbol | null;
+  /**
+   * The AI engine of each symbol, null for a human: t3core's description,
+   * with the registration ID in `provider` for an external engine. The same
+   * object for the whole game.
+   */
+  readonly players: GamePlayers;
   readonly canPlay: boolean;
   readonly movesCount: number;
   /** Moves that led to `board`, oldest first; the same array until it changes. */

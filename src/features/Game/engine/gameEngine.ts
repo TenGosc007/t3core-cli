@@ -195,6 +195,7 @@ const toGameSnapshot = (
   currentPlayer: session.currentPlayer,
   gameStatus: session.gameStatus,
   humanSymbol: session.humanSymbol,
+  players: session.players,
   canPlay: session.canPlay,
   movesCount: session.movesCount,
   moves: session.moves,

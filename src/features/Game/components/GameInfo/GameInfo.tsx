@@ -1,14 +1,17 @@
-import type { VariantDescriptor } from "../../engine/gameEngine";
+import type { GamePlayers, VariantDescriptor } from "../../engine/gameEngine";
 
 import { Box, Newline, Text } from "ink";
 
 import { Container } from "@/components/Container";
 
+import { getAIEngineText } from "./getAIEngineText";
 import { getGameInfoText } from "./getGameInfoText";
 
 type GameInfoProps = {
   showInfo: boolean;
   variant: VariantDescriptor;
+  /** The AI engines, named in the game info; PvP has none. */
+  players: GamePlayers;
   /**
    * Every setup choice, such as
    * "🎮 Casual · Player vs AI · 7×7 · Normal · You play O".
@@ -16,7 +19,13 @@ type GameInfoProps = {
   setupLabel: string;
 };
 
-export const GameInfo = ({ showInfo, variant, setupLabel }: GameInfoProps) => {
+export const GameInfo = ({
+  showInfo,
+  variant,
+  players,
+  setupLabel,
+}: GameInfoProps) => {
+  const aiEngineText = getAIEngineText(players);
   return (
     <Box
       flexDirection="column"
@@ -42,6 +51,11 @@ export const GameInfo = ({ showInfo, variant, setupLabel }: GameInfoProps) => {
             <Text dimColor italic>
               {getGameInfoText(variant)}
             </Text>
+            {aiEngineText === null ? null : (
+              <Text dimColor italic>
+                {aiEngineText}
+              </Text>
+            )}
             <Newline />
             <Text italic={false} dimColor>
               Press "i" to hide game info

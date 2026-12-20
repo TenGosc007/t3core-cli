@@ -537,6 +537,22 @@ describe("gameEngine — Ranked", () => {
     }
   });
 
+  it("describes each player's engine with the same object for the whole game", async () => {
+    const pvp = await createStartedEngine(PVP);
+    expect(pvp.getSnapshot().players).toEqual({ O: null, X: null });
+
+    const ai = await createStartedEngine(AI_AS_X);
+    const players = ai.getSnapshot().players;
+    expect(players.X).toBeNull();
+    expect(players.O).toMatchObject({ engine: "alphabeta", difficulty: "normal" });
+    await playUserMoves(ai, 1);
+    expect(ai.getSnapshot().players).toBe(players);
+
+    const aivsai = createEngine(AI_VS_AI);
+    const both = aivsai.getSnapshot().players;
+    expect([both.O?.engine, both.X?.engine]).toEqual(["alphabeta", "alphabeta"]);
+  });
+
   it("times only ranked games, so only they report the turn's time", async () => {
     const engine = await createStartedEngine(RANKED);
     expect(engine.getSnapshot().timed).toBe(true);

@@ -112,6 +112,11 @@ t3core `TicTacToe` session and exposes `GameEngine`: `subscribe`,
   The snapshot carries the variant descriptor, so the board, the cursor, field
   input and game info take their size, line length and draw rule from it
   instead of assuming 3×3.
+- **AI engines.** The snapshot passes on t3core's `players`, the same object
+  for the whole game. Game info names each AI player's engine with
+  [`getAIEngineText`](src/features/Game/components/GameInfo/getAIEngineText.ts),
+  and an engine registered through `aiProviders` by its provider ID; the CLI
+  registers none outside tests.
 - **AI vs AI.** t3core has no `start()` or `playMove()` in this mode, so
   `start()` calls t3core `run({ moveDelayMs })`, which pauses
   `AI_VS_AI_MOVE_DELAY_MS` before each move. `stop()` and `dispose()` end

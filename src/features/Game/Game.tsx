@@ -74,6 +74,7 @@ export const Game = ({
       <GameInfo
         showInfo={ui.showInfo}
         variant={gameState.variant}
+        players={gameState.players}
         setupLabel={setupLabel}
       />
 
