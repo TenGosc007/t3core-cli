@@ -17,7 +17,7 @@ are generated, not taken by hand.
 
 ## 1. Run
 
-Requirements: macOS or Linux, Python 3.9 or newer, Google Chrome, and the
+Requirements: macOS or Linux, Python 3.11 or newer, Google Chrome, and the
 Node.js and Yarn setup from [CONTRIBUTING.md](../../../CONTRIBUTING.md).
 Set `CHROME` to the browser binary when it is not at
 `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`.
