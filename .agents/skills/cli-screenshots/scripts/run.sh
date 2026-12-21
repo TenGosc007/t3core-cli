@@ -47,6 +47,12 @@ if [[ ! -x "$VENV/bin/python" ]]; then
   echo "Creating $VENV"
   python3 -m venv "$VENV"
 fi
+# Pillow 13 needs Python 3.11 or newer.
+if ! "$VENV/bin/python" -c 'import sys; sys.exit(sys.version_info < (3, 11))'; then
+  echo "$VENV uses $("$VENV/bin/python" --version 2>&1); Python 3.11 or newer is required." >&2
+  echo "Remove $VENV and run again with python3 3.11 or newer on PATH." >&2
+  exit 1
+fi
 # Install again whenever requirements.txt changes.
 if ! cmp -s "$SCRIPTS/requirements.txt" "$VENV/requirements.txt"; then
   "$VENV/bin/pip" install -q --disable-pip-version-check -r "$SCRIPTS/requirements.txt"
