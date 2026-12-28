@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.2.1](https://github.com/TenGosc007/t3core-cli/compare/v3.2.0...v3.2.1) (2026-12-28)
+
+### Performance Improvements
+
+* **deps:** bump t3core from 3.1.0 to 3.2.0 for faster AI replies ([#63](https://github.com/TenGosc007/t3core-cli/issues/63)) ([9eff60c](https://github.com/TenGosc007/t3core-cli/commit/9eff60ceff6c51bc157c1870d1ef627266bfe90d))
+
 ## [3.2.0](https://github.com/TenGosc007/t3core-cli/compare/v3.1.0...v3.2.0) (2026-12-20)
 
 ### Features
