@@ -1,5 +1,7 @@
 # Changelog
 
+## [3.2.1](https://github.com/TenGosc007/t3core-cli/compare/v3.2.0...v3.2.1) (2026-12-28)
+
 ## [3.2.0](https://github.com/TenGosc007/t3core-cli/compare/v3.1.0...v3.2.0) (2026-12-20)
 
 ### Features
