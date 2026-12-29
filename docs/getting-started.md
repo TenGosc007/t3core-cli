@@ -41,11 +41,13 @@ t3core-cli --version
    plays timed games against the AI; see
    [Play a game](play-a-game.md#ranked-games).
 2. Choose a game mode: **Player vs Player**, **Player vs AI** or **AI vs AI**.
-3. Choose the board: **3×3**, **5×5**, **7×7** or **15×15**.
+3. Choose the board: **3×3**, **5×5**, **7×7**, **15×15**,
+   [**9×9 Ultimate**](play-a-game.md#ultimate-tic-tac-toe), or one of the
+   [**Vanishing** boards](play-a-game.md#vanishing-boards).
 4. For a game against the AI, choose the difficulty, then who starts.
 5. Place a move: choose a field with the arrow keys and press `Enter`. With
    arrow-key navigation disabled, enter a field number: `1`–`9` on 3×3,
-   `1`–`25` on 5×5, `1`–`49` on 7×7 or `1`–`225` on 15×15.
+   `1`–`25` on 5×5, `1`–`49` on 7×7, `1`–`81` on 9×9 or `1`–`225` on 15×15.
 6. When the game ends, press `Enter` to play again or `q` to go back.
 
 `O` always moves first. `q` or `Esc` returns to the previous screen; `q` on the

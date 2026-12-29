@@ -24,12 +24,15 @@ export const NavList = <T,>({
   const handleRenderItem = (item: T, index: number) => {
     return (
       <Box key={keyExtractor?.(item, index) ?? index} gap={1}>
-        <NavListIndicator
-          arrowNav={arrowNav}
-          selected={selectedIndex === index}
-          number={index + numberOffset}
-          color={color}
-        />
+        {/* Keeps its width when the item wraps, so the labels stay aligned. */}
+        <Box flexShrink={0}>
+          <NavListIndicator
+            arrowNav={arrowNav}
+            selected={selectedIndex === index}
+            number={index + numberOffset}
+            color={color}
+          />
+        </Box>
         {props.renderItem(item, index)}
       </Box>
     );

@@ -139,19 +139,19 @@ class Session:
     def board(self):
         """Return (cells, selected, size) of the board on screen, or (None, None, 0).
 
-        A cell renders as ` 5 `, `[5]`, `‹ X›` or `[ O]`; values are X, O or
-        a field number.
+        A cell renders as ` 5 `, `[5]`, `‹ X›`, `[ O]` or `( O)`; values are
+        X, O, a field number, or `·` for a field that is not allowed now.
         """
         cells, selected = [], None
         for line in self.screen.display:
-            parts = line.split("│")[1:-1]
-            tokens = [p for p in parts if re.fullmatch(r"[ \[‹] *(\d+|X|O) *[ \]›]", p)]
+            parts = re.split("[│║]", line)[1:-1]
+            tokens = [p for p in parts if re.fullmatch(r"[ \[‹(] *(\d+|X|O|·) *[ \]›)]", p)]
             if len(tokens) < 3:
                 continue
             for token in tokens:
                 if token.startswith("["):
                     selected = len(cells)
-                cells.append(token.strip(" []‹›"))
+                cells.append(token.strip(" []‹›()"))
         size = int(len(cells) ** 0.5)
         if size < 3 or size * size != len(cells):
             return None, None, 0
@@ -291,6 +291,17 @@ def play_to_lose(s, finished):
     play(s, finished, losing_move)
 
 
+def play_fields(s, fields):
+    """Play `fields` in Player vs Player, in order; the same game on every run."""
+    for number, field in enumerate(fields):
+        cells, selected, size = s.board()
+        if cells is None or selected is None:
+            raise SystemExit("no board on screen:\n" + s.text())
+        s.send(*path(selected, field - 1, size), ENTER, wait=0.2)
+        player = "XO"[number % 2]  # to move next
+        s.wait_for(f"Player: {player}")
+
+
 # -- scenes ----------------------------------------------------------------
 # Docs scenes share one casual session; the order in SCENE_GROUPS matters.
 
@@ -379,6 +390,48 @@ def screens(wanted):
         s.close()
 
 
+def boards(wanted):
+    """Home → Casual → Player vs Player → the board list, wide enough for one line each."""
+    s = Session(78, 24, "--arrowNav=true")
+    try:
+        s.wait_for("New Game")
+        s.send(ENTER)
+        s.wait_for("Game Type")
+        s.choose("🎮 Casual")
+        s.wait_for("Game Mode")
+        s.choose("Player vs Player")
+        s.wait_for("/ Board")
+        s.save("board")
+    finally:
+        s.close()
+
+
+# O has won the top right small board and X the center one; the last move
+# sends O to the bottom right one.
+ULTIMATE_FIELDS = [41, 33, 18, 36, 16, 37, 29, 6, 17, 42, 54, 80, 58, 2, 14, 51]
+# Both players have three symbols, so the next move of each removes one.
+VANISHING_FIELDS = [5, 6, 4, 1, 9, 2]
+
+
+def new_rules(wanted):
+    """Player vs Player on 9×9 Ultimate, then on 3×3 Vanishing, with fixed moves."""
+    for scene, label, fields in (("ultimate", "9×9 Ultimate", ULTIMATE_FIELDS),
+                                 ("vanishing", "3×3 Vanishing", VANISHING_FIELDS)):
+        if scene not in wanted:
+            continue
+        s = Session(65, 40, "--screen=game-mode", "--arrowNav=true")
+        try:
+            s.wait_for("Game Mode")
+            s.choose("Player vs Player")
+            s.wait_for("/ Board")
+            s.choose(label)
+            s.wait_for("Player: O")
+            play_fields(s, fields)
+            s.save(scene)
+        finally:
+            s.close()
+
+
 def promo(wanted):
     """The README animation: Home → Casual → Player vs AI → 7×7 → Easy → You
     → a game the player wins, with the AI's last move marked."""
@@ -423,6 +476,8 @@ SCENE_GROUPS = [
     ({"menu", "game-type", "game-mode", "who-starts", "game", "history"}, casual),
     ({"ranked-summary", "ranked-records"}, ranked),
     ({"records", "settings"}, screens),
+    ({"board"}, boards),
+    ({"ultimate", "vanishing"}, new_rules),
     ({"promo"}, promo),
 ]
 

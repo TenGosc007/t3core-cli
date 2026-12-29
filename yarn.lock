@@ -3797,10 +3797,10 @@ supports-color@^7.1.0:
   dependencies:
     has-flag "^4.0.0"
 
-t3core@3.2.0:
-  version "3.2.0"
-  resolved "https://registry.yarnpkg.com/t3core/-/t3core-3.2.0.tgz#8a096d8a3eedb7d21872b1e2ee0d540fe66d6625"
-  integrity sha512-f1LcTX8e9+rPOQ0CFmqp0BABL+UYE9oyoA32BLO9zs35CVrl6lbEP5408S06j9QhBOf41G+AnNSh2b0R57BT4w==
+t3core@4.0.0:
+  version "4.0.0"
+  resolved "https://registry.yarnpkg.com/t3core/-/t3core-4.0.0.tgz#894cc864b03bcaa5465f64301e25c5c7f8bb681a"
+  integrity sha512-RqjERmoKTZKpWu7uClW6uPgdESvjX+QimfIdSCFqYwS/cuEQgrATH3mF1VVVwc9bZ+k8Ol0O9XlfcoBIQK5L2A==
   dependencies:
     eventemitter3 "^5.0.4"
 

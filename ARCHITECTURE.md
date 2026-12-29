@@ -107,11 +107,26 @@ t3core `TicTacToe` session and exposes `GameEngine`: `subscribe`,
   refuses `stop()` with `disabled`; leaving the screen still disposes the
   game.
 - **Boards.** Every `GameConfig` names a t3core variant: `classic-3x3`,
-  `four-in-row-5x5`, `five-in-row-7x7` or `gomoku-15x15`, listed in
-  `CLI_VARIANTS`, which a test keeps in sync with `TicTacToe.getVariants()`.
+  `four-in-row-5x5`, `five-in-row-7x7`, `gomoku-15x15`, `ultimate-9x9`
+  or one of the `vanishing-*` boards, listed in `CLI_VARIANTS`. A test compares
+  the list with `TicTacToe.getVariants()`, so a new t3core variant fails it
+  until the CLI offers it or the test names it as left out.
   The snapshot carries the variant descriptor, so the board, the cursor, field
   input and game info take their size, line length and draw rule from it
   instead of assuming 3×3.
+- **Small boards.** On `ultimate-9x9` the snapshot's `ultimate` names the
+  small board to play in and the result of each, and `legalMoves` lists the
+  allowed cells. `getUltimateCells` turns them into what each cell shows, and
+  [`smallBoards.ts`](src/features/Game/utils/smallBoards.ts) holds the board
+  names and the cursor rule. `useGameViewModel` moves the cursor during the
+  render of a new position, once the user can play, so it costs no extra
+  redraw. The double lines come from `variant.smallBoards` and stay in history
+  previews; the rest describes only the current position.
+- **Vanishing symbols.** On the `vanishing-*` boards a move also removes the
+  player's oldest symbol, and `vanishing` names the cell each player loses
+  next. The board marks both, but not in a history preview, because the
+  snapshot describes only the current position. Count moves with
+  `movesCount`, never by the symbols on the board.
 - **AI engines.** The snapshot passes on t3core's `players`, the same object
   for the whole game. Game info names each AI player's engine with
   [`getAIEngineText`](src/features/Game/components/GameInfo/getAIEngineText.ts),
@@ -179,7 +194,7 @@ flowchart LR
 - **Terminal width.**
   [`getRequiredColumns`](src/features/Game/utils/terminalWidth.ts) adds the
   board's width (`getBoardWidth`) to the frame and padding around it: 97
-  columns for 15×15. The board screen refuses a board that does not fit,
+  columns for 15×15 and 52 for 9×9. The board screen refuses a board that does not fit,
   using `getVariantDescriptor` from the adapter.
   [`useInitialTerminalFit`](src/features/Game/hooks/useTerminalFit/useTerminalFit.ts)
   decides before `useGameEngine` whether the game may start.

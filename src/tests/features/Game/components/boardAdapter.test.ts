@@ -1,3 +1,4 @@
+import { TicTacToe } from "t3core";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -6,7 +7,10 @@ import {
   getCellStyle,
   getLastAIMove,
   getSelectedCell,
+  getUltimateCells,
+  getVanishing,
   getWinningLines,
+  isSameCell,
   toGrid,
 } from "@/features/Game/components/Board/boardAdapter";
 
@@ -51,7 +55,7 @@ describe("toGrid", () => {
   });
 
   it("marks the cells of the winning line", () => {
-    expect(winningIndices(toGrid(board, 3, 4, [[0, 1, 2]]))).toEqual([0, 1, 2]);
+    expect(winningIndices(toGrid(board, 3, 4, { winningLines: [[0, 1, 2]] }))).toEqual([0, 1, 2]);
   });
 
   it("marks every cell of two lines completed at once", () => {
@@ -60,7 +64,7 @@ describe("toGrid", () => {
       [0, 4, 8],
     ];
 
-    expect(winningIndices(toGrid(board, 3, 4, lines))).toEqual([0, 1, 2, 4, 8]);
+    expect(winningIndices(toGrid(board, 3, 4, { winningLines: lines }))).toEqual([0, 1, 2, 4, 8]);
   });
 });
 
@@ -137,13 +141,13 @@ describe("toGrid selection", () => {
   });
 
   it("keeps only the brackets in history mode", () => {
-    const selected = cell(toGrid(board, 3, 5, [], false), 5);
+    const selected = cell(toGrid(board, 3, 5, { highlightSelection: false }), 5);
     expect(selected.isSelected).toBe(true);
     expect(selected.isHighlighted).toBe(false);
   });
 
   it("keeps the line color on a selected winning cell", () => {
-    const selected = cell(toGrid(board, 3, 1, [[0, 1, 2]]), 1);
+    const selected = cell(toGrid(board, 3, 1, { winningLines: [[0, 1, 2]] }), 1);
     expect(selected.isSelected).toBe(true);
     expect(selected.isHighlighted).toBe(false);
   });
@@ -213,7 +217,7 @@ describe("the AI's latest move on the grid", () => {
     grid[Math.floor(index / 3)][index % 3];
 
   it("marks only that cell, between ‹ ›", () => {
-    const grid = toGrid(board, 3, -1, [], true, 4);
+    const grid = toGrid(board, 3, -1, { lastAIMove: 4 });
     const marked = grid
       .reduce((cells, row) => cells.concat(row), [])
       .filter((item) => item.isLastAIMove);
@@ -222,17 +226,100 @@ describe("the AI's latest move on the grid", () => {
   });
 
   it("gives way to the cursor's brackets", () => {
-    const selected = cell(toGrid(board, 3, 4, [], true, 4), 4);
+    const selected = cell(toGrid(board, 3, 4, { lastAIMove: 4 }), 4);
     expect(selected.isLastAIMove).toBe(false);
     expect(formatCell(selected, 1)).toBe("[X]");
   });
 
   it("gives way to a winning line", () => {
-    expect(cell(toGrid(board, 3, -1, [[0, 1, 2]], true, 2), 2).isLastAIMove).toBe(false);
+    expect(cell(toGrid(board, 3, -1, { winningLines: [[0, 1, 2]], lastAIMove: 2 }), 2).isLastAIMove).toBe(false);
   });
 
   it("keeps the cell width", () => {
     expect(formatCell({ value: "X", isSelected: false, isLastAIMove: true }, 3)).toBe("‹ X ›");
+  });
+});
+
+describe("symbols that vanish next", () => {
+  const vanishing = { O: 0, X: 3 };
+  const cells = (grid: ReturnType<typeof toGrid>) => grid.flat();
+
+  it("shows them on the current board, not in a history preview", () => {
+    expect(getVanishing({ board, vanishing }, board)).toBe(vanishing);
+    expect(getVanishing({ board, vanishing }, [...board])).toBeNull();
+  });
+
+  it("marks the symbol of each player, between ( )", () => {
+    const marked = cells(toGrid(board, 3, -1, { vanishing })).filter(
+      (cell) => cell.isVanishing,
+    );
+    expect(marked.map((cell) => cell.index)).toEqual([0, 3]);
+    expect(marked.map((cell) => formatCell(cell, 1))).toEqual(["(O)", "(X)"]);
+    expect(getCellStyle(marked[0], false)).toMatchObject({
+      color: "green",
+      bold: false,
+      dimColor: true,
+    });
+  });
+
+  it("marks nothing while both players are below the limit", () => {
+    const grid = toGrid(board, 3, -1, { vanishing: { O: null, X: null } });
+    expect(cells(grid).some((cell) => cell.isVanishing)).toBe(false);
+  });
+
+  it("gives way to the cursor's brackets", () => {
+    const [selected] = cells(toGrid(board, 3, 0, { vanishing }));
+    expect(formatCell(selected, 1)).toBe("[O]");
+  });
+
+  it("redraws a cell whose symbol becomes the next to vanish", () => {
+    const [before] = cells(toGrid(board, 3, -1));
+    const [after] = cells(toGrid(board, 3, -1, { vanishing }));
+    expect(isSameCell(before, after)).toBe(false);
+  });
+});
+
+describe("small boards of Ultimate", () => {
+  const position = Array.from({ length: 81 }, (_, index) => index + 1);
+  const game = {
+    board: position,
+    variant: {
+      ...TicTacToe.getCapabilities({ variant: "ultimate-9x9" }).variant,
+    },
+    ultimate: {
+      activeBoard: 0,
+      boards: [null, "X", "draw", null, null, null, null, null, null],
+    },
+    legalMoves: [0, 1, 2, 9, 10, 11, 18, 19, 20],
+  } as const;
+  const cellsOf = () =>
+    toGrid(position, 9, -1, { ultimateCells: getUltimateCells(game, position) }).flat();
+
+  it("numbers only the fields where the next move may go", () => {
+    const cells = cellsOf();
+    expect(formatCell(cells[1], 2)).toBe("  2 ");
+    expect(formatCell(cells[80], 2)).toBe("  · ");
+  });
+
+  it("shows the winner in every field of a won board and dims a drawn one", () => {
+    const cells = cellsOf();
+    expect([3, 4, 5, 12, 13, 14, 21, 22, 23].every((i) => cells[i].value === "X")).toBe(true);
+    expect(getCellStyle({ ...cells[6], value: "O" }, false)).toMatchObject({
+      bold: false,
+      dimColor: true,
+    });
+  });
+
+  it("drops the AI's mark once the user has won its small board", () => {
+    const played = position.map((field, index) => (index === 4 ? "O" : field));
+    const ultimateCells = getUltimateCells({ ...game, board: played }, played);
+    const grid = toGrid(played, 9, -1, { ultimateCells, lastAIMove: 4 });
+    expect(grid.flat()[4]).toMatchObject({ value: "X", isLastAIMove: false });
+  });
+
+  it("adds nothing to a history preview or to another board", () => {
+    expect(getUltimateCells(game, [...position])).toBeNull();
+    expect(getUltimateCells({ ...game, ultimate: null }, position)).toBeNull();
   });
 });
 

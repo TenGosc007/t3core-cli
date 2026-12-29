@@ -77,6 +77,16 @@ describe("render budget", () => {
     expect(app.frame()).not.toContain("already selected");
   });
 
+  it("moves the cursor to the next small board in the same redraw", async () => {
+    app = renderApp("/game-mode");
+    await app.press(KEYS.enter, KEYS.down, KEYS.down, KEYS.down, KEYS.down, KEYS.enter);
+    await app.showing("9×9 Ultimate");
+    await controlledAI.waitForUserTurn();
+    await app.press(KEYS.up);
+    expect(await commitsOf(() => app.press(KEYS.enter))).toBeLessThanOrEqual(BUDGET.playMove);
+    expect(app.frame()).toContain("[14]");
+  });
+
   it("plays against the AI", async () => {
     // Who starts → "You".
     app = renderApp("/first-player");

@@ -14,6 +14,11 @@ and [CONTRIBUTING.md](CONTRIBUTING.md) for setup and verification. The root
   messages and PR titles; see [the commit guide](CONTRIBUTING.md#local-git-checks-and-commit-messages).
   Pre-commit lints staged paths; full checks remain required in CI. Releases
   follow [Publishing to npm](.github/PUBLISHING.md).
+- Breaking changes never go directly to `main`. While a major version is in
+  preparation, branch its work from `release/<VERSION>` (for example
+  `release/4.0.0`) and target pull requests at that branch; compatible fixes
+  still go to `main`. If a change is breaking and no such branch exists, ask
+  before continuing. See [Where changes go](CONTRIBUTING.md#where-changes-go).
 - Actions that need the user's approval in the current request:
   - `git commit` and `git push`;
   - `yarn release`, and publishing a GitHub release (which triggers

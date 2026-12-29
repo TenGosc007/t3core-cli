@@ -2,6 +2,8 @@ import type {
   BoardField,
   BoardSnapshot,
   GameSnapshot,
+  PlayerSymbol,
+  VanishingState,
 } from "../../engine/gameEngine";
 
 import {
@@ -10,9 +12,11 @@ import {
 } from "@/features/Game/constants/gameConstants";
 
 import { getHistoryBoard } from "../../engine/gameEngine";
+import { getSmallBoardIndex } from "../../utils/smallBoards";
 
 export type CellViewModel = {
   index: number;
+  /** The cell's label: its number, its symbol, or who won its small board. */
   value: BoardField;
   /** Under the cursor; marked with brackets. */
   isSelected: boolean;
@@ -28,6 +32,18 @@ export type CellViewModel = {
    * a winning line already mark the cell.
    */
   isLastAIMove: boolean;
+  /**
+   * The symbol its player's next move removes, marked with `( )` unless the
+   * cursor's brackets already mark the cell.
+   */
+  isVanishing: boolean;
+  /**
+   * False on an empty cell where the rules do not allow the next move, which
+   * then shows a dot instead of its number.
+   */
+  isPlayable: boolean;
+  /** In a small board that ended in a draw; dimmed. */
+  isDrawn: boolean;
 };
 
 /**
@@ -41,7 +57,10 @@ export const isSameCell = (a: CellViewModel, b: CellViewModel): boolean =>
   a.isSelected === b.isSelected &&
   a.isHighlighted === b.isHighlighted &&
   a.isWinning === b.isWinning &&
-  a.isLastAIMove === b.isLastAIMove;
+  a.isLastAIMove === b.isLastAIMove &&
+  a.isVanishing === b.isVanishing &&
+  a.isPlayable === b.isPlayable &&
+  a.isDrawn === b.isDrawn;
 
 /** Whether two rows of cells look the same; see `isSameCell`. */
 export const isSameRow = (
@@ -92,6 +111,46 @@ export const getLastAIMove = (
   return null;
 };
 
+/**
+ * The symbols that vanish next, one per player, when `board` shows the game's
+ * current position; a history preview shows an earlier one without them. Both
+ * players' symbols are marked, so the marks stay the same while the AI replies
+ * and the user can plan with the opponent's loss too.
+ */
+export const getVanishing = (
+  game: Pick<GameSnapshot, "board" | "vanishing">,
+  board: BoardSnapshot,
+): VanishingState | null => (board === game.board ? game.vanishing : null);
+
+/** What Ultimate adds to a cell; see `CellViewModel`. */
+export type UltimateCell = Pick<CellViewModel, "isPlayable" | "isDrawn"> & {
+  /** Who won the cell's small board; every cell of it shows this symbol. */
+  wonBy: PlayerSymbol | null;
+};
+
+/**
+ * What Ultimate adds to each cell when `board` shows the game's current
+ * position. Null on the other boards and in a history preview, which shows an
+ * earlier position with every symbol as it was played.
+ */
+export const getUltimateCells = (
+  game: Pick<GameSnapshot, "board" | "variant" | "ultimate" | "legalMoves">,
+  board: BoardSnapshot,
+): readonly UltimateCell[] | null => {
+  const { ultimate, variant } = game;
+  if (ultimate === null || board !== game.board) return null;
+  const legalMoves = new Set(game.legalMoves);
+  return board.map((_, cell) => {
+    const smallBoard = getSmallBoardIndex(cell, variant);
+    const result = smallBoard === null ? null : ultimate.boards[smallBoard];
+    return {
+      isPlayable: legalMoves.has(cell),
+      isDrawn: result === "draw",
+      wonBy: result === "O" || result === "X" ? result : null,
+    };
+  });
+};
+
 /** The cursor cell; AI vs AI has no cursor, because the user only watches. */
 export const getSelectedCell = (
   game: Pick<GameSnapshot, "mode">,
@@ -100,7 +159,7 @@ export const getSelectedCell = (
 
 /**
  * Characters of the widest cell label, so every cell of a board has the same
- * width: 1 on 3×3, 2 on 5×5 and 7×7, 3 on 15×15.
+ * width: 1 on 3×3, 2 on 5×5, 7×7 and 9×9, 3 on 15×15.
  */
 export const getCellLabelWidth = (cellCount: number): number =>
   String(cellCount).length;
@@ -131,21 +190,33 @@ const padLabel = (value: BoardField, width: number): string => {
   return value.padStart(value.length + left).padEnd(width);
 };
 
+/** Shown on an empty cell where the next move is not allowed. */
+const NOT_PLAYABLE = "·";
+
 /**
- * A cell's label, padded to `width`: bracketed when selected, and between
- * `‹ ›` when it is the AI's latest move.
+ * A cell's label, padded to `width`: bracketed when selected, between `( )`
+ * when its symbol vanishes next, and between `‹ ›` when it is the AI's latest
+ * move.
  */
 export const formatCell = (
   {
     value,
     isSelected,
     isLastAIMove = false,
+    isVanishing = false,
+    isPlayable = true,
   }: Pick<CellViewModel, "value" | "isSelected"> &
-    Partial<Pick<CellViewModel, "isLastAIMove">>,
+    Partial<
+      Pick<CellViewModel, "isLastAIMove" | "isVanishing" | "isPlayable">
+    >,
   width: number,
 ): string => {
-  const label = padLabel(value, width);
+  const label =
+    typeof value === "number" && !isPlayable
+      ? NOT_PLAYABLE.padStart(width)
+      : padLabel(value, width);
   if (isSelected) return `[${label}]`;
+  if (isVanishing) return `(${label})`;
   return isLastAIMove ? `‹${label}›` : ` ${label} `;
 };
 
@@ -160,10 +231,12 @@ export type CellStyle = {
 /**
  * The cursor is yellow, O and X take their colors, and empty fields show a
  * dimmed gray number, fainter than the gray board frame, so the symbols
- * stand out. `isDim` dims the whole board, as while the AI is thinking.
+ * stand out. A symbol that vanishes next and a drawn small board are dimmed.
+ * `isDim` dims the whole board, as while the AI is thinking.
  */
 export const getCellStyle = (
-  cell: Pick<CellViewModel, "value" | "isHighlighted" | "isWinning">,
+  cell: Pick<CellViewModel, "value" | "isHighlighted" | "isWinning"> &
+    Partial<Pick<CellViewModel, "isVanishing" | "isDrawn">>,
   isDim: boolean,
 ): CellStyle => {
   const inverse = cell.isWinning;
@@ -173,40 +246,69 @@ export const getCellStyle = (
   if (typeof cell.value === "number") {
     return { color: "gray", bold: false, dimColor: true, inverse };
   }
+  const isFaded = cell.isVanishing === true || cell.isDrawn === true;
   return {
     color: SYMBOL_COLORS[cell.value],
-    bold: true,
-    dimColor: isDim,
+    bold: !isFaded,
+    dimColor: isDim || isFaded,
     inverse,
   };
 };
 
+/** What is marked on the board besides the symbols. */
+export type BoardMarks = {
+  /** Lines to highlight; pass them only for the board they belong to. */
+  winningLines?: WinningLines;
+  /**
+   * False in history mode: the selected cell keeps its brackets but not the
+   * cursor color.
+   */
+  highlightSelection?: boolean;
+  /** The cell of the AI's latest move; see `getLastAIMove`. */
+  lastAIMove?: number | null;
+  /** The symbols that vanish next; see `getVanishing`. */
+  vanishing?: VanishingState | null;
+  /** The small boards of Ultimate, cell by cell; see `getUltimateCells`. */
+  ultimateCells?: readonly UltimateCell[] | null;
+};
+
 /**
  * @param columns - Cells per row; the board has `board.length / columns` rows.
- * @param highlightSelection - False in history mode: the selected cell keeps
- *   its brackets but not the cursor color.
- * @param lastAIMove - The cell to mark as the AI's latest move, or null.
  */
 export const toGrid = (
   board: readonly BoardField[],
   columns: number,
   selectedCell: number,
-  winningLines: WinningLines = NO_LINES,
-  highlightSelection = true,
-  lastAIMove: number | null = null,
+  {
+    winningLines = NO_LINES,
+    highlightSelection = true,
+    lastAIMove = null,
+    vanishing = null,
+    ultimateCells = null,
+  }: BoardMarks = {},
 ): CellViewModel[][] =>
   Array.from({ length: Math.ceil(board.length / columns) }, (_, row) =>
     Array.from({ length: columns }, (_, col) => {
       const index = row * columns + col;
       const isSelected = index === selectedCell;
       const isWinning = winningLines.some((line) => line.includes(index));
+      const ultimate = ultimateCells?.[index];
+      const value = ultimate?.wonBy ?? board[index];
       return {
         index,
-        value: board[index],
+        value,
         isSelected,
         isHighlighted: isSelected && highlightSelection && !isWinning,
         isWinning,
-        isLastAIMove: index === lastAIMove && !isSelected && !isWinning,
+        // Once the user wins the small board, the cell shows their symbol.
+        isLastAIMove:
+          index === lastAIMove &&
+          !isSelected &&
+          !isWinning &&
+          value === board[index],
+        isVanishing: index === vanishing?.O || index === vanishing?.X,
+        isPlayable: ultimate?.isPlayable ?? true,
+        isDrawn: ultimate?.isDrawn ?? false,
       };
     }),
   );

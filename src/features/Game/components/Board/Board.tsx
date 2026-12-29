@@ -1,5 +1,5 @@
-import type { BoardField } from "../../engine/gameEngine";
-import type { WinningLines } from "./boardAdapter";
+import type { BoardField, VariantDescriptor } from "../../engine/gameEngine";
+import type { BoardMarks } from "./boardAdapter";
 
 import { Box } from "ink";
 import { Fragment, useMemo } from "react";
@@ -7,18 +7,15 @@ import { Fragment, useMemo } from "react";
 import { getCellLabelWidth, toGrid } from "./boardAdapter";
 import { BoardRow } from "./components/BoardRow";
 import { Border } from "./components/Border";
+import { isMajorLine } from "./constants";
 
-type BoardProps = {
+type BoardProps = BoardMarks & {
   board: readonly BoardField[];
   /** Cells per row, from the game's variant. */
   columns: number;
   selectedCell: number;
-  /** Lines to highlight; pass them only for the board they belong to. */
-  winningLines?: WinningLines;
-  /** False in history mode: the selection keeps only its brackets. */
-  highlightSelection?: boolean;
-  /** The cell of the AI's latest move, marked with `‹ ›`; see `getLastAIMove`. */
-  lastAIMove?: number | null;
+  /** Size of the small boards, set apart by double lines; null for none. */
+  smallBoards?: VariantDescriptor["smallBoards"];
   dimColor?: boolean;
 };
 
@@ -26,37 +23,59 @@ export const Board = ({
   board,
   columns,
   selectedCell,
+  smallBoards = null,
   winningLines,
   highlightSelection,
-  lastAIMove = null,
+  lastAIMove,
+  vanishing,
+  ultimateCells,
   dimColor,
 }: BoardProps) => {
   const grid = useMemo(
     () =>
-      toGrid(
-        board,
-        columns,
-        selectedCell,
+      toGrid(board, columns, selectedCell, {
         winningLines,
         highlightSelection,
         lastAIMove,
-      ),
-    [board, columns, selectedCell, winningLines, highlightSelection, lastAIMove],
+        vanishing,
+        ultimateCells,
+      }),
+    [
+      board,
+      columns,
+      selectedCell,
+      winningLines,
+      highlightSelection,
+      lastAIMove,
+      vanishing,
+      ultimateCells,
+    ],
   );
   const labelWidth = getCellLabelWidth(board.length);
+  const smallBoardCols = smallBoards?.columns ?? null;
+  const smallBoardRows = smallBoards?.rows ?? null;
+  const border = { cols: columns, labelWidth, smallBoardCols };
 
   return (
     <Box flexDirection="column" alignSelf="center">
-      <Border type="top" cols={columns} labelWidth={labelWidth} />
+      <Border type="top" {...border} />
       {grid.map((cells, row) => (
         <Fragment key={row}>
-          <BoardRow cells={cells} labelWidth={labelWidth} dimColor={dimColor} />
+          <BoardRow
+            cells={cells}
+            labelWidth={labelWidth}
+            smallBoardCols={smallBoardCols}
+            dimColor={dimColor}
+          />
           {row < grid.length - 1 && (
-            <Border type="mid" cols={columns} labelWidth={labelWidth} />
+            <Border
+              type={isMajorLine(row, smallBoardRows) ? "majorRow" : "mid"}
+              {...border}
+            />
           )}
         </Fragment>
       ))}
-      <Border type="bot" cols={columns} labelWidth={labelWidth} />
+      <Border type="bot" {...border} />
     </Box>
   );
 };

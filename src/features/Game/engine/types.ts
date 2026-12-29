@@ -7,6 +7,8 @@ import type {
   GameStatus,
   PlayerSymbol,
   SessionPhase,
+  UltimateState,
+  VanishingState,
   VariantDescriptor,
   VariantId,
 } from "t3core";
@@ -28,7 +30,9 @@ export type {
   SessionSnapshot,
   StartResult,
   StopResult,
+  UltimateState,
   UndoToResult,
+  VanishingState,
   VariantDescriptor,
   VariantId,
 } from "t3core";
@@ -58,14 +62,19 @@ export type CliDifficulty = (typeof CLI_DIFFICULTIES)[number];
 export const DEFAULT_DIFFICULTY: CliDifficulty = "normal";
 
 /**
- * Boards offered by the CLI, in the t3core order; a test keeps the list in
- * sync with `TicTacToe.getVariants()`.
+ * Boards offered by the CLI, in the t3core order. A test compares the list
+ * with the t3core variants, so a new variant fails it until the CLI offers it
+ * or the test names it as left out on purpose.
  */
 export const CLI_VARIANTS = [
   "classic-3x3",
   "four-in-row-5x5",
   "five-in-row-7x7",
   "gomoku-15x15",
+  "ultimate-9x9",
+  "vanishing-3x3",
+  "vanishing-5x5",
+  "vanishing-7x7",
 ] as const satisfies readonly VariantId[];
 
 export type CliVariant = (typeof CLI_VARIANTS)[number];
@@ -182,6 +191,20 @@ export type GameSnapshot = {
   readonly variant: VariantDescriptor;
   /** Row-major cells; `variant.columns` cells per row. */
   readonly board: BoardSnapshot;
+  /**
+   * On the vanishing boards, the cell of the symbol each player's next move
+   * removes; null for a player below the limit and once the game has ended.
+   * Null on the other boards. The same object until the board changes.
+   */
+  readonly vanishing: VanishingState | null;
+  /**
+   * On Ultimate 9×9, the small board to play in and the result of each; null
+   * on the other boards. It describes the current position only. The same
+   * object until the board changes.
+   */
+  readonly ultimate: UltimateState | null;
+  /** Zero-based cells the rules allow next; empty once the game has ended. */
+  readonly legalMoves: readonly number[];
   readonly currentPlayer: PlayerSymbol;
   readonly gameStatus: GameStatus;
   /** Symbol controlled by the user in AI mode, otherwise null. */
