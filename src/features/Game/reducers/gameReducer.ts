@@ -31,6 +31,8 @@ export type UIState = {
 
 export type UIAction =
   | { type: "NAVIGATE"; direction: Direction; board: BoardDimensions }
+  /** Moves the cursor to a cell the game chose; see `getCursorTarget`. */
+  | { type: "MOVE_CURSOR"; cell: number }
   | { type: "NAVIGATE_HISTORY"; direction: Direction; count: number }
   | { type: "TOGGLE_INFO" }
   /** `count` is the number of history entries; the last one is current. */
@@ -88,6 +90,9 @@ export const uiReducer = (state: UIState, action: UIAction): UIState => {
         ),
         inputError: null,
       };
+
+    case "MOVE_CURSOR":
+      return { ...state, selectedCell: action.cell };
 
     case "TOGGLE_INFO":
       return { ...state, showInfo: !state.showInfo, inputError: null };

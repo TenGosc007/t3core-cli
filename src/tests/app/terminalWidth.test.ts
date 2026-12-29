@@ -122,6 +122,35 @@ describe("a board too wide for the terminal", () => {
   });
 });
 
+describe("9×9 Ultimate in a small terminal", () => {
+  const chooseUltimate = () =>
+    app.press(KEYS.down, KEYS.down, KEYS.down, KEYS.down, KEYS.enter);
+
+  it("is refused below 52 columns", async () => {
+    app = renderApp("/board", { columns: 51 });
+    await chooseUltimate();
+    await app.showing("Terminal too narrow for 9×9");
+    expect(app.frame()).not.toContain("Difficulty");
+  });
+
+  it("fits at exactly 52 columns and stops when the window narrows", async () => {
+    app = renderApp("/board", { columns: 52 });
+    await chooseUltimate();
+    await app.showing("Difficulty");
+    await app.press(KEYS.enter);
+    await app.showing("Who Starts");
+    await app.press(KEYS.enter);
+    await app.showing("You: O · any open board");
+    await controlledAI.waitForUserTurn();
+    expect(app.frame().split("\n").every((line) => [...line].length <= 52)).toBe(true);
+
+    await app.resize(51);
+    await app.showing("The game was stopped");
+    expect(app.frame()).not.toContain("╬");
+    expect(controlledAI.latestSnapshot()?.phase).toBe("disposed");
+  });
+});
+
 describe("a running game in a window that narrows", () => {
   it("stops, keeps the error after widening, and goes back on q", async () => {
     await openCasual15x15();

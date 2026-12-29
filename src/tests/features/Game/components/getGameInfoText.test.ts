@@ -10,6 +10,7 @@ describe("getGameInfoText", () => {
       winLength: 3,
       drawRule: "full-board",
       markLimit: null,
+      smallBoards: null,
     });
 
     expect(text).toContain("3x3 grid");
@@ -25,6 +26,7 @@ describe("getGameInfoText", () => {
       winLength: 5,
       drawRule: "no-winnable-line",
       markLimit: null,
+      smallBoards: null,
     });
 
     expect(text).toContain("7x7 grid");
@@ -39,6 +41,7 @@ describe("getGameInfoText", () => {
       winLength: 5,
       drawRule: "no-winnable-line",
       markLimit: null,
+      smallBoards: null,
     });
 
     expect(text).toContain("15x15 grid");
@@ -52,11 +55,27 @@ describe("getGameInfoText", () => {
       winLength: 3,
       drawRule: "repetition",
       markLimit: 3,
+      smallBoards: null,
     });
 
     expect(text).toContain(
       "in a draw when the same position occurs for the third time",
     );
     expect(text).toContain("keeps only 3 symbols");
+  });
+
+  it("describes a board of small boards", () => {
+    const text = getGameInfoText({
+      rows: 9,
+      columns: 9,
+      winLength: 3,
+      drawRule: "no-winnable-line",
+      markLimit: null,
+      smallBoards: { rows: 3, columns: 3 },
+    });
+
+    expect(text).toContain("9x9 grid of small 3x3 boards");
+    expect(text).toContain("3 small boards in a row win the game");
+    expect(text).toContain("which small board your opponent plays in next");
   });
 });

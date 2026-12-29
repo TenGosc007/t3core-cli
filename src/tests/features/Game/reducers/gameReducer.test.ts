@@ -189,3 +189,11 @@ describe("gameReducer", () => {
     expect(next).toBe(initial);
   });
 });
+
+describe("MOVE_CURSOR", () => {
+  it("moves the cursor to the given cell", () => {
+    const state = createInitialUIState({ rows: 9, columns: 9 });
+    const next = uiReducer(state, { type: "MOVE_CURSOR", cell: 13 });
+    expect(next.selectedCell).toBe(13);
+  });
+});

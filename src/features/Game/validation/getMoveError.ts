@@ -2,7 +2,10 @@ import type {
   EngineError,
   GameSnapshot,
   PlayMoveResult,
+  UltimateState,
 } from "../engine/gameEngine";
+
+import { getActiveBoardLabel } from "../utils/smallBoards";
 
 type MoveRejection = Extract<PlayMoveResult, { status: "rejected" }>["reason"];
 
@@ -36,13 +39,26 @@ const isOwnVanishingField = (
 ): boolean => vanishing?.[currentPlayer] === index;
 
 /**
+ * Why Ultimate refuses a free field. t3core reports only `illegal_move`: the
+ * field is outside the small board to play in or, when every open one is
+ * allowed, in a small board that has ended.
+ */
+const getUltimateError = (
+  ultimate: UltimateState,
+  field: number,
+): string =>
+  ultimate.activeBoard === null
+    ? `Field ${field} is in a finished board`
+    : `Field ${field} is not in the ${getActiveBoardLabel(ultimate)}`;
+
+/**
  * Maps a failed move to a message for the player, or null when none.
  * @param game - The game after the refusal, which leaves it unchanged.
  */
 export const getMoveError = (
   result: PlayMoveResult,
   index: number,
-  game: Pick<GameSnapshot, "vanishing" | "currentPlayer">,
+  game: Pick<GameSnapshot, "vanishing" | "ultimate" | "currentPlayer">,
 ): string | null => {
   switch (result.status) {
     case "rejected":
@@ -51,6 +67,9 @@ export const getMoveError = (
         isOwnVanishingField(game, index)
       ) {
         return `Field ${index + 1} is taken until your move ends`;
+      }
+      if (result.reason === "illegal_move" && game.ultimate !== null) {
+        return getUltimateError(game.ultimate, index + 1);
       }
       return REJECTION_MESSAGES[result.reason]?.(index + 1) ?? null;
     case "error":
