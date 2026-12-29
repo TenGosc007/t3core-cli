@@ -6,7 +6,9 @@ import {
   getCellStyle,
   getLastAIMove,
   getSelectedCell,
+  getVanishing,
   getWinningLines,
+  isSameCell,
   toGrid,
 } from "@/features/Game/components/Board/boardAdapter";
 
@@ -233,6 +235,45 @@ describe("the AI's latest move on the grid", () => {
 
   it("keeps the cell width", () => {
     expect(formatCell({ value: "X", isSelected: false, isLastAIMove: true }, 3)).toBe("‹ X ›");
+  });
+});
+
+describe("symbols that vanish next", () => {
+  const vanishing = { O: 0, X: 3 };
+  const cells = (grid: ReturnType<typeof toGrid>) => grid.flat();
+
+  it("shows them on the current board, not in a history preview", () => {
+    expect(getVanishing({ board, vanishing }, board)).toBe(vanishing);
+    expect(getVanishing({ board, vanishing }, [...board])).toBeNull();
+  });
+
+  it("marks the symbol of each player, between ( )", () => {
+    const marked = cells(toGrid(board, 3, -1, [], true, null, vanishing)).filter(
+      (cell) => cell.isVanishing,
+    );
+    expect(marked.map((cell) => cell.index)).toEqual([0, 3]);
+    expect(marked.map((cell) => formatCell(cell, 1))).toEqual(["(O)", "(X)"]);
+    expect(getCellStyle(marked[0], false)).toMatchObject({
+      color: "green",
+      bold: false,
+      dimColor: true,
+    });
+  });
+
+  it("marks nothing while both players are below the limit", () => {
+    const grid = toGrid(board, 3, -1, [], true, null, { O: null, X: null });
+    expect(cells(grid).some((cell) => cell.isVanishing)).toBe(false);
+  });
+
+  it("gives way to the cursor's brackets", () => {
+    const [selected] = cells(toGrid(board, 3, 0, [], true, null, vanishing));
+    expect(formatCell(selected, 1)).toBe("[O]");
+  });
+
+  it("redraws a cell whose symbol becomes the next to vanish", () => {
+    const [before] = cells(toGrid(board, 3, -1));
+    const [after] = cells(toGrid(board, 3, -1, [], true, null, vanishing));
+    expect(isSameCell(before, after)).toBe(false);
   });
 });
 

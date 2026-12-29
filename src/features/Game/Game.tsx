@@ -15,6 +15,7 @@ import {
   getDisplayedBoard,
   getLastAIMove,
   getSelectedCell,
+  getVanishing,
   getWinningLines,
 } from "./components/Board/boardAdapter";
 import { GameInfo } from "./components/GameInfo";
@@ -103,6 +104,7 @@ export const Game = ({
             winningLines={getWinningLines(gameState, board)}
             highlightSelection={!ui.historyMode}
             lastAIMove={getLastAIMove(gameState, board)}
+            vanishing={getVanishing(gameState, board)}
             dimColor={ui.historyMode || isAIThinking}
           />
         ) : (

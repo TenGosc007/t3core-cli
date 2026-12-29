@@ -29,7 +29,7 @@ describe("getBoardWidth", () => {
 describe("getRequiredColumns", () => {
   it("needs 97 columns for 15×15 and fits the others in 80", () => {
     const required = CLI_VARIANTS.map((variant) => getRequiredColumns(getVariantDescriptor(variant)));
-    expect(required).toEqual([19, 32, 42, 97]);
+    expect(required).toEqual([19, 32, 42, 97, 19, 32, 42]);
   });
 });
 

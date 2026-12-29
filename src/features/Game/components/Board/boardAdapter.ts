@@ -2,6 +2,7 @@ import type {
   BoardField,
   BoardSnapshot,
   GameSnapshot,
+  VanishingState,
 } from "../../engine/gameEngine";
 
 import {
@@ -28,6 +29,11 @@ export type CellViewModel = {
    * a winning line already mark the cell.
    */
   isLastAIMove: boolean;
+  /**
+   * The symbol its player's next move removes, marked with `( )` unless the
+   * cursor's brackets already mark the cell.
+   */
+  isVanishing: boolean;
 };
 
 /**
@@ -41,7 +47,8 @@ export const isSameCell = (a: CellViewModel, b: CellViewModel): boolean =>
   a.isSelected === b.isSelected &&
   a.isHighlighted === b.isHighlighted &&
   a.isWinning === b.isWinning &&
-  a.isLastAIMove === b.isLastAIMove;
+  a.isLastAIMove === b.isLastAIMove &&
+  a.isVanishing === b.isVanishing;
 
 /** Whether two rows of cells look the same; see `isSameCell`. */
 export const isSameRow = (
@@ -92,6 +99,17 @@ export const getLastAIMove = (
   return null;
 };
 
+/**
+ * The symbols that vanish next, one per player, when `board` shows the game's
+ * current position; a history preview shows an earlier one without them. Both
+ * players' symbols are marked, so the marks stay the same while the AI replies
+ * and the user can plan with the opponent's loss too.
+ */
+export const getVanishing = (
+  game: Pick<GameSnapshot, "board" | "vanishing">,
+  board: BoardSnapshot,
+): VanishingState | null => (board === game.board ? game.vanishing : null);
+
 /** The cursor cell; AI vs AI has no cursor, because the user only watches. */
 export const getSelectedCell = (
   game: Pick<GameSnapshot, "mode">,
@@ -132,20 +150,23 @@ const padLabel = (value: BoardField, width: number): string => {
 };
 
 /**
- * A cell's label, padded to `width`: bracketed when selected, and between
- * `‹ ›` when it is the AI's latest move.
+ * A cell's label, padded to `width`: bracketed when selected, between `( )`
+ * when its symbol vanishes next, and between `‹ ›` when it is the AI's latest
+ * move.
  */
 export const formatCell = (
   {
     value,
     isSelected,
     isLastAIMove = false,
+    isVanishing = false,
   }: Pick<CellViewModel, "value" | "isSelected"> &
-    Partial<Pick<CellViewModel, "isLastAIMove">>,
+    Partial<Pick<CellViewModel, "isLastAIMove" | "isVanishing">>,
   width: number,
 ): string => {
   const label = padLabel(value, width);
   if (isSelected) return `[${label}]`;
+  if (isVanishing) return `(${label})`;
   return isLastAIMove ? `‹${label}›` : ` ${label} `;
 };
 
@@ -160,10 +181,12 @@ export type CellStyle = {
 /**
  * The cursor is yellow, O and X take their colors, and empty fields show a
  * dimmed gray number, fainter than the gray board frame, so the symbols
- * stand out. `isDim` dims the whole board, as while the AI is thinking.
+ * stand out. A symbol that vanishes next is dimmed. `isDim` dims the whole
+ * board, as while the AI is thinking.
  */
 export const getCellStyle = (
-  cell: Pick<CellViewModel, "value" | "isHighlighted" | "isWinning">,
+  cell: Pick<CellViewModel, "value" | "isHighlighted" | "isWinning"> &
+    Partial<Pick<CellViewModel, "isVanishing">>,
   isDim: boolean,
 ): CellStyle => {
   const inverse = cell.isWinning;
@@ -175,8 +198,8 @@ export const getCellStyle = (
   }
   return {
     color: SYMBOL_COLORS[cell.value],
-    bold: true,
-    dimColor: isDim,
+    bold: !cell.isVanishing,
+    dimColor: isDim || cell.isVanishing === true,
     inverse,
   };
 };
@@ -186,6 +209,7 @@ export const getCellStyle = (
  * @param highlightSelection - False in history mode: the selected cell keeps
  *   its brackets but not the cursor color.
  * @param lastAIMove - The cell to mark as the AI's latest move, or null.
+ * @param vanishing - The cells of the symbols that vanish next, or null.
  */
 export const toGrid = (
   board: readonly BoardField[],
@@ -194,6 +218,7 @@ export const toGrid = (
   winningLines: WinningLines = NO_LINES,
   highlightSelection = true,
   lastAIMove: number | null = null,
+  vanishing: VanishingState | null = null,
 ): CellViewModel[][] =>
   Array.from({ length: Math.ceil(board.length / columns) }, (_, row) =>
     Array.from({ length: columns }, (_, col) => {
@@ -207,6 +232,7 @@ export const toGrid = (
         isHighlighted: isSelected && highlightSelection && !isWinning,
         isWinning,
         isLastAIMove: index === lastAIMove && !isSelected && !isWinning,
+        isVanishing: index === vanishing?.O || index === vanishing?.X,
       };
     }),
   );

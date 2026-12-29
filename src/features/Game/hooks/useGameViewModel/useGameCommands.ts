@@ -95,7 +95,7 @@ export const useGameCommands = ({
           }
           return;
         }
-        const error = getMoveError(result, index);
+        const error = getMoveError(result, index, engine.getSnapshot());
         if (error) dispatch({ type: "SET_ERROR", error });
       });
     },

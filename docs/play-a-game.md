@@ -44,9 +44,12 @@ After the game mode, choose the board:
 | **5×5** | `1`–`25` | Four in a row | As soon as neither player can complete a line |
 | **7×7** | `1`–`49` | Five in a row | As soon as neither player can complete a line |
 | **15×15** | `1`–`225` | Five in a row (Gomoku) | As soon as neither player can complete a line |
+| **3×3 Vanishing** | `1`–`9` | Three in a row | When the same position occurs for the third time |
+| **5×5 Vanishing** | `1`–`25` | Four in a row | When the same position occurs for the third time |
+| **7×7 Vanishing** | `1`–`49` | Five in a row | When the same position occurs for the third time |
 
-A row, a column or a diagonal counts, and a longer line also wins. On the
-boards larger than 3×3 the game can end in a draw while some fields are still
+A row, a column or a diagonal counts, and a longer line also wins. On
+**5×5**, **7×7** and **15×15** the game can end in a draw while some fields are still
 empty. Press `i` during a game to show the rules of the current board and,
 in a game with the AI, its engine.
 
@@ -64,6 +67,27 @@ checks the width, in casual and ranked games alike:
 - After a game has ended, its result stays. The board alone is replaced by
   `Widen the terminal to 97 columns to see the 15×15 board.` until the
   window is wide enough again.
+
+### Vanishing boards
+
+On these boards a player keeps only the latest symbols: 3 on 3×3, 5 on 5×5 and
+8 on 7×7. Once you have that many, each new symbol removes your oldest one.
+
+- The symbol each player loses with their next move is dimmed and shown in
+  parentheses, for example `(O)`. A history preview shows no mark.
+- The oldest symbol goes before the win is checked, so a line that needs it
+  does not win.
+- Your oldest symbol holds its field until your move ends. Choosing that field
+  shows `Field 1 is taken until your move ends`; your opponent can use it next.
+- The board never fills up. The game is a draw when the same position occurs
+  for the third time: the same symbols, placed in the same order, with the
+  same player to move.
+- On 3×3 the player who starts can force a win by opening in the middle of an
+  edge, so take turns at starting.
+
+These boards are for casual games; [Ranked](#ranked-games) does not offer them.
+
+### Difficulty and who starts
 
 Difficulty levels:
 
@@ -92,6 +116,7 @@ whole line.
 - With arrow keys, the selection starts in the center of the board and wraps around at its edges.
 - Empty fields show their number dimmed, so `O` and `X` stand out; the selection stays bright yellow.
 - In a game against the AI, including ranked games, the AI's latest move is marked with `‹ ›`, for example `‹ X›` on 7×7, until it moves again. In AI vs AI the latest move is marked. The selection's brackets and the winning line take precedence on the same field, and a history preview shows no mark.
+- On a [vanishing board](#vanishing-boards), the symbol each player loses next is shown in parentheses.
 - Press `h` to show or hide move history after at least one move; with typed input, type `h` and press `Enter` during the game, or press `h` alone once it has ended; to close history again, type `h` and press `Enter` (only when Show Game History is enabled, and never in a ranked game). In AI vs AI, history opens once the game has ended, and continuing from an earlier position lets the AI players play on from there.
 - History opens on the current position. Use `↑`/`↓` (or type the entry number) to preview earlier positions, and `Enter` to continue the game from the selected one. `0` is the first listed position.
 - Rolling back removes the later moves. Against the AI, only positions where it is your turn are listed, and returning to one also removes the AI's reply.

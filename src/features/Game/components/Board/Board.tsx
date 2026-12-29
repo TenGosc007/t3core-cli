@@ -1,4 +1,4 @@
-import type { BoardField } from "../../engine/gameEngine";
+import type { BoardField, VanishingState } from "../../engine/gameEngine";
 import type { WinningLines } from "./boardAdapter";
 
 import { Box } from "ink";
@@ -19,6 +19,8 @@ type BoardProps = {
   highlightSelection?: boolean;
   /** The cell of the AI's latest move, marked with `‹ ›`; see `getLastAIMove`. */
   lastAIMove?: number | null;
+  /** The symbols that vanish next, marked with `( )`; see `getVanishing`. */
+  vanishing?: VanishingState | null;
   dimColor?: boolean;
 };
 
@@ -29,6 +31,7 @@ export const Board = ({
   winningLines,
   highlightSelection,
   lastAIMove = null,
+  vanishing = null,
   dimColor,
 }: BoardProps) => {
   const grid = useMemo(
@@ -40,8 +43,17 @@ export const Board = ({
         winningLines,
         highlightSelection,
         lastAIMove,
+        vanishing,
       ),
-    [board, columns, selectedCell, winningLines, highlightSelection, lastAIMove],
+    [
+      board,
+      columns,
+      selectedCell,
+      winningLines,
+      highlightSelection,
+      lastAIMove,
+      vanishing,
+    ],
   );
   const labelWidth = getCellLabelWidth(board.length);
 

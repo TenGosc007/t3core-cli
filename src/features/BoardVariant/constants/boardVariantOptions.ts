@@ -10,7 +10,7 @@ import {
 } from "@/features/Game/engine/types";
 
 // Descriptions follow the t3core variants; a test checks them against
-// each variant's winning line length.
+// each variant's size, winning line length and symbol limit.
 const VARIANT_DETAILS: Record<CliVariant, ListOption> = {
   "classic-3x3": { label: "3×3", description: "Classic: three in a row" },
   "four-in-row-5x5": {
@@ -25,15 +25,27 @@ const VARIANT_DETAILS: Record<CliVariant, ListOption> = {
     label: "15×15",
     description: "Gomoku: five in a row; a draw once no line can be completed",
   },
+  "vanishing-3x3": {
+    label: "3×3 Vanishing",
+    description: "Three in a row; only your 3 latest symbols stay",
+  },
+  "vanishing-5x5": {
+    label: "5×5 Vanishing",
+    description: "Four in a row; only your 5 latest symbols stay",
+  },
+  "vanishing-7x7": {
+    label: "7×7 Vanishing",
+    description: "Five in a row; only your 8 latest symbols stay",
+  },
 };
 
 export type BoardVariantOption = ListOption & { variant: CliVariant };
 
-/** A board's name, such as "7×7", as its option shows it. */
+/** A board's name, such as "7×7" or "7×7 Vanishing", as its option shows it. */
 export const getBoardVariantLabel = (variant: CliVariant): string =>
   VARIANT_DETAILS[variant].label;
 
-/** Boards, smallest first. */
+/** Every board: the classic rules, then vanishing symbols, smallest first. */
 const BOARD_VARIANT_OPTIONS: readonly BoardVariantOption[] =
   CLI_VARIANTS.map((variant) => ({ ...VARIANT_DETAILS[variant], variant }));
 

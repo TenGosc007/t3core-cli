@@ -4,23 +4,35 @@ import { describe, expect, it } from "vitest";
 
 import { getMoveError } from "@/features/Game/validation/getMoveError";
 
+const GAME = { vanishing: null, currentPlayer: "O" } as const;
+
 const rejected = (
   reason: Extract<PlayMoveResult, { status: "rejected" }>["reason"],
 ): PlayMoveResult => ({ status: "rejected", reason });
 
 describe("getMoveError", () => {
   it("returns null for a successful move", () => {
-    expect(getMoveError({ status: "success", value: undefined }, 0)).toBeNull();
+    expect(getMoveError({ status: "success", value: undefined }, 0, GAME)).toBeNull();
   });
 
   it("returns null for an aborted move", () => {
-    expect(getMoveError({ status: "aborted" }, 0)).toBeNull();
+    expect(getMoveError({ status: "aborted" }, 0, GAME)).toBeNull();
   });
 
   it("uses the 1-based field number for an occupied field", () => {
-    expect(getMoveError(rejected("already_selected"), 2)).toBe(
+    expect(getMoveError(rejected("already_selected"), 2, GAME)).toBe(
       "Field 3 already selected",
     );
+  });
+
+  it("explains that the player's own vanishing symbol still holds its field", () => {
+    const game = { vanishing: { O: 2, X: 5 }, currentPlayer: "O" } as const;
+    const result = rejected("already_selected");
+
+    expect(getMoveError(result, 2, game)).toBe(
+      "Field 3 is taken until your move ends",
+    );
+    expect(getMoveError(result, 5, game)).toBe("Field 6 already selected");
   });
 
   it.each([
@@ -31,11 +43,11 @@ describe("getMoveError", () => {
     ["game_finished", "The game is over"],
     ["session_error", "The AI failed — restart the game"],
   ] as const)("describes %s", (reason, message) => {
-    expect(getMoveError(rejected(reason), 4)).toBe(message);
+    expect(getMoveError(rejected(reason), 4, GAME)).toBe(message);
   });
 
   it.each(["busy", "disposed"] as const)("ignores %s", (reason) => {
-    expect(getMoveError(rejected(reason), 4)).toBeNull();
+    expect(getMoveError(rejected(reason), 4, GAME)).toBeNull();
   });
 
   it("describes an AI failure", () => {
@@ -43,6 +55,6 @@ describe("getMoveError", () => {
       status: "error",
       error: { code: "ai_failed", message: "Search crashed" },
     };
-    expect(getMoveError(result, 0)).toBe("AI error: Search crashed");
+    expect(getMoveError(result, 0, GAME)).toBe("AI error: Search crashed");
   });
 });
