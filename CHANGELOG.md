@@ -1,5 +1,17 @@
 # Changelog
 
+## [4.0.0](https://github.com/TenGosc007/t3core-cli/compare/v3.2.1...v4.0.0) (2026-12-29)
+
+### Features
+
+* **game:** add boards where the oldest symbol vanishes ([#67](https://github.com/TenGosc007/t3core-cli/issues/67)) ([2c2da52](https://github.com/TenGosc007/t3core-cli/commit/2c2da520a9fd3f27bbd5134ba1d89a4b6f33c1d8))
+* **game:** add Ultimate Tic Tac Toe on 9×9 ([#69](https://github.com/TenGosc007/t3core-cli/issues/69)) ([8da1599](https://github.com/TenGosc007/t3core-cli/commit/8da1599f649a4b0062e3bf59338f2a592a41de00))
+
+### Bug Fixes
+
+* **game:** scroll long move history ([#68](https://github.com/TenGosc007/t3core-cli/issues/68)) ([632e1af](https://github.com/TenGosc007/t3core-cli/commit/632e1af30e942d6d4dccb2cda07abd673c57339c))
+* **ui:** keep list labels aligned when a description wraps ([#70](https://github.com/TenGosc007/t3core-cli/issues/70)) ([a181a39](https://github.com/TenGosc007/t3core-cli/commit/a181a390f1ecad90f627e7a2b661b360f4a73991))
+
 ## [3.2.1](https://github.com/TenGosc007/t3core-cli/compare/v3.2.0...v3.2.1) (2026-12-28)
 
 ### Performance Improvements
