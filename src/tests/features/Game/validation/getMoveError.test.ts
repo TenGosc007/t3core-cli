@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { getMoveError } from "@/features/Game/validation/getMoveError";
 
-const GAME = { vanishing: null, currentPlayer: "O" } as const;
+const GAME = { vanishing: null, ultimate: null, currentPlayer: "O" } as const;
 
 const rejected = (
   reason: Extract<PlayMoveResult, { status: "rejected" }>["reason"],
@@ -26,13 +26,25 @@ describe("getMoveError", () => {
   });
 
   it("explains that the player's own vanishing symbol still holds its field", () => {
-    const game = { vanishing: { O: 2, X: 5 }, currentPlayer: "O" } as const;
+    const game = { ...GAME, vanishing: { O: 2, X: 5 }, currentPlayer: "O" } as const;
     const result = rejected("already_selected");
 
     expect(getMoveError(result, 2, game)).toBe(
       "Field 3 is taken until your move ends",
     );
     expect(getMoveError(result, 5, game)).toBe("Field 6 already selected");
+  });
+
+  it("names the small board to play in, or says that the field's has ended", () => {
+    const boards = Array.from({ length: 9 }, () => null);
+    const result = rejected("illegal_move");
+
+    expect(
+      getMoveError(result, 80, { ...GAME, ultimate: { activeBoard: 1, boards } }),
+    ).toBe("Field 81 is not in the top center board");
+    expect(
+      getMoveError(result, 80, { ...GAME, ultimate: { activeBoard: null, boards } }),
+    ).toBe("Field 81 is in a finished board");
   });
 
   it.each([

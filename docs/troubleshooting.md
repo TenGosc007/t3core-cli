@@ -94,10 +94,10 @@ arrow keys the window needs at least 28 rows on 5×5, 32 on 7×7 and 48 on
 15×15. Typed input needs 2 more rows. Game info (`i`) needs 6 to 8 more
 while it is shown, more in a narrower window.
 
-## 15×15 does not start, or the game stopped
+## 15×15 or 9×9 does not start, or the game stopped
 
-**Cause.** The 15×15 board needs a terminal at least 97 columns wide. The
-game refuses the board in a narrower window and stops a running game when
+**Cause.** The 15×15 board needs a terminal at least 97 columns wide, and
+9×9 Ultimate at least 52. The game refuses the board in a narrower window and stops a running game when
 the window becomes narrower than that.
 
 **Fix.** Widen the window or reduce the font size, then go back with `q` and

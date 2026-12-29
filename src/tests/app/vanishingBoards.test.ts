@@ -18,7 +18,7 @@ const { up, down, left, right, enter } = KEYS;
 /** Opens Player vs Player on 3×3 Vanishing, with the cursor in the center. */
 const openGame = async () => {
   app = renderApp("/game-mode", { showHistory: true });
-  await app.press(enter, down, down, down, down, enter);
+  await app.press(enter, down, down, down, down, down, enter);
   await app.showing("3×3 Vanishing");
 };
 

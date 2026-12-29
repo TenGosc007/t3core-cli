@@ -14,6 +14,8 @@ type PlayerPromptProps = {
   player: PlayerSymbol | null;
   roles: PlayerRoles;
   isAIThinking: boolean;
+  /** Where the next move goes, such as "center board"; null when anywhere. */
+  place?: string | null;
   /** The turn clock after the player, in a timed game. */
   clock?: ReactNode;
 };
@@ -22,6 +24,7 @@ export const PlayerPrompt = ({
   player,
   roles,
   isAIThinking,
+  place = null,
   clock = null,
 }: PlayerPromptProps) => {
   if (player === null) {
@@ -38,6 +41,7 @@ export const PlayerPrompt = ({
       <Text color={SYMBOL_COLORS[player]} bold>
         {player}
       </Text>
+      {place === null ? null : <Text dimColor>· {place}</Text>}
       {isAIThinking ? <Spinner /> : null}
       {clock}
     </Box>

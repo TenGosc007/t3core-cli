@@ -57,12 +57,13 @@ const { options: BOARD_VARIANT_OPTIONS, initialIndex: DEFAULT_BOARD_VARIANT_INDE
   getBoardVariantChoices("casual");
 
 describe("casual board choices", () => {
-  it("offers the boards smallest first, then those with vanishing symbols", () => {
+  it("offers single boards smallest first, then Ultimate and vanishing symbols", () => {
     expect(BOARD_VARIANT_OPTIONS.map((option) => option.label)).toEqual([
       "3×3",
       "5×5",
       "7×7",
       "15×15",
+      "9×9 Ultimate",
       "3×3 Vanishing",
       "5×5 Vanishing",
       "7×7 Vanishing",
@@ -80,9 +81,15 @@ describe("casual board choices", () => {
   it.each(BOARD_VARIANT_OPTIONS)(
     "describes the size, line length and symbol limit of $variant",
     ({ variant, label, description }) => {
-      const { rows, columns, winLength, markLimit } = TicTacToe.getCapabilities({
+      const { rows, columns, winLength, markLimit, smallBoards } = TicTacToe.getCapabilities({
         variant,
       }).variant;
+      if (smallBoards !== null) {
+        expect(label).toBe(`${rows}×${columns} Ultimate`);
+        expect(description).toContain(`${smallBoards.rows}×${smallBoards.columns} boards`);
+        expect(description).toContain(`${WORDS[winLength]} boards in a row`);
+        return;
+      }
       const suffix = markLimit === null ? "" : " Vanishing";
       expect(label).toBe(`${rows}×${columns}${suffix}`);
       if (markLimit !== null) {

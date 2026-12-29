@@ -25,6 +25,10 @@ const VARIANT_DETAILS: Record<CliVariant, ListOption> = {
     label: "15×15",
     description: "Gomoku: five in a row; a draw once no line can be completed",
   },
+  "ultimate-9x9": {
+    label: "9×9 Ultimate",
+    description: "Nine small 3×3 boards; win three boards in a row",
+  },
   "vanishing-3x3": {
     label: "3×3 Vanishing",
     description: "Three in a row; only your 3 latest symbols stay",
@@ -45,7 +49,7 @@ export type BoardVariantOption = ListOption & { variant: CliVariant };
 export const getBoardVariantLabel = (variant: CliVariant): string =>
   VARIANT_DETAILS[variant].label;
 
-/** Every board: the classic rules, then vanishing symbols, smallest first. */
+/** Every board: one line wins, then Ultimate, then vanishing symbols. */
 const BOARD_VARIANT_OPTIONS: readonly BoardVariantOption[] =
   CLI_VARIANTS.map((variant) => ({ ...VARIANT_DETAILS[variant], variant }));
 

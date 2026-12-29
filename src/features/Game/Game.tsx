@@ -15,6 +15,7 @@ import {
   getDisplayedBoard,
   getLastAIMove,
   getSelectedCell,
+  getUltimateCells,
   getVanishing,
   getWinningLines,
 } from "./components/Board/boardAdapter";
@@ -24,6 +25,7 @@ import { PlayerPrompt } from "./components/PlayerPrompt";
 import { getPromptedPlayer } from "./components/PlayerPrompt/getPromptedPlayer";
 import { CurrentTurnClock } from "./components/TurnClock";
 import { useAIThinkingIndicator } from "./hooks/useAIThinkingIndicator";
+import { getPromptedBoardLabel } from "./utils/smallBoards";
 
 type GameProps = {
   gameState: GameSnapshot;
@@ -46,6 +48,48 @@ type GameProps = {
   boardNotice?: string | null;
 };
 
+type GameBoardProps = Pick<GameProps, "gameState" | "ui"> & {
+  arrowNav: boolean;
+  isAIThinking: boolean;
+};
+
+/** The game's position, or the one previewed from history, with its marks. */
+const GameBoard = ({
+  gameState,
+  ui,
+  arrowNav,
+  isAIThinking,
+}: GameBoardProps) => {
+  // Typed input selects an entry directly, so only arrow navigation previews.
+  const previewIndex =
+    ui.historyMode && arrowNav ? ui.historySelectedIndex : null;
+  // A preview replays its moves; rebuild it only when the game or the
+  // selected entry changes, so other renders keep the same board.
+  const board = useMemo(
+    () => getDisplayedBoard(gameState, previewIndex),
+    [gameState, previewIndex],
+  );
+  const ultimateCells = useMemo(
+    () => getUltimateCells(gameState, board),
+    [gameState, board],
+  );
+
+  return (
+    <Board
+      board={board}
+      columns={gameState.variant.columns}
+      smallBoards={gameState.variant.smallBoards}
+      selectedCell={getSelectedCell(gameState, ui.selectedCell)}
+      winningLines={getWinningLines(gameState, board)}
+      highlightSelection={!ui.historyMode}
+      lastAIMove={getLastAIMove(gameState, board)}
+      vanishing={getVanishing(gameState, board)}
+      ultimateCells={ultimateCells}
+      dimColor={ui.historyMode || isAIThinking}
+    />
+  );
+};
+
 export const Game = ({
   gameState,
   ui,
@@ -56,16 +100,8 @@ export const Game = ({
   boardNotice = null,
 }: GameProps) => {
   const arrowNav = useSettingsArrowNav();
-  // Typed input selects an entry directly, so only arrow navigation previews.
-  const previewIndex =
-    ui.historyMode && arrowNav ? ui.historySelectedIndex : null;
-  // A preview replays its moves; rebuild it only when the game or the
-  // selected entry changes, so other renders keep the same board.
-  const board = useMemo(
-    () => getDisplayedBoard(gameState, previewIndex),
-    [gameState, previewIndex],
-  );
   const isAIThinking = useAIThinkingIndicator(gameState);
+  const promptedPlayer = getPromptedPlayer(gameState, isAIThinking);
   // The board, or the notice that replaces it; the views after a ranked
   // game take its place otherwise.
   const showsBoard = afterGameView === null || afterGameView === "board";
@@ -82,9 +118,10 @@ export const Game = ({
       <Container justifyContent="center" marginTop={1} paddingBottom={0}>
         {afterGameView === null ? (
           <PlayerPrompt
-            player={getPromptedPlayer(gameState, isAIThinking)}
+            player={promptedPlayer}
             roles={gameState}
             isAIThinking={isAIThinking}
+            place={getPromptedBoardLabel(gameState, promptedPlayer)}
             clock={
               <CurrentTurnClock
                 game={gameState}
@@ -97,15 +134,11 @@ export const Game = ({
           <AfterGameTabs view={afterGameView} showNumbers={!arrowNav} />
         )}
         {showsBoard && boardNotice === null ? (
-          <Board
-            board={board}
-            columns={gameState.variant.columns}
-            selectedCell={getSelectedCell(gameState, ui.selectedCell)}
-            winningLines={getWinningLines(gameState, board)}
-            highlightSelection={!ui.historyMode}
-            lastAIMove={getLastAIMove(gameState, board)}
-            vanishing={getVanishing(gameState, board)}
-            dimColor={ui.historyMode || isAIThinking}
+          <GameBoard
+            gameState={gameState}
+            ui={ui}
+            arrowNav={arrowNav}
+            isAIThinking={isAIThinking}
           />
         ) : (
           <Box

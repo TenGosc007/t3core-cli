@@ -105,8 +105,8 @@ describe("CLI_DIFFICULTIES", () => {
 });
 
 describe("CLI_VARIANTS", () => {
-  // The game screen cannot show its small boards yet.
-  const NOT_OFFERED: readonly VariantId[] = ["ultimate-9x9"];
+  // Name a new t3core variant here to leave it out on purpose.
+  const NOT_OFFERED: readonly VariantId[] = [];
 
   it("lists every t3core variant in its order, except those left out", () => {
     const listed = TicTacToe.getVariants({ mode: "singleplayer" }).map(
@@ -642,6 +642,45 @@ describe("getRankedAI", () => {
       expect(custom?.mistakeRate).toBeGreaterThan(0);
     },
   );
+});
+
+describe("small boards", () => {
+  const ULTIMATE: GameConfig = { mode: "pvp", variant: "ultimate-9x9" };
+  // O wins the center board on its top row; X's last move points back to it.
+  const CENTER_WON = [30, 10, 31, 13, 32, 16];
+
+  it("names the board to play in and refuses the others", async () => {
+    const engine = await createStartedEngine(ULTIMATE);
+    expect(engine.getSnapshot().ultimate?.activeBoard).toBeNull();
+    expect(engine.getSnapshot().legalMoves).toHaveLength(81);
+
+    await playMoves(engine, [30]);
+    expect(engine.getSnapshot().ultimate?.activeBoard).toBe(0);
+    expect(engine.getSnapshot().legalMoves).toEqual([0, 1, 2, 9, 10, 11, 18, 19, 20]);
+    expect(await engine.playMove(80)).toEqual({ status: "rejected", reason: "illegal_move" });
+  });
+
+  it("closes a won board and then allows any open one", async () => {
+    const engine = await createStartedEngine(ULTIMATE);
+    await playMoves(engine, CENTER_WON);
+    const { ultimate, legalMoves } = engine.getSnapshot();
+    expect(ultimate?.activeBoard).toBeNull();
+    expect(ultimate?.boards[4]).toBe("O");
+    expect(legalMoves).not.toContain(39);
+    expect(await engine.playMove(39)).toEqual({ status: "rejected", reason: "illegal_move" });
+
+    expect(engine.undoTo(4).status).toBe("success");
+    expect(engine.getSnapshot().ultimate).toMatchObject({ activeBoard: 4 });
+    expect(engine.getSnapshot().ultimate?.boards[4]).toBeNull();
+  });
+
+  it("plays a whole AI vs AI game", async () => {
+    const engine = createGameEngine({ ...AI_VS_AI, variant: "ultimate-9x9" }, { moveDelayMs: 0 });
+    engines.push(engine);
+    await engine.start();
+    await vi.waitFor(() => expect(engine.getSnapshot().phase).toBe("finished"));
+    expect(engine.getSnapshot().legalMoves).toEqual([]);
+  });
 });
 
 describe("vanishing symbols", () => {

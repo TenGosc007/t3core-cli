@@ -193,6 +193,8 @@ const toGameSnapshot = (
   variant: session.variant,
   board: session.board,
   vanishing: session.vanishing,
+  ultimate: session.ultimate,
+  legalMoves: session.legalMoves,
   currentPlayer: session.currentPlayer,
   gameStatus: session.gameStatus,
   humanSymbol: session.humanSymbol,

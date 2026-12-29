@@ -113,3 +113,36 @@ describe("Board renders on 15x15", () => {
     ).toBe(COLUMNS * COLUMNS);
   });
 });
+
+describe("Board renders on 9x9 Ultimate", () => {
+  /** Overlay with one small board, given by its first cell, to play in. */
+  const activeAt = (first: number) => {
+    const cells = [0, 1, 2, 9, 10, 11, 18, 19, 20].map((offset) => first + offset);
+    return Array.from({ length: 81 }, (_, index) => ({
+      isPlayable: cells.includes(index),
+      isDrawn: false,
+      wonBy: null,
+    }));
+  };
+
+  it("re-renders only the small boards the next move leaves and enters", async () => {
+    const board = Array.from({ length: 81 }, (_, index) => index + 1);
+    const props = {
+      board,
+      columns: 9,
+      selectedCell: -1,
+      smallBoards: { rows: 3, columns: 3 },
+    };
+    let view: ReturnType<typeof renderBoard> | undefined;
+    await countCellRenders(() => {
+      view = renderBoard({ ...props, ultimateCells: activeAt(0) });
+    });
+
+    expect(
+      await countCellRenders(() =>
+        view?.rerender({ ...props, ultimateCells: activeAt(60) }),
+      ),
+    ).toBe(18);
+    view?.unmount();
+  });
+});

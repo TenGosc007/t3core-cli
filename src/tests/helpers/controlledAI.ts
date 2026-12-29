@@ -95,8 +95,8 @@ export const controlledAI = {
   respond: () => {
     for (const request of [...pending]) {
       pending.delete(request);
-      const { board, aiSymbol, rules } = request.input;
-      const [move] = rules.getLegalMoves(board, aiSymbol);
+      const { board, aiSymbol, lastMove, rules } = request.input;
+      const [move] = rules.getLegalMoves(board, aiSymbol, lastMove);
       if (move !== undefined) request.resolve(move);
     }
   },
