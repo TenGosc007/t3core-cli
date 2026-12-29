@@ -124,6 +124,32 @@ verification. It drafts text only and does not open a PR.
 Edit workflow instructions in `.agents/skills`; the `.claude/skills` entries
 delegate to those same files.
 
+## Where changes go
+
+`main` always holds code that can be released as a minor or patch version of
+the current major. The changes of a major version reach it only with the
+finished major release.
+
+| Change | Branch from | Pull request to |
+| --- | --- | --- |
+| Compatible fix, documentation or maintenance | `main` | `main` |
+| Any change planned for the next major version, breaking or not | `release/<VERSION>`, for example `release/4.0.0` | `release/<VERSION>` |
+| The finished major release | — | `release/<VERSION>` to `main` |
+
+- Create the release branch from an up-to-date `main` before the first change
+  for the major version. A change is breaking when the
+  [CLI contract checklist](#cli-contract-and-compatibility) asks for the
+  required steps; mark it with `!` or a `BREAKING CHANGE:` footer.
+- A fix that both versions need goes to `main` first. Bring it to the release
+  branch by [merging `main` into it](.github/PUBLISHING.md#prepare-a-major-version)
+  locally: pull requests are squashed, which would make later merges repeat
+  the same conflicts.
+- Never merge a pull request marked as breaking into `main`, except the
+  release pull request itself.
+
+[Publishing to npm](.github/PUBLISHING.md#prepare-a-major-version) describes
+how the release is made from that branch.
+
 ## Local Git checks and commit messages
 
 [`lefthook.yml`](lefthook.yml) configures two local hooks:
@@ -339,7 +365,8 @@ keyboard controls, saved settings and supported Node.js versions:
    default or key, settings that a new version cannot read, or a higher
    `engines.node`, describe who is affected, the previous and replacement
    usage, and the required steps.
-5. Use Conventional Commits for changes that reach `main`. Mark incompatible
+5. Use Conventional Commits for changes that reach `main` or the branch of a
+   major version. Mark incompatible
    changes with `!` or a `BREAKING CHANGE:` footer and describe the required
    migration. The release tooling generates [CHANGELOG.md](CHANGELOG.md)
    from commit messages; release preparation sets the version. See

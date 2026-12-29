@@ -43,7 +43,9 @@ Use Node.js from [`.nvmrc`](../.nvmrc) and the Yarn version pinned in
 [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 Releases are prepared on a `release/*` branch and reach `main` through a
-pull request. Merge the changes to be released into `main` before starting.
+pull request. A major version collects its changes on that branch from the
+start; see [Prepare a major version](#prepare-a-major-version). For a minor or
+patch release, merge the changes to be released into `main` before starting.
 Then create the release branch from an up-to-date `main` and install the
 locked dependencies:
 
@@ -61,6 +63,36 @@ Releases require a branch matching `release/*`, a clean working tree, and
 commits since the latest release tag. release-it pushes the release commit
 and tag to that branch and sets its upstream; it does not create the branch
 and does not push to `main`.
+
+### Prepare a major version
+
+The changes of a major version must not reach `main` before its release, so
+`main` can still ship fixes for the current version:
+
+1. Create `release/<VERSION>`, for example `release/4.0.0`, from an up-to-date
+   `main` and push it before the first change for the new version.
+2. Branch every change for the new version from it, and open the pull requests
+   against it. Squash merge them, keeping Conventional Commit titles: the
+   changelog is generated from these commits.
+3. Compatible fixes continue to go to `main`, and are released from there on
+   their own branch, such as `release/v3.2.2`. Bring them to the major
+   branch regularly, and once more before the release. Merge commits are
+   disabled for pull requests here, so merge locally and push the merge commit:
+
+   ```bash
+   git switch release/4.0.0
+   git pull --ff-only
+   git fetch origin
+   git merge origin/main
+   git push
+   ```
+
+4. Run the [release](#create-a-stable-release) on that branch. Its pull request
+   to `main` is the only one that brings the major version's changes there.
+
+If a patch was released from `main` in the meantime, its tag is the latest one,
+and the changelog lists what the major branch adds to it. Check the notes with
+`yarn release:preview major` before the release.
 
 ### GitHub release authentication
 
@@ -148,7 +180,7 @@ yarn release 2.1.0 --git.tagMatch=v2.0.1
 
 Then finish the release on GitHub:
 
-1. Open a pull request from `release/v<VERSION>` to `main` with the title
+1. Open a pull request from the release branch to `main` with the title
    `chore: release v<VERSION>`.
 2. Squash merge it, keeping the title. The tag keeps the release commit, and
    `git.getLatestTagFromAllRefs` finds it for the next release.
@@ -169,8 +201,8 @@ The plugin uses the `conventionalcommits` preset. Typical messages are:
 | `feat!: rename the screen flag` | Major |
 | A commit with a `BREAKING CHANGE:` footer | Major |
 
-Use these messages for the commits that reach `main`, including squash-merge
-titles. Review the recommendation: older repository history contains
+Use these messages for the commits that reach `main` or the branch of a major
+version, including squash-merge titles. Review the recommendation: older repository history contains
 non-Conventional Commit messages, so an explicit increment may be needed.
 Local `commit-msg` hooks enforce the conventional preset through commitlint;
 CI checks PR titles for squash merges. See
@@ -245,7 +277,8 @@ it does not move npm dist-tags.
   be changed. If `gitHead` is set and the message stays, check that the
   tagged commit is still on GitHub (`gh api repos/TenGosc007/t3core-cli/commits/<sha>`).
 - **Local release stops on Git checks:** merge the implementation first,
-  create a `release/*` branch from an up-to-date `main`, and commit any
+  create a `release/*` branch from an up-to-date `main` (a major version
+  already has its branch), and commit any
   intended local changes before starting the release.
 - **Push rejected:** the release flow pushes its version/changelog commit
   and tag before creating the draft GitHub Release. Resolve the push
