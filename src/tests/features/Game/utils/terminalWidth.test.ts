@@ -15,7 +15,7 @@ import {
 const GOMOKU = { rows: 15, columns: 15 };
 
 describe("getBoardWidth", () => {
-  it.each([3, 5, 7, 15])("matches the rendered %i×%i board", (size) => {
+  it.each([3, 5, 7, 9, 15])("matches the rendered %i×%i board", (size) => {
     const board = Array.from({ length: size * size }, (_, index) => index + 1);
     const [firstLine = ""] = renderToString(
       createElement(Board, { board, columns: size, selectedCell: -1 }),
@@ -30,6 +30,21 @@ describe("getRequiredColumns", () => {
   it("needs 97 columns for 15×15 and fits the others in 80", () => {
     const required = CLI_VARIANTS.map((variant) => getRequiredColumns(getVariantDescriptor(variant)));
     expect(required).toEqual([19, 32, 42, 97, 19, 32, 42]);
+  });
+});
+
+describe("a 9×9 board", () => {
+  const board = { rows: 9, columns: 9 };
+
+  it("is refused in a terminal narrower than 52 columns, like 15×15 below 97", () => {
+    expect(getRequiredColumns(board)).toBe(52);
+    expect(getBoardTooWideMessage(board, 50)).toBe(
+      "Terminal too narrow for 9×9: needs 52 columns, has 50. Widen the window or choose a smaller board.",
+    );
+    expect(getTooNarrowLines(board, { reason: "start", columns: 50 })).toEqual([
+      "The game cannot start: the terminal is too narrow for 9×9.",
+      "It needs 52 columns; it has 50.",
+    ]);
   });
 });
 

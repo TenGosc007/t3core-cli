@@ -119,6 +119,7 @@ whole line.
 - On a [vanishing board](#vanishing-boards), the symbol each player loses next is shown in parentheses.
 - Press `h` to show or hide move history after at least one move; with typed input, type `h` and press `Enter` during the game, or press `h` alone once it has ended; to close history again, type `h` and press `Enter` (only when Show Game History is enabled, and never in a ranked game). In AI vs AI, history opens once the game has ended, and continuing from an earlier position lets the AI players play on from there.
 - History opens on the current position. Use `↑`/`↓` (or type the entry number) to preview earlier positions, and `Enter` to continue the game from the selected one. `0` is the first listed position.
+- History shows up to seven positions at a time and scrolls with the selection; `↑ 12 more` and `↓ 3 more` count the hidden ones. With typed input these lines also give their numbers, such as `↑ 13 more (0-12)`, and you can enter any of them.
 - Rolling back removes the later moves. Against the AI, only positions where it is your turn are listed, and returning to one also removes the AI's reply.
 - Press `i` to show or hide game info: the rules of the current board and, in a game with the AI, the engine it plays with, such as `AI engine: alpha-beta search`. With typed input, type `i` and press `Enter` during the game, or press `i` alone once it has ended, unless move history is open.
 - Press `q` or `Esc` to return to the previous setup screen. A running ranked game asks first; see [Ranked games](#ranked-games).
