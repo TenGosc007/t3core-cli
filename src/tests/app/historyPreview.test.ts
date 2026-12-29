@@ -39,4 +39,34 @@ describe("history preview", () => {
     await app.press(KEYS.down, KEYS.down);
     expect(middleRow()).toContain("│4│O│[X]│");
   });
+
+  it("scrolls a long history and keeps its height", async () => {
+    // A 5×5 PvP game: 9 moves from the center down, without four in a row.
+    app = renderApp("/game-mode", { showHistory: true });
+    await app.press(KEYS.enter, KEYS.down, KEYS.enter);
+    await app.showing("5×5");
+    // The first Enter starts the game, the second one takes the center.
+    await app.press(KEYS.enter, KEYS.enter);
+    for (const key of [KEYS.right, KEYS.right, KEYS.down, KEYS.right, KEYS.right]) {
+      await app.press(key, KEYS.enter);
+    }
+    for (const key of [KEYS.down, KEYS.right, KEYS.right]) {
+      await app.press(key, KEYS.enter);
+    }
+    await app.press("h");
+    await app.showing("❯ Move 9 (current)");
+    expect(app.frame()).toContain("↑ 3 more");
+    expect(app.frame()).not.toContain("Move 2");
+    const height = app.frame().split("\n").length;
+
+    await app.press(...Array.from({ length: 9 }, () => KEYS.up));
+    await app.showing("❯ Start");
+    expect(app.frame()).toContain("↓ 3 more");
+    expect(app.frame()).not.toContain("Move 7");
+    expect(app.frame().split("\n")).toHaveLength(height);
+
+    // From the first entry, up wraps around to the current position.
+    await app.press(KEYS.up);
+    await app.showing("❯ Move 9 (current)");
+  });
 });
