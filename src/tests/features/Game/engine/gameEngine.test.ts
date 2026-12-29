@@ -1,4 +1,8 @@
-import type { GameConfig, GameEngine } from "@/features/Game/engine/gameEngine";
+import type {
+  GameConfig,
+  GameEngine,
+  VariantId,
+} from "@/features/Game/engine/gameEngine";
 
 import { TicTacToe } from "t3core";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -101,11 +105,22 @@ describe("CLI_DIFFICULTIES", () => {
 });
 
 describe("CLI_VARIANTS", () => {
-  it("lists every t3core variant in its order", () => {
+  // The game screen cannot show their extra state yet.
+  const NOT_OFFERED: readonly VariantId[] = [
+    "ultimate-9x9",
+    "vanishing-3x3",
+    "vanishing-5x5",
+    "vanishing-7x7",
+  ];
+
+  it("lists every t3core variant in its order, except those left out", () => {
     const listed = TicTacToe.getVariants({ mode: "singleplayer" }).map(
       (variant) => variant.id,
     );
-    expect(CLI_VARIANTS).toEqual(listed);
+    expect(listed).toEqual(expect.arrayContaining([...NOT_OFFERED]));
+    expect(CLI_VARIANTS).toEqual(
+      listed.filter((id) => !NOT_OFFERED.includes(id)),
+    );
   });
 
   it("preselects the t3core default variant", () => {

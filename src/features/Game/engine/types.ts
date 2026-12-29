@@ -58,8 +58,9 @@ export type CliDifficulty = (typeof CLI_DIFFICULTIES)[number];
 export const DEFAULT_DIFFICULTY: CliDifficulty = "normal";
 
 /**
- * Boards offered by the CLI, in the t3core order; a test keeps the list in
- * sync with `TicTacToe.getVariants()`.
+ * Boards offered by the CLI, in the t3core order: a subset of the t3core
+ * variants. A test names the ones left out, so a new variant fails it until
+ * the CLI offers it or leaves it out on purpose.
  */
 export const CLI_VARIANTS = [
   "classic-3x3",

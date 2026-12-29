@@ -40,4 +40,17 @@ describe("getGameInfoText", () => {
     expect(text).toContain("15x15 grid");
     expect(text).toContain("5 in a row");
   });
+
+  it("describes a draw by repetition", () => {
+    const text = getGameInfoText({
+      rows: 3,
+      columns: 3,
+      winLength: 3,
+      drawRule: "repetition",
+    });
+
+    expect(text).toContain(
+      "in a draw when the same position occurs for the third time",
+    );
+  });
 });

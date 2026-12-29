@@ -108,7 +108,9 @@ t3core `TicTacToe` session and exposes `GameEngine`: `subscribe`,
   game.
 - **Boards.** Every `GameConfig` names a t3core variant: `classic-3x3`,
   `four-in-row-5x5`, `five-in-row-7x7` or `gomoku-15x15`, listed in
-  `CLI_VARIANTS`, which a test keeps in sync with `TicTacToe.getVariants()`.
+  `CLI_VARIANTS`. A test compares the list with `TicTacToe.getVariants()` and
+  names the t3core variants the CLI leaves out: `ultimate-9x9` and the
+  `vanishing-*` boards, whose extra state the game screen does not show yet.
   The snapshot carries the variant descriptor, so the board, the cursor, field
   input and game info take their size, line length and draw rule from it
   instead of assuming 3×3.

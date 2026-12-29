@@ -4,6 +4,7 @@ const DRAW_TEXT: Record<VariantDescriptor["drawRule"], string> = {
   "full-board": "when all squares are filled",
   "no-winnable-line":
     "as soon as neither player can complete a line, even with squares left",
+  repetition: "when the same position occurs for the third time",
 };
 
 /** Rules of the game on the board of `variant`. */
