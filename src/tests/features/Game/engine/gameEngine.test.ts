@@ -105,13 +105,8 @@ describe("CLI_DIFFICULTIES", () => {
 });
 
 describe("CLI_VARIANTS", () => {
-  // The game screen cannot show their extra state yet.
-  const NOT_OFFERED: readonly VariantId[] = [
-    "ultimate-9x9",
-    "vanishing-3x3",
-    "vanishing-5x5",
-    "vanishing-7x7",
-  ];
+  // The game screen cannot show its small boards yet.
+  const NOT_OFFERED: readonly VariantId[] = ["ultimate-9x9"];
 
   it("lists every t3core variant in its order, except those left out", () => {
     const listed = TicTacToe.getVariants({ mode: "singleplayer" }).map(
@@ -645,6 +640,69 @@ describe("getRankedAI", () => {
       expect(custom?.maxDepth).toBeGreaterThanOrEqual(limits?.maxDepth?.min ?? Infinity);
       expect(custom?.maxDepth).toBeLessThanOrEqual(limits?.maxDepth?.max ?? -Infinity);
       expect(custom?.mistakeRate).toBeGreaterThan(0);
+    },
+  );
+});
+
+describe("vanishing symbols", () => {
+  const VANISHING: GameConfig = { mode: "pvp", variant: "vanishing-3x3" };
+  // O keeps 1, 2 and 6; X keeps 4, 5 and 3 (1-based), with O to move.
+  const FULL_HANDS = [0, 3, 1, 4, 5, 2];
+
+  it("names each player's next symbol to vanish and removes it", async () => {
+    const engine = await createStartedEngine(VANISHING);
+    expect(engine.getSnapshot().vanishing).toEqual({ O: null, X: null });
+
+    await playMoves(engine, FULL_HANDS);
+    expect(engine.getSnapshot().vanishing).toEqual({ O: 0, X: 3 });
+
+    await playMoves(engine, [6]);
+    const { board, vanishing, movesCount } = engine.getSnapshot();
+    expect(board[0]).toBe(1);
+    expect(vanishing).toEqual({ O: 1, X: 3 });
+    expect(movesCount).toBe(7);
+  });
+
+  it("refuses the field of the player's own vanishing symbol", async () => {
+    const engine = await createStartedEngine(VANISHING);
+    await playMoves(engine, FULL_HANDS);
+    expect(await engine.playMove(0)).toEqual({
+      status: "rejected",
+      reason: "already_selected",
+    });
+  });
+
+  it("previews and restores a position with a symbol that has vanished", async () => {
+    const engine = await createStartedEngine(VANISHING);
+    await playMoves(engine, FULL_HANDS);
+    const before = engine.getSnapshot().board;
+    await playMoves(engine, [6]);
+
+    expect(getHistoryBoard(engine.getSnapshot(), 6)).toEqual(before);
+    expect(engine.undoTo(6).status).toBe("success");
+    expect(engine.getSnapshot().board).toEqual(before);
+    expect(engine.getSnapshot().vanishing).toEqual({ O: 0, X: 3 });
+  });
+
+  it("ends in a draw when a position occurs for the third time", async () => {
+    const engine = await createStartedEngine(VANISHING);
+    const cycle = [0, 3, 7, 6, 5, 2, 1, 8];
+    await playMoves(engine, [...cycle, ...cycle, ...cycle.slice(0, 6)]);
+    const { phase, gameStatus, vanishing } = engine.getSnapshot();
+    expect(phase).toBe("finished");
+    expect(gameStatus.status).toBe("draw");
+    expect(vanishing).toEqual({ O: null, X: null });
+  });
+
+  it.each(["vanishing-3x3", "vanishing-5x5", "vanishing-7x7"] as const)(
+    "plays a whole AI vs AI game on %s",
+    async (variant) => {
+      const engine = createGameEngine({ ...AI_VS_AI, variant }, { moveDelayMs: 0 });
+      engines.push(engine);
+      await engine.start();
+      await vi.waitFor(() =>
+        expect(engine.getSnapshot().phase).toBe("finished"),
+      );
     },
   );
 });

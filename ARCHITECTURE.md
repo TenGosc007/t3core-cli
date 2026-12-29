@@ -107,13 +107,18 @@ t3core `TicTacToe` session and exposes `GameEngine`: `subscribe`,
   refuses `stop()` with `disabled`; leaving the screen still disposes the
   game.
 - **Boards.** Every `GameConfig` names a t3core variant: `classic-3x3`,
-  `four-in-row-5x5`, `five-in-row-7x7` or `gomoku-15x15`, listed in
-  `CLI_VARIANTS`. A test compares the list with `TicTacToe.getVariants()` and
-  names the t3core variants the CLI leaves out: `ultimate-9x9` and the
-  `vanishing-*` boards, whose extra state the game screen does not show yet.
+  `four-in-row-5x5`, `five-in-row-7x7`, `gomoku-15x15` or one of the
+  `vanishing-*` boards, listed in `CLI_VARIANTS`. A test compares the list with `TicTacToe.getVariants()` and
+  names the t3core variants the CLI leaves out: `ultimate-9x9`, whose small
+  boards the game screen does not show yet.
   The snapshot carries the variant descriptor, so the board, the cursor, field
   input and game info take their size, line length and draw rule from it
   instead of assuming 3×3.
+- **Vanishing symbols.** On the `vanishing-*` boards a move also removes the
+  player's oldest symbol, and `vanishing` names the cell each player loses
+  next. The board marks both, but not in a history preview, because the
+  snapshot describes only the current position. Count moves with
+  `movesCount`, never by the symbols on the board.
 - **AI engines.** The snapshot passes on t3core's `players`, the same object
   for the whole game. Game info names each AI player's engine with
   [`getAIEngineText`](src/features/Game/components/GameInfo/getAIEngineText.ts),

@@ -192,6 +192,7 @@ const toGameSnapshot = (
   timed: session.timing !== null,
   variant: session.variant,
   board: session.board,
+  vanishing: session.vanishing,
   currentPlayer: session.currentPlayer,
   gameStatus: session.gameStatus,
   humanSymbol: session.humanSymbol,

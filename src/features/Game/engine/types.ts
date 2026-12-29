@@ -7,6 +7,7 @@ import type {
   GameStatus,
   PlayerSymbol,
   SessionPhase,
+  VanishingState,
   VariantDescriptor,
   VariantId,
 } from "t3core";
@@ -29,6 +30,7 @@ export type {
   StartResult,
   StopResult,
   UndoToResult,
+  VanishingState,
   VariantDescriptor,
   VariantId,
 } from "t3core";
@@ -67,6 +69,9 @@ export const CLI_VARIANTS = [
   "four-in-row-5x5",
   "five-in-row-7x7",
   "gomoku-15x15",
+  "vanishing-3x3",
+  "vanishing-5x5",
+  "vanishing-7x7",
 ] as const satisfies readonly VariantId[];
 
 export type CliVariant = (typeof CLI_VARIANTS)[number];
@@ -183,6 +188,12 @@ export type GameSnapshot = {
   readonly variant: VariantDescriptor;
   /** Row-major cells; `variant.columns` cells per row. */
   readonly board: BoardSnapshot;
+  /**
+   * On the vanishing boards, the cell of the symbol each player's next move
+   * removes; null for a player below the limit and once the game has ended.
+   * Null on the other boards. The same object until the board changes.
+   */
+  readonly vanishing: VanishingState | null;
   readonly currentPlayer: PlayerSymbol;
   readonly gameStatus: GameStatus;
   /** Symbol controlled by the user in AI mode, otherwise null. */
