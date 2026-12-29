@@ -38,6 +38,8 @@ After **🎮 Casual**, choose the game mode:
 
 After the game mode, choose the board:
 
+![Board screen with the eight casual boards](img/board.png)
+
 | Board | Fields | To win | Draw |
 | --- | --- | --- | --- |
 | **3×3** (preselected) | `1`–`9` | Three in a row | When every field is taken |
@@ -91,6 +93,8 @@ Three in a row wins a small board; three small boards in a row win the game.
 - A history preview shows the symbols as they were played and the number of
   every empty field, without the small board to play in.
 
+![A 9×9 Ultimate game: O has won the top right small board, X the center one, and O plays next in the bottom right one](img/ultimate.png)
+
 Ultimate is for casual games; [Ranked](#ranked-games) does not offer it.
 
 ### Vanishing boards
@@ -109,6 +113,8 @@ On these boards a player keeps only the latest symbols: 3 on 3×3, 5 on 5×5 and
   same player to move.
 - On 3×3 the player who starts can force a win by opening in the middle of an
   edge, so take turns at starting.
+
+![A 3×3 Vanishing game with the next symbol of each player to vanish in parentheses](img/vanishing.png)
 
 These boards are for casual games; [Ranked](#ranked-games) does not offer them.
 

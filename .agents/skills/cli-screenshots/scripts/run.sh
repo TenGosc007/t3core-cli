@@ -8,8 +8,8 @@
 #   --docs         copy the docs scenes to docs/img/ under their file names
 #   --no-build     use the current dist/ instead of running `yarn build`
 #   scene          menu game-type game-mode who-starts game history
-#                  ranked-summary ranked-records records settings promo;
-#                  default: the docs scenes
+#                  ranked-summary ranked-records records settings board
+#                  ultimate vanishing promo; default: the docs scenes
 #
 # PNG, HTML and JSON files are written to .cache/screenshots/. See
 # ../SKILL.md for requirements and how to add a scene.
@@ -24,7 +24,8 @@ OUT="$ROOT/.cache/screenshots"
 # scenes are used in the docs.
 DOCS_FILES="menu:menuv2 game-type:game-type game-mode:game-mode who-starts:who-starts \
 game:gamev2 history:history ranked-summary:ranked-summary ranked-records:ranked-records \
-records:records settings:settings promo:promo"
+records:records settings:settings board:board ultimate:ultimate vanishing:vanishing \
+promo:promo"
 
 APP_VERSION="" COPY_DOCS=0 BUILD=1 SCENES=()
 while (($#)); do
