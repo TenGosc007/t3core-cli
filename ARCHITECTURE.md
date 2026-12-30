@@ -369,6 +369,11 @@ leaves React's development build out of the bundle. Only Ink's optional
 when `DEV=true` and that package resolves, which it never does for the
 installed command, so the build replaces the module, and the browser window
 polyfill it imports, with an empty one.
+Another build plugin, [`trim-mqtt.mjs`](scripts/trim-mqtt.mjs), leaves the
+unused parts of `mqtt` out of the bundle: its own WebSocket and stream
+packages, which Node.js replaces, SOCKS proxies and mini program connections.
+[Its test](scripts/trim-mqtt.test.mjs) connects the bundled transport to a
+local broker, because the other tests load the complete `mqtt`.
 A build plugin, [`third-party-licenses.mjs`](scripts/third-party-licenses.mjs),
 writes the license notices of the bundled packages to
 `dist/THIRD_PARTY_LICENSES.txt`. The package publishes `dist/*.js` and that

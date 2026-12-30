@@ -12,7 +12,14 @@ const RECONNECT_MS = 2000;
 /** How long leaving may take, so a dead connection does not hold the player. */
 const CLOSE_TIMEOUT_MS = 2000;
 
-const getClientOptions = (topic: string, will: Uint8Array): IClientOptions => ({
+const getClientOptions = (
+  brokerUrl: string,
+  topic: string,
+  will: Uint8Array,
+): IClientOptions => ({
+  // The build leaves out the ws package; see scripts/trim-mqtt.mjs. The option
+  // replaces every other protocol too, so it is set only for WebSockets.
+  forceNativeWebSocket: /^wss?:/.test(brokerUrl),
   // Random and unrelated to the room, because brokers log it.
   clientId: randomBytes(10).toString("hex"),
   clean: true,
@@ -63,7 +70,7 @@ export const createMqttTransport =
       // Loaded only for online games, so it does not slow down the start.
       const { default: mqtt } = await import("mqtt");
       if (closing !== null) return;
-      const opened = mqtt.connect(brokerUrl, getClientOptions(sendTopic, will));
+      const opened = mqtt.connect(brokerUrl, getClientOptions(brokerUrl, sendTopic, will));
       client = opened;
       opened.on("connect", () => {
         opened.subscribe(receiveTopic, { qos: QOS }, (error) => {

@@ -90,6 +90,7 @@
     "typescript-eslint": "^8.65.0",
     "vite-tsconfig-paths": "^6.1.1",
     "vitest": "^4.1.12",
+    "ws": "^8.18.3",
     "zod": "^4.4.3",
     "zustand": "^5.0.14"
   }
