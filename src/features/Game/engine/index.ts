@@ -1,2 +1,4 @@
 export * from "./gameEngine";
-export * from "./judgeMoves";
+export { judgeMoves } from "./judgeMoves";
+export * from "./onlineEngine";
+export type * from "./onlineLink";

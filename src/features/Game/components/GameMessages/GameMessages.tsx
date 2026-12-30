@@ -17,6 +17,8 @@ type Props = {
   roles: PlayerRoles;
   engineError: EngineError | null;
   inputError: string | null;
+  /** What stops a running game, such as a lost connection. */
+  notice?: string | null;
   history: readonly HistoryEntry[];
   isInHistoryMode: boolean;
   historySelectedIndex: number;
@@ -27,6 +29,7 @@ export const GameMessages = ({
   roles,
   engineError,
   inputError,
+  notice = null,
   history,
   isInHistoryMode,
   historySelectedIndex,
@@ -43,6 +46,7 @@ export const GameMessages = ({
       );
     if (!isRunning)
       return <GameStatus gameStatus={gameStatus} roles={roles} />;
+    if (notice) return <Text color="yellow">{notice}</Text>;
     if (error) return <InputError error={error} />;
 
     return <Text dimColor>...</Text>;

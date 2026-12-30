@@ -5,7 +5,10 @@ import type { UIState } from "@/features/Game/reducers/gameReducer";
 import { useCallback, useState } from "react";
 
 import { TerminalTooNarrow } from "@/features/Game/components/TerminalTooNarrow";
-import { getVariantDescriptor } from "@/features/Game/engine/gameEngine";
+import {
+  createGameEngine,
+  getVariantDescriptor,
+} from "@/features/Game/engine/gameEngine";
 import { useAfterGameViewInput } from "@/features/Game/hooks/useAfterGameViewInput";
 import { useArrowNavInput } from "@/features/Game/hooks/useArrowNavInput";
 import { useForfeitConfirm } from "@/features/Game/hooks/useForfeitConfirm";
@@ -126,7 +129,10 @@ const useGameScreen = () => {
   // stays until the screen is left.
   const [size] = useState(() => getVariantDescriptor(config.variant));
   const { tooNarrow, setTooNarrow } = useInitialTerminalFit(size);
-  const engine = useGameEngine(config, tooNarrow === null);
+  const engine = useGameEngine(
+    () => createGameEngine(config),
+    tooNarrow === null,
+  );
   const showHistory = useSettingsShowHistory();
   const arrowNav = useSettingsArrowNav();
   const { gameState, ui, commands, makeInteraction, submitInput } =

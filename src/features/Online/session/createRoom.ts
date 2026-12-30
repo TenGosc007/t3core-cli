@@ -3,13 +3,13 @@ import type { GameContext, Judge } from "./gameState";
 import type { Match } from "./match";
 import type {
   CloseReason,
-  PlayResult,
   Room,
   RoomGame,
   RoomSnapshot,
   RoomState,
   WaitingNotice,
 } from "./types";
+import type { OnlinePlayResult } from "@/features/Game/engine";
 import type { CliVariant, PlayerSymbol } from "@/features/Game/engine/types";
 import type {
   ConnectionState,
@@ -401,7 +401,7 @@ export const createRoom = (options: HostOptions | GuestOptions): Room => {
 
   // --- Commands ---
 
-  const getPlayError = (cell: number): PlayResult | null => {
+  const getPlayError = (cell: number): OnlinePlayResult | null => {
     if (phase.name !== "playing") return "no-game";
     const { isOver, context, state } = phase.match;
     if (isOver) return "game-over";

@@ -1,4 +1,5 @@
 import type { CliVariant } from "@/features/Game/engine/types";
+import type { ActiveRoom } from "@/features/Online/session/activeRoom";
 
 import { useStdout } from "ink";
 
@@ -16,25 +17,24 @@ import { ROUTES, getSetupStepTitle, useRouteState } from "@/navigation";
 import { useBrokerStore } from "@/services/network/useBrokerStore";
 import { terminalColumns } from "@/utils/terminalSize";
 
+import { OnlineGame } from "./OnlineGame";
 import { getSetupTrail } from "./setupTrail";
 
-export const Room = () => {
-  const config = useRouteState(ROUTES.room);
+type LobbyProps = {
+  /** Null until the room is open, on the first render. */
+  active: ActiveRoom | null;
+  variant: CliVariant | undefined;
+};
+
+/** The room before its first game. */
+const Lobby = ({ active, variant }: LobbyProps) => {
   const brokerUrl = useBrokerStore((state) => state.url);
-  const { stdout } = useStdout();
-
-  const canShowBoard = (variant: CliVariant) =>
-    (terminalColumns(stdout) ?? Number.POSITIVE_INFINITY) >=
-    getRequiredColumns(getVariantDescriptor(variant));
-  const active = useRoom({ config, judge: judgeMoves, canShowBoard });
-
   const isWaiting = active?.snapshot.room.phase === "waiting";
   const isCopyRequested = useCopyInvitation(
     isWaiting ? getInvitation(active.code, brokerUrl) : null,
   );
   useGoBack();
 
-  const variant = config.role === "host" ? config.variant : undefined;
   return (
     <>
       <Container>
@@ -54,5 +54,33 @@ export const Room = () => {
         hints={[...(isWaiting ? ["c Copy the command"] : []), "esc Leave"]}
       />
     </>
+  );
+};
+
+/** Keeps the room open while its lobby and its games take turns. */
+export const Room = () => {
+  const config = useRouteState(ROUTES.room);
+  const { stdout } = useStdout();
+
+  const canShowBoard = (variant: CliVariant) =>
+    (terminalColumns(stdout) ?? Number.POSITIVE_INFINITY) >=
+    getRequiredColumns(getVariantDescriptor(variant));
+  const active = useRoom({ config, judge: judgeMoves, canShowBoard });
+
+  const room = active?.snapshot.room;
+  if (active && room && "game" in room && room.game !== null) {
+    return (
+      <OnlineGame
+        room={active.room}
+        variant={room.game.variant}
+        closeReason={room.phase === "closed" ? room.reason : null}
+      />
+    );
+  }
+  return (
+    <Lobby
+      active={active}
+      variant={config.role === "host" ? config.variant : undefined}
+    />
   );
 };

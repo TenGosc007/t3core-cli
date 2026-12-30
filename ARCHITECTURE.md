@@ -46,7 +46,7 @@ flowchart LR
 | [`src/navigation`](src/navigation) | Route paths, typed navigation with route state, `--screen` resolution, game setup flow, validation of route state. | The only place that wraps the router's `useNavigate`; ESLint rejects importing it from `react-router` elsewhere. |
 | [`src/screens`](src/screens) | One component per route, plus pure helpers that combine several features: `setupTrail.ts` (setup labels) and `gameScreenState.ts` (the game screen's active key handlers and end footer). Composes features, footers and shared hooks. | Thin: no game rules, persistence or input parsing. |
 | [`src/features/<Feature>`](src/features) | `Menu`, `GameType`, `GameMode`, `BoardVariant`, `Difficulty`, `FirstPlayer`, `RankedLevel`, `Settings`, `Game` and `Records`: feature views, options, input and navigation hooks, and zod input schemas. The setup features hold options and navigation hooks (and, in `FirstPlayer`, `resolveHumanSymbol`); their screens render the shared `OptionScreen`. `RankedLevel` also holds the level labels and icons. `Records` scores a finished ranked game and renders its summary, the name prompt, the records table and the categories of the Records screen. | Features import each other only for shared types: the setup features, `Records` and `navigation` use the game config types and constants from `Game/engine`, `RankedLevel` and `Records` name the records tables with its `getRankedCategory`, `Records` takes the `AfterGameView` type from `Game/reducers`, and the settings service uses the `Settings` constants. Level labels stay in `RankedLevel`; the screens pass them to `Records`. |
-| [`src/features/Game/engine`](src/features/Game/engine) | Adapter over a t3core session and derived history entries. | The only module that imports `t3core`. |
+| [`src/features/Game/engine`](src/features/Game/engine) | Adapter over a t3core session, derived history entries, the game of an online room and the rules for a list of moves. | The only module that imports `t3core`. |
 | [`src/features/Online`](src/features/Online) | Views, hooks and texts of the online screens. [`activeRoom.ts`](src/features/Online/session/activeRoom.ts) holds the one open room outside the router and closes it when its screen is left. | Receives the rules and the terminal check from the screens. |
 | [`src/features/Online/protocol`](src/features/Online/protocol) | Room codes, the topic and keys derived from them, and the encrypted messages of an online game. | Pure functions without a connection, rendering or game rules: it checks the shape of a message, the session checks the moves. |
 | [`src/features/Online/session`](src/features/Online/session) | A private room: joining, keeping both players' games equal, resignation, absence and rematch. | No rendering. Receives the transport and the rules (`Judge`, provided by `judgeMoves` of the engine adapter) as options and does not import `t3core`. |
@@ -154,6 +154,41 @@ t3core `TicTacToe` session and exposes `GameEngine`: `subscribe`,
   screen memoizes it, so a long game does not rebuild every earlier board
   after each move.
 
+### Online games
+
+[`createOnlineEngine`](src/features/Game/engine/onlineEngine.ts) shows the
+game of a room through the same `GameEngine` contract. The room
+screen shows it with [`OnlineGame`](src/screens/OnlineGame.tsx) once the first game
+starts, and stays mounted, so the room outlives each game.
+
+- **The room decides, the session follows.** Moves go to the room, which
+  checks them and tells the opponent. A `remote` t3core session then shows the
+  result. When the moves, the ending or the game change, the adapter creates a
+  new session with all moves (`initialMoves`) instead of calling t3core's
+  `receiveMove`: the room can replace an ending, for example when a resignation
+  crosses the winning move, and a finished session cannot take one back.
+- **Link.** The adapter sees the room only as an
+  [`OnlineLink`](src/features/Game/engine/onlineLink.ts), which
+  [`createOnlineLink`](src/features/Online/session/onlineLink.ts) builds from a
+  `Room`. A link is not serializable, so it is an argument of its own and not
+  part of `GameConfig`, which is route state.
+- **Snapshot.** An online game is reported as `mode: "pvp"` with `online`: the
+  local symbol, the connection, the opponent's presence and the rematch. A
+  resignation and an absence are the `reason` in `gameStatus`. `canPlay` is
+  true only in the local player's turn and while the connection works. When
+  only `online` changes, the board, moves and history stay the same objects.
+- **Lifecycle.** `start()` begins to follow the room; an engine that never
+  starts holds no subscription. `restart()` asks for a rematch, which starts
+  once both players want it. `undoTo()` and `stop()` are refused, and
+  `dispose()` leaves the room open.
+- **Screen.** It uses the same view, view model and footer as local games, plus
+  the texts of [`gameTexts.ts`](src/features/Online/utils/gameTexts.ts) for the
+  connection and the rematch. A window too narrow for the board only hides it.
+  The regular reports of the players change nothing in the snapshot, so they
+  redraw nothing.
+- **Refusals.** t3core names why the rules refuse a move. The adapter adds
+  `not_connected` and `move_limit`, a game with as many moves as a message holds.
+
 ## Game screen
 
 ```mermaid
@@ -167,7 +202,7 @@ flowchart LR
 ```
 
 - [`useGameEngine`](src/features/Game/hooks/useGameEngine/useGameEngine.ts)
-  creates the engine once per mount.
+  keeps the engine that the screen creates, once per mount.
   [`createEngineLifecycle`](src/features/Game/hooks/useGameEngine/createEngineLifecycle.ts)
   starts it on mount. On unmount it stops the game and defers `dispose()` by
   one tick, so StrictMode's immediate remount resumes the same game.
@@ -256,8 +291,8 @@ active screen and these handlers:
 | --- | --- | --- |
 | [`TextInput`](src/components/TextInput/TextInput.tsx) in [`Footer`](src/components/Footer/Footer.tsx) | Arrow-key navigation is off, no exit, give-up or clear-records question is shown, and on the game screen the game is running or move history is open. | Typed text and `Enter`; zod schemas in each feature's `validation/`, or `createOptionInputSchema` on option screens, check submissions. |
 | Input hooks (`useMenuInput`, [`useOptionListInput`](src/hooks/useOptionListInput/useOptionListInput.ts), `useSettingsInput`, [`useArrowNavInput`](src/features/Game/hooks/useArrowNavInput/useArrowNavInput.ts)) | Arrow-key navigation is on. | Arrows and `Enter`; the game also uses `h` and `i`. |
-| [`useGoBack`](src/hooks/useGoBack/useGoBack.ts) | Screens that call it; on the game screen, except during a running ranked game and while a top-10 result waits for its name. Always in the narrow-terminal error, where every other game handler is inactive. | `q` and `Esc` navigate back. |
-| [`useForfeitConfirm`](src/features/Game/hooks/useForfeitConfirm/useForfeitConfirm.ts) | A running ranked game. | `q` and `Esc` ask to give up; `y`/`n` answer. While the question is open, `useArrowNavInput` is inactive and the footer shows the question instead of `TextInput`. |
+| [`useGoBack`](src/hooks/useGoBack/useGoBack.ts) | Screens that call it; on the game screen, except during a running ranked or online game and while a top-10 result waits for its name. Always in the narrow-terminal error, where every other game handler is inactive. | `q` and `Esc` navigate back. |
+| [`useForfeitConfirm`](src/features/Game/hooks/useForfeitConfirm/useForfeitConfirm.ts) | A running ranked or online game. Online, [`useEndGameQuestion`](src/features/Online/hooks/useEndGameQuestion.ts) holds the question and opens it by itself to offer the win over an opponent who has been away for long. | `q` and `Esc` ask to give up; `y`/`n` answer. While the question is open, `useArrowNavInput` is inactive and the footer shows the question instead of `TextInput`. |
 | [`useExitConfirm`](src/hooks/useExitConfirm/useExitConfirm.ts) (in `Footer`) | Every screen with a footer. | `q` on the home screen asks to quit; `y`/`n` answer. |
 | [`GameEndFooter`](src/features/Game/components/GameFooter/GameEndFooter.tsx) | The game has ended and history is closed, except while the name prompt is open. | `Enter` and space play again; after a ranked game through `usePlayAgainGate`. |
 | [`useGameEndKeys`](src/features/Game/hooks/useGameEndKeys/useGameEndKeys.ts) | Typed input, once the game has ended, while history, the name prompt and the narrow-terminal error are closed. With arrow keys `useArrowNavInput` reads the same keys. | `h` and `i` as single keys, because `GameEndFooter` replaces the footer's text input. |
