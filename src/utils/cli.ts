@@ -1,6 +1,8 @@
 import type { RoutePath } from "@/navigation";
 
+import { parseRoomCode } from "@/features/Online/protocol/roomCode";
 import { resolveScreen } from "@/navigation";
+import { parseBrokerUrl } from "@/services/network/brokerUrl";
 import packageJson from "package.json";
 
 export type CliFlags = {
@@ -16,8 +18,11 @@ const HELP = `
 
   Options
     --screen     Initial screen to show (home, settings, gameType, gameMode,
-                 board, difficulty, firstPlayer, level, game, records,
-                 about)
+                 board, difficulty, firstPlayer, level, online, joinRoom,
+                 room, game, records, about)
+    --join       Code of the online room to join
+    --broker     MQTT broker for online rooms (mqtts:// or wss://); both
+                 players need the same one
     --sound      Enable or disable sound (true/false)
     --arrowNav   Enable or disable arrow key navigation (true/false)
     --showHistory Enable or disable game history display (true/false)
@@ -28,6 +33,7 @@ const HELP = `
     $ t3core-cli --screen=settings
     $ t3core-cli --sound=false --arrowNav=false --showHistory=true
     $ t3core-cli --mobile
+    $ t3core-cli --join ABCD-EFGH-JKMN-PQRS
 `;
 
 const BOOLEAN_FLAGS = ["sound", "arrowNav", "showHistory", "mobile"] as const;
@@ -39,10 +45,17 @@ const normalizeName = (name: string) => name.toLowerCase().replace(/-/g, "");
 const BOOLEAN_FLAG_NAMES = new Map<string, BooleanFlag>(
   BOOLEAN_FLAGS.map((flag) => [normalizeName(flag), flag]),
 );
-const SCREEN_FLAG = "screen";
+const TEXT_FLAGS = ["screen", "join", "broker"] as const;
+type TextFlag = (typeof TEXT_FLAGS)[number];
+const isTextFlag = (name: string): name is TextFlag =>
+  TEXT_FLAGS.some((flag) => flag === name);
+
 const BOOLEAN_VALUES = new Set(["true", "false"]);
 
-type ParsedArgs = { flags: CliFlags; screen: string };
+type ParsedArgs = {
+  flags: CliFlags;
+  texts: Partial<Record<TextFlag, string>>;
+};
 
 const NO_FLAGS: CliFlags = {
   sound: undefined,
@@ -68,17 +81,18 @@ const toOption = (arg: string): Option | null => {
 // Each reader stores the option in `parsed` and returns how many of the
 // following arguments it used as the option's value: 0 or 1.
 
-const readScreen = (
+const readText = (
+  flag: TextFlag,
   value: string | undefined,
   next: string | undefined,
   parsed: ParsedArgs,
 ): number => {
   if (value !== undefined) {
-    parsed.screen = value;
+    parsed.texts[flag] = value;
     return 0;
   }
   if (next === undefined || next.startsWith("--")) return 0;
-  parsed.screen = next;
+  parsed.texts[flag] = next;
   return 1;
 };
 
@@ -114,7 +128,9 @@ const readOption = (
   next: string | undefined,
   parsed: ParsedArgs,
 ): number => {
-  if (option.name === SCREEN_FLAG) return readScreen(option.value, next, parsed);
+  if (isTextFlag(option.name)) {
+    return readText(option.name, option.value, next, parsed);
+  }
   const flag = BOOLEAN_FLAG_NAMES.get(option.name);
   return flag === undefined
     ? readNegated(option, parsed)
@@ -129,7 +145,7 @@ const readOption = (
  * arguments and everything after `--` are ignored.
  */
 const parseArgs = (args: readonly string[]): ParsedArgs => {
-  const parsed: ParsedArgs = { flags: { ...NO_FLAGS }, screen: "home" };
+  const parsed: ParsedArgs = { flags: { ...NO_FLAGS }, texts: {} };
   for (let index = 0; index < args.length; index += 1) {
     const arg = args[index] ?? "";
     if (arg === "--") break;
@@ -153,6 +169,30 @@ export const getInfoOutput = (): string | null => {
   return null;
 };
 
-export const getInitialScreen = (): RoutePath => resolveScreen(parsed.screen);
+export const getInitialScreen = (): RoutePath => resolveScreen(parsed.texts.screen ?? "home");
+
+/** The room to join, or null without a valid `--join`. */
+export const getJoinCode = (): string | null =>
+  parseRoomCode(parsed.texts.join ?? "");
+
+/** The broker for this run, or null without a valid `--broker`. */
+export const getBrokerUrl = (): string | null =>
+  parseBrokerUrl(parsed.texts.broker ?? "");
+
+/**
+ * Why the command cannot start, or null. A mistyped broker must not fall back
+ * to the public one. The messages leave the values out: a code or a password
+ * in an address is secret.
+ */
+export const getArgsError = (): string | null => {
+  const { join, broker } = parsed.texts;
+  if (join !== undefined && getJoinCode() === null) {
+    return "--join needs a room code, such as ABCD-EFGH-JKMN-PQRS.";
+  }
+  if (broker !== undefined && getBrokerUrl() === null) {
+    return "--broker needs an mqtts:// or wss:// address.";
+  }
+  return null;
+};
 
 export const getCliFlags = (): CliFlags => ({ ...parsed.flags });

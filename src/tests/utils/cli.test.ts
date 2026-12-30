@@ -119,3 +119,39 @@ describe("getInfoOutput", () => {
     },
   );
 });
+
+describe("online flags", () => {
+  const CODE = "ABCDEFGHJKMNPQRS";
+
+  it.each([
+    [["--join", "ABCD-EFGH-JKMN-PQRS"]],
+    [["--join=abcd-efgh-jkmn-pqrs"]],
+  ])("reads the room code from %j", async (args) => {
+    const cli = await loadCli(args);
+    expect(cli.getJoinCode()).toBe(CODE);
+    expect(cli.getArgsError()).toBeNull();
+  });
+
+  it("reads the broker address", async () => {
+    const cli = await loadCli(["--broker", "wss://broker.example/mqtt"]);
+    expect(cli.getBrokerUrl()).toBe("wss://broker.example/mqtt");
+    expect(cli.getArgsError()).toBeNull();
+  });
+
+  it("changes nothing when both are missing", async () => {
+    const cli = await loadCli([]);
+    expect(cli.getJoinCode()).toBeNull();
+    expect(cli.getBrokerUrl()).toBeNull();
+    expect(cli.getArgsError()).toBeNull();
+  });
+
+  it.each([
+    [["--join=my-secret"], "--join needs"],
+    [["--join="], "--join needs"],
+    [["--broker=mqtt://me:my-secret@broker.example"], "--broker needs"],
+  ])("refuses %j without repeating the value", async (args, message) => {
+    const error = (await loadCli(args)).getArgsError();
+    expect(error).toContain(message);
+    expect(error).not.toContain("my-secret");
+  });
+});

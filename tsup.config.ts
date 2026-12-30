@@ -1,6 +1,7 @@
 import { defineConfig, type Options } from "tsup";
 
 import { thirdPartyLicenses } from "./scripts/third-party-licenses.mjs";
+import { trimMqtt } from "./scripts/trim-mqtt.mjs";
 
 type EsbuildPlugin = NonNullable<Options["esbuildPlugins"]>[number];
 
@@ -53,6 +54,7 @@ export default defineConfig((options) => {
     define: production ? { "process.env.NODE_ENV": '"production"' } : undefined,
     esbuildPlugins: [
       skipInkDevtools,
+      trimMqtt(),
       thirdPartyLicenses("dist/THIRD_PARTY_LICENSES.txt"),
     ],
   };

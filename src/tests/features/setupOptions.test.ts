@@ -6,16 +6,17 @@ import {
   DEFAULT_DIFFICULTY_INDEX,
   DIFFICULTY_OPTIONS,
 } from "@/features/Difficulty";
-import { FIRST_PLAYER_OPTIONS, resolveHumanSymbol } from "@/features/FirstPlayer";
+import { getFirstPlayerOptions, resolveHumanSymbol } from "@/features/FirstPlayer";
 import { GAME_MODE_OPTIONS } from "@/features/GameMode";
 import { GAME_TYPE_OPTIONS } from "@/features/GameType";
 import { RANKED_LEVEL_OPTIONS } from "@/features/RankedLevel";
 
 describe("GAME_TYPE_OPTIONS", () => {
-  it("offers Casual, then Ranked", () => {
+  it("offers Casual, Ranked, then Online", () => {
     expect(GAME_TYPE_OPTIONS.map((option) => option.gameType)).toEqual([
       "casual",
       "ranked",
+      "online",
     ]);
   });
 });
@@ -116,11 +117,18 @@ describe("DIFFICULTY_OPTIONS", () => {
   });
 });
 
-describe("FIRST_PLAYER_OPTIONS", () => {
-  it("offers the user, the AI and a coin toss", () => {
-    expect(FIRST_PLAYER_OPTIONS.map((option) => option.firstPlayer)).toEqual([
+describe("getFirstPlayerOptions", () => {
+  it.each([
+    ["ai", "AI"],
+    ["online", "Opponent"],
+  ] as const)("names the opponent of the %s mode %s", (mode, label) => {
+    expect(getFirstPlayerOptions(mode)[1]?.label).toBe(label);
+  });
+
+  it("offers the user, the opponent and a coin toss", () => {
+    expect(getFirstPlayerOptions("ai").map((option) => option.firstPlayer)).toEqual([
       "human",
-      "ai",
+      "opponent",
       "random",
     ]);
   });
@@ -132,7 +140,7 @@ describe("resolveHumanSymbol", () => {
   });
 
   it("gives the user X when the AI starts", () => {
-    expect(resolveHumanSymbol("ai")).toBe("X");
+    expect(resolveHumanSymbol("opponent")).toBe("X");
   });
 
   it.each([

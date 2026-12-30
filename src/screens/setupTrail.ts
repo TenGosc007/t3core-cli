@@ -5,23 +5,24 @@ import type {
   PlayerSymbol,
   RankedLevel,
 } from "@/features/Game/engine/types";
+import type { ONLINE_MODE, RANKED_MODE } from "@/features/Game/engine/types";
 import type { GameType, ROUTES, RouteState } from "@/navigation";
 
 import { getBoardVariantLabel } from "@/features/BoardVariant";
 import { DIFFICULTY_OPTIONS } from "@/features/Difficulty";
-import { RANKED_MODE } from "@/features/Game/engine/types";
 import { GAME_MODE_OPTIONS } from "@/features/GameMode";
 import { GAME_TYPE_OPTIONS } from "@/features/GameType";
 import { RANKED_LEVEL_DETAILS } from "@/features/RankedLevel";
+import { getBoardGameType } from "@/navigation";
 
 /**
  * The choices a setup screen's route state holds. Each screen's state
  * carries every earlier choice, so no screen needs the ones before it.
  */
 type SetupChoices = {
-  /** Only for the game mode screen, whose route has no state yet. */
+  /** Only for screens whose route state does not name a mode. */
   gameType?: GameType;
-  mode?: GameMode | typeof RANKED_MODE;
+  mode?: GameMode | typeof RANKED_MODE | typeof ONLINE_MODE;
   variant?: CliVariant;
   difficulty?: CliDifficulty;
   level?: RankedLevel;
@@ -31,7 +32,7 @@ type SetupChoices = {
 type GameRouteState = RouteState[typeof ROUTES.game];
 
 const getGameType = ({ gameType, mode }: SetupChoices): GameType | undefined =>
-  gameType ?? (mode && (mode === RANKED_MODE ? "ranked" : "casual"));
+  gameType ?? (mode && getBoardGameType({ mode }));
 
 /** Each label as its option shows it; unknown values are left out. */
 const getChoiceLabels = (choices: SetupChoices): string[] => {

@@ -1,6 +1,6 @@
 import { OptionScreen } from "@/components/OptionScreen";
 import {
-  FIRST_PLAYER_OPTIONS,
+  getFirstPlayerOptions,
   useFirstPlayerNavigation,
 } from "@/features/FirstPlayer";
 import { ROUTES, getSetupStepTitle, useRouteState } from "@/navigation";
@@ -15,7 +15,7 @@ export const FirstPlayer = () => {
     <OptionScreen
       title={getSetupStepTitle(ROUTES.firstPlayer)}
       trail={getSetupTrail(choices)}
-      options={FIRST_PLAYER_OPTIONS}
+      options={getFirstPlayerOptions(choices.mode)}
       backHint="esc Back"
       onSelect={selectFirstPlayer}
     />

@@ -47,6 +47,11 @@ flowchart LR
 | [`src/screens`](src/screens) | One component per route, plus pure helpers that combine several features: `setupTrail.ts` (setup labels) and `gameScreenState.ts` (the game screen's active key handlers and end footer). Composes features, footers and shared hooks. | Thin: no game rules, persistence or input parsing. |
 | [`src/features/<Feature>`](src/features) | `Menu`, `GameType`, `GameMode`, `BoardVariant`, `Difficulty`, `FirstPlayer`, `RankedLevel`, `Settings`, `Game` and `Records`: feature views, options, input and navigation hooks, and zod input schemas. The setup features hold options and navigation hooks (and, in `FirstPlayer`, `resolveHumanSymbol`); their screens render the shared `OptionScreen`. `RankedLevel` also holds the level labels and icons. `Records` scores a finished ranked game and renders its summary, the name prompt, the records table and the categories of the Records screen. | Features import each other only for shared types: the setup features, `Records` and `navigation` use the game config types and constants from `Game/engine`, `RankedLevel` and `Records` name the records tables with its `getRankedCategory`, `Records` takes the `AfterGameView` type from `Game/reducers`, and the settings service uses the `Settings` constants. Level labels stay in `RankedLevel`; the screens pass them to `Records`. |
 | [`src/features/Game/engine`](src/features/Game/engine) | Adapter over a t3core session and derived history entries. | The only module that imports `t3core`. |
+| [`src/features/Online`](src/features/Online) | Views, hooks and texts of the online screens. [`activeRoom.ts`](src/features/Online/session/activeRoom.ts) holds the one open room outside the router and closes it when its screen is left. | Receives the rules and the terminal check from the screens. |
+| [`src/features/Online/protocol`](src/features/Online/protocol) | Room codes, the topic and keys derived from them, and the encrypted messages of an online game. | Pure functions without a connection, rendering or game rules: it checks the shape of a message, the session checks the moves. |
+| [`src/features/Online/session`](src/features/Online/session) | A private room: joining, keeping both players' games equal, resignation, absence and rematch. | No rendering. Receives the transport and the rules (`Judge`, provided by `judgeMoves` of the engine adapter) as options and does not import `t3core`. |
+| [`src/services/network`](src/services/network) | The `Transport` contract, a connection that carries bytes between two topics, its MQTT implementation and the broker address. | The only module that imports `mqtt`, dynamically, so only online games load it. Knows nothing about games, messages or encryption. |
+| [`src/services/clipboard`](src/services/clipboard) | Asks the terminal to copy text (OSC 52). | Output only; a terminal never confirms it. |
 | [`src/components`](src/components) | Shared Ink components: layout, header, footer, lists, option screens, text input. `Layout` also tells, through `useFrameFitsTerminal`, whether the frame is lower than the window. | Presentation and generic input; no feature state. |
 | [`src/hooks`](src/hooks) | Shared input hooks: going back, exit confirmation, option lists, delayed indicators, the terminal width. | Navigation and app services only. |
 | [`src/services/settings`](src/services/settings) | Settings store (zustand), persistence repository (a JSON file) and the terminal bell. | The only module that reads or writes the settings file. |
@@ -292,6 +297,12 @@ flowchart LR
     Difficulty -->|aivsai| Game
     First --> Game
     Level --> Game
+    Type -->|online| Online[online]
+    Online -->|create| Board
+    Board -->|online| First
+    First -->|online| Room[room]
+    Online -->|join| Code[room code]
+    Code --> Room
 ```
 
 [`setupFlow.ts`](src/navigation/setupFlow.ts) picks the next screen, and the
@@ -358,6 +369,11 @@ leaves React's development build out of the bundle. Only Ink's optional
 when `DEV=true` and that package resolves, which it never does for the
 installed command, so the build replaces the module, and the browser window
 polyfill it imports, with an empty one.
+Another build plugin, [`trim-mqtt.mjs`](scripts/trim-mqtt.mjs), leaves the
+unused parts of `mqtt` out of the bundle: its own WebSocket and stream
+packages, which Node.js replaces, SOCKS proxies and mini program connections.
+[Its test](scripts/trim-mqtt.test.mjs) connects the bundled transport to a
+local broker, because the other tests load the complete `mqtt`.
 A build plugin, [`third-party-licenses.mjs`](scripts/third-party-licenses.mjs),
 writes the license notices of the bundled packages to
 `dist/THIRD_PARTY_LICENSES.txt`. The package publishes `dist/*.js` and that

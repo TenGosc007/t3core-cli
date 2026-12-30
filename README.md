@@ -100,9 +100,11 @@ See [Play a game](docs/play-a-game.md) for every mode and key.
 t3core-cli --screen=gameMode
 t3core-cli --sound=false --arrowNav=false --showHistory=true
 t3core-cli --mobile
+t3core-cli --join ABCD-EFGH-JKMN-PQRS
 ```
 
-Flags: `--screen`, `--sound`, `--arrowNav`, `--showHistory` and `--mobile`.
+Flags: `--screen`, `--join`, `--broker`, `--sound`, `--arrowNav`,
+`--showHistory` and `--mobile`.
 Run `t3core-cli --help`, or see [Command-line options](docs/command-line-options.md)
 for values, defaults and saved settings.
 
