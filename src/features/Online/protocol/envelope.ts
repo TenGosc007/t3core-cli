@@ -16,7 +16,7 @@ const HEADER_BYTES = TAG_START + TAG_BYTES;
  * Largest envelope accepted, checked before decrypting. The longest message
  * is a `state` with `MAX_MOVES` moves, about 16 kB.
  */
-export const MAX_ENVELOPE_BYTES = 32 * 1024;
+const MAX_ENVELOPE_BYTES = 32 * 1024;
 
 type Opened = { readonly version: number; readonly payload: Buffer };
 

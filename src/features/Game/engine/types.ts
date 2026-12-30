@@ -88,6 +88,9 @@ export const DEFAULT_VARIANT: CliVariant = "classic-3x3";
  */
 export const RANKED_MODE = "ranked";
 
+/** A game against a player on another computer. Not a `GameMode` either. */
+export const ONLINE_MODE = "online";
+
 /** Boards offered in Ranked, smallest first; 3×3 always ends in a draw. */
 export const RANKED_VARIANTS = [
   "four-in-row-5x5",

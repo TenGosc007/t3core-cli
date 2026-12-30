@@ -14,6 +14,11 @@ export const GAME_TYPE_OPTIONS = [
     description: "Timed games against the AI for the records",
     gameType: "ranked",
   },
+  {
+    label: "🌐 Online",
+    description: "Play a friend on another computer in a private room",
+    gameType: "online",
+  },
 ] as const satisfies readonly (ListOption & { gameType: GameType })[];
 
 export type GameTypeOption = (typeof GAME_TYPE_OPTIONS)[number];

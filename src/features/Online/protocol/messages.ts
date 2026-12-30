@@ -12,7 +12,7 @@ import { openEnvelope, sealEnvelope } from "./envelope";
 export const PROTOCOL_VERSION = 1;
 
 /** Cells of the largest board, 15×15; a test compares it with the boards. */
-export const MAX_CELLS = 225;
+const MAX_CELLS = 225;
 
 /**
  * Longest game a message can carry. On the vanishing boards a game can have

@@ -4,14 +4,10 @@ import { describe, expect, it } from "vitest";
 
 import { getVariantDescriptor } from "@/features/Game/engine";
 import { CLI_VARIANTS } from "@/features/Game/engine/types";
-import {
-  MAX_ENVELOPE_BYTES,
-  sealEnvelope,
-} from "@/features/Online/protocol/envelope";
+import { sealEnvelope } from "@/features/Online/protocol/envelope";
 import {
   decodeMessage,
   encodeMessage,
-  MAX_CELLS,
   MAX_MOVES,
   PROTOCOL_VERSION,
 } from "@/features/Online/protocol/messages";
@@ -19,6 +15,16 @@ import { deriveRoomKeys } from "@/features/Online/protocol/roomKeys";
 
 const keys = deriveRoomKeys("ABCDEFGHJKMNPQRS");
 const otherKeys = deriveRoomKeys("ABCDEFGHJKMNPQRT");
+
+/** The largest envelope a player accepts. */
+const MAX_ENVELOPE_BYTES = 32 * 1024;
+/** Cells of the largest board. */
+const MAX_CELLS = Math.max(
+  ...CLI_VARIANTS.map((variant) => {
+    const { rows, columns } = getVariantDescriptor(variant);
+    return rows * columns;
+  }),
+);
 
 const from = "0123456789abcdef0123456789abcdef";
 const to = "fedcba9876543210fedcba9876543210";
@@ -163,11 +169,8 @@ describe("protocol versions", () => {
 
 describe("limits", () => {
   it("fit the largest board", () => {
-    const cells = CLI_VARIANTS.map((variant) => {
-      const { rows, columns } = getVariantDescriptor(variant);
-      return rows * columns;
-    });
-    expect(Math.max(...cells)).toBe(MAX_CELLS);
+    const moves = [MAX_CELLS - 1];
+    expect(decodePayload({ ...state, moves })).toMatchObject({ status: "ok" });
   });
 
   it("let the longest game through", () => {

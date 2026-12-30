@@ -17,8 +17,28 @@ last choice.
   when it is enabled. The game mode screen comes next.
 - **🏆 Ranked** — a timed game against the AI on a larger board; see
   [Ranked games](#ranked-games).
+- **🌐 Online** — a private room for you and a friend on another computer; see
+  [Online rooms](#online-rooms).
 
 ![Game type screen with Casual selected](img/game-type.png)
+
+## Online rooms
+
+> In preparation for 5.0: both players can meet in a room, but the game itself
+> is not shown yet.
+
+- **Create a room** — choose the board and who starts. The room shows its code
+  and a command for your friend; `c` asks the terminal to copy the command.
+  Some terminals ignore that, so you can also select it. The bell rings when
+  your friend joins.
+- **Join a room** — type or paste the code and press `Enter`. Here only `Esc`
+  goes back, because `q` can be part of a code.
+
+A room exists only while the host keeps it open. `q` or `Esc` leaves it.
+Everyone who has the code can join, so send it privately. Messages are
+encrypted with keys made from the code, but the broker that passes them on
+sees the players' IP addresses and when they play. See `--broker` in
+[Command-line options](command-line-options.md#cli-flags) to use another one.
 
 ## Game mode
 

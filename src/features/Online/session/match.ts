@@ -11,7 +11,7 @@ import { getOtherSymbol, isGameOver, mergeGames, NEW_GAME } from "./gameState";
 /** Seconds without a message after which the opponent counts as away. */
 export const AWAY_SECONDS = 15;
 /** Seconds without a message after which the game may be ended as a win. */
-export const ABSENT_SECONDS = 60;
+const ABSENT_SECONDS = 60;
 
 /** One game of the room and what we know about the opponent; immutable. */
 export type Match = {

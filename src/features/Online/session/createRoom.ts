@@ -86,11 +86,11 @@ type Playing = Extract<Phase, { name: "playing" }>;
 
 const SECOND_MS = 1000;
 /** Seconds between two regular reports of the whole game. */
-export const REPORT_SECONDS = 5;
+const REPORT_SECONDS = 5;
 /** Seconds between two attempts to reach the host. */
 const HELLO_SECONDS = 3;
 /** Seconds without an answer after which joining says so. */
-export const NO_ANSWER_SECONDS = 15;
+const NO_ANSWER_SECONDS = 15;
 
 const getUpdateReason = (role: "host" | "guest", theirVersion: number) => {
   const isOursOlder = PROTOCOL_VERSION < theirVersion;

@@ -3,6 +3,7 @@ import type {
   DifficultyRouteState,
   FirstPlayerRouteState,
   LevelRouteState,
+  RoomRouteState,
 } from "./routeState";
 import type { RoutePath, RouteTarget } from "./types";
 import type {
@@ -19,6 +20,8 @@ import {
   DEFAULT_RANKED_VARIANT,
   DEFAULT_VARIANT,
   GAME_MODE,
+  ONLINE_MODE,
+  PLAYER_SYMBOLS,
   RANKED_MODE,
   RANKED_VARIANTS,
 } from "@/features/Game/engine/types";
@@ -26,10 +29,14 @@ import {
 import { ROUTES } from "./types";
 
 // Casual: game type → mode → board → difficulty (AI modes) → who starts
-// (AI mode) → game. Ranked: game type → board → level → game.
+// (AI mode) → game. Ranked: game type → board → level → game. Online: game
+// type → online → board → who starts → room, or online → code → room.
 
-/** Casual keeps every mode and option; Ranked plays timed games for the records. */
-export type GameType = "casual" | "ranked";
+/**
+ * Casual keeps every mode and option; Ranked plays timed games for the
+ * records; Online plays against someone on another computer.
+ */
+export type GameType = "casual" | "ranked" | "online";
 
 const STEP_LABELS = {
   [ROUTES.gameType]: "Game Type",
@@ -38,6 +45,9 @@ const STEP_LABELS = {
   [ROUTES.difficulty]: "Difficulty",
   [ROUTES.firstPlayer]: "Who Starts",
   [ROUTES.level]: "Level",
+  [ROUTES.online]: "Private Room",
+  [ROUTES.joinRoom]: "Room Code",
+  [ROUTES.room]: "Room",
 } as const;
 
 export type SetupStepPath = keyof typeof STEP_LABELS;
@@ -53,13 +63,28 @@ const isRankedVariant = (variant: CliVariant): variant is RankedVariant =>
   RANKED_VARIANTS.some((ranked) => ranked === variant);
 
 /** The setup a board screen belongs to. */
-export const getBoardGameType = ({ mode }: BoardRouteState): GameType =>
-  mode === RANKED_MODE ? "ranked" : "casual";
+export const getBoardGameType = ({ mode }: BoardRouteState): GameType => {
+  if (mode === RANKED_MODE) return "ranked";
+  return mode === ONLINE_MODE ? "online" : "casual";
+};
 
-export const getGameTypeTarget = (gameType: GameType): RouteTarget =>
-  gameType === "ranked"
-    ? { path: ROUTES.board, state: { mode: RANKED_MODE } }
-    : { path: ROUTES.gameMode };
+export const getGameTypeTarget = (gameType: GameType): RouteTarget => {
+  if (gameType === "ranked") {
+    return { path: ROUTES.board, state: { mode: RANKED_MODE } };
+  }
+  return { path: gameType === "online" ? ROUTES.online : ROUTES.gameMode };
+};
+
+/** Creating a room starts with its board; joining one asks for its code. */
+export const getOnlineTarget = (action: "create" | "join"): RouteTarget =>
+  action === "create"
+    ? { path: ROUTES.board, state: { mode: ONLINE_MODE } }
+    : { path: ROUTES.joinRoom };
+
+export const getJoinTarget = (code: string): RouteTarget => ({
+  path: ROUTES.room,
+  state: { role: "guest", code },
+});
 
 export const getModeTarget = (mode: GameMode): RouteTarget => ({
   path: ROUTES.board,
@@ -79,6 +104,9 @@ export const getBoardTarget = (
       ? { path: ROUTES.level, state: { mode, variant } }
       : null;
   }
+  if (mode === ONLINE_MODE) {
+    return { path: ROUTES.firstPlayer, state: { mode, variant } };
+  }
   return mode === GAME_MODE.pvp
     ? { path: ROUTES.game, state: { mode, variant } }
     : { path: ROUTES.difficulty, state: { mode, variant } };
@@ -95,7 +123,13 @@ export const getDifficultyTarget = (
 export const getFirstPlayerTarget = (
   state: FirstPlayerRouteState,
   humanSymbol: PlayerSymbol,
-): RouteTarget => ({ path: ROUTES.game, state: { ...state, humanSymbol } });
+): RouteTarget =>
+  state.mode === ONLINE_MODE
+    ? {
+        path: ROUTES.room,
+        state: { role: "host", variant: state.variant, hostSymbol: humanSymbol },
+      }
+    : { path: ROUTES.game, state: { ...state, humanSymbol } };
 
 export const getLevelTarget = (
   state: LevelRouteState,
@@ -112,7 +146,7 @@ const toHistoryEntry = (target: RouteTarget): HistoryEntry => ({
 
 // The setup a screen opened with --screen assumes, with the defaults its
 // route state falls back to: the AI mode on casual setup screens, PvP in
-// game, and Ranked on 7×7 on the level screen.
+// game, Ranked on 7×7 on the level screen, and a new 3×3 room.
 const AI_DIFFICULTY: DifficultyRouteState = {
   mode: GAME_MODE.ai,
   variant: DEFAULT_VARIANT,
@@ -143,9 +177,36 @@ const RANKED_SETUP: readonly RouteTarget[] = [
   { path: ROUTES.level, state: RANKED_LEVEL },
 ];
 
+const ONLINE_ROOM: RoomRouteState = {
+  role: "host",
+  variant: DEFAULT_VARIANT,
+  hostSymbol: PLAYER_SYMBOLS[0],
+};
+
+const CREATE_ROOM_SETUP: readonly RouteTarget[] = [
+  { path: ROUTES.gameType },
+  getGameTypeTarget("online"),
+  getOnlineTarget("create"),
+  {
+    path: ROUTES.firstPlayer,
+    state: { mode: ONLINE_MODE, variant: DEFAULT_VARIANT },
+  },
+  { path: ROUTES.room, state: ONLINE_ROOM },
+];
+
+const JOIN_ROOM_SETUP: readonly RouteTarget[] = [
+  { path: ROUTES.gameType },
+  getGameTypeTarget("online"),
+  getOnlineTarget("join"),
+];
+
 const getAssumedSetup = (screen: RoutePath): readonly RouteTarget[] => {
   if (screen === ROUTES.game) return PVP_SETUP;
   if (screen === ROUTES.level) return RANKED_SETUP;
+  if (screen === ROUTES.joinRoom) return JOIN_ROOM_SETUP;
+  if (screen === ROUTES.online || screen === ROUTES.room) {
+    return CREATE_ROOM_SETUP;
+  }
   return AI_SETUP;
 };
 
@@ -165,3 +226,9 @@ export const getInitialEntries = (screen: RoutePath): HistoryEntry[] => {
       : setup.slice(0, index + 1).map(toHistoryEntry);
   return [{ pathname: ROUTES.home }, ...steps];
 };
+
+/** Router history for `--join`: going back leads to the code, then the setup. */
+export const getJoinEntries = (code: string): HistoryEntry[] => [
+  { pathname: ROUTES.home },
+  ...[...JOIN_ROOM_SETUP, getJoinTarget(code)].map(toHistoryEntry),
+];

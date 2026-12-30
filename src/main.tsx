@@ -3,11 +3,18 @@ import { StrictMode } from "react";
 
 import { App } from "./App";
 import { appInit } from "./utils/appInit";
-import { getInfoOutput, getInitialScreen } from "./utils/cli";
+import { getArgsError, getInfoOutput, getInitialScreen, getJoinCode } from "./utils/cli";
 
 const infoOutput = getInfoOutput();
+const argsError = getArgsError();
 
-if (infoOutput === null) {
+if (infoOutput !== null) {
+  // --help or --version: print and exit without touching the terminal or settings.
+  console.log(infoOutput);
+} else if (argsError !== null) {
+  console.error(argsError);
+  process.exitCode = 1;
+} else {
   console.clear();
   appInit();
 
@@ -15,10 +22,7 @@ if (infoOutput === null) {
   // development scripts select; see index.ts.
   render(
     <StrictMode>
-      <App initialScreen={getInitialScreen()} />
+      <App initialScreen={getInitialScreen()} joinCode={getJoinCode()} />
     </StrictMode>,
   );
-} else {
-  // --help or --version: print and exit without touching the terminal or settings.
-  console.log(infoOutput);
 }

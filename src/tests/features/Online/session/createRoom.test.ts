@@ -12,15 +12,17 @@ import { deriveRoomKeys } from "@/features/Online/protocol/roomKeys";
 import {
   createRoom,
   type GuestOptions,
-  NO_ANSWER_SECONDS,
-  REPORT_SECONDS,
 } from "@/features/Online/session/createRoom";
-import { ABSENT_SECONDS, AWAY_SECONDS } from "@/features/Online/session/match";
+import { AWAY_SECONDS } from "@/features/Online/session/match";
 
 import { judgeMoves } from "../../../helpers/judgeMoves";
 import { createMemoryNetwork, createRandom } from "../../../helpers/memoryNetwork";
 
 const CODE = "ABCDEFGHJKMNPQRS";
+/** Times players notice; the room does not export them. */
+const REPORT_SECONDS = 5;
+const NO_ANSWER_SECONDS = 15;
+const ABSENT_SECONDS = 60;
 const X_WINS = [1, 0, 2, 3, 4, 6];
 
 let network: ReturnType<typeof createMemoryNetwork>;
