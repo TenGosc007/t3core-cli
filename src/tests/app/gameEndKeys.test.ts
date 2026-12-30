@@ -26,7 +26,23 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-const waitForFrame = (text: string) => vi.waitFor(() => expect(app.frame()).toContain(text));
+// Longer than the default second, which a loaded test run can exceed.
+const WAIT = { timeout: 4000 };
+
+const waitForFrame = (text: string) =>
+  vi.waitFor(() => expect(app.frame()).toContain(text), WAIT);
+
+/** Answers the AI's pending request once it has arrived. */
+const answerAI = async () => {
+  await vi.waitFor(() => expect(controlledAI.pendingCount()).toBe(1), WAIT);
+  controlledAI.respond();
+  await flush();
+};
+
+/** Faked time longer than the pause before each AI vs AI move. */
+const PAST_AI_PAUSE_MS = 1000;
+/** For tests that play a whole game against or between AI players. */
+const WHOLE_GAME_TIMEOUT_MS = 15_000;
 
 /** Types a field number and confirms it. */
 const typeField = (field: string) => app.press(...field, KEYS.enter);
@@ -98,16 +114,16 @@ describe("h and i after a game with typed input", () => {
     await waitForFrame("AI vs AI / 3×3 / Difficulty");
     await app.press("2", KEYS.enter);
     while (controlledAI.latestSnapshot()?.phase !== "finished") {
-      await vi.waitFor(() => expect(controlledAI.pendingCount()).toBe(1));
-      controlledAI.respond();
-      await flush();
+      // Skips the pause; waiting it out would take most of the test's time.
+      await vi.advanceTimersByTimeAsync(PAST_AI_PAUSE_MS);
+      await answerAI();
     }
     await waitForFrame("h: history");
 
     await app.press("h");
 
     await waitForFrame("(current)");
-  });
+  }, WHOLE_GAME_TIMEOUT_MS);
 });
 
 describe("after a ranked game with typed input", () => {
@@ -121,9 +137,7 @@ describe("after a ranked game with typed input", () => {
     await controlledAI.waitForUserTurn();
     for (const field of ["8", "9", "10", "11"]) {
       await typeField(field);
-      await vi.waitFor(() => expect(controlledAI.pendingCount()).toBe(1));
-      controlledAI.respond();
-      await flush();
+      await answerAI();
     }
     await typeField("12");
     await waitForFrame("You (O) win!");
@@ -139,5 +153,5 @@ describe("after a ranked game with typed input", () => {
 
     await waitForFrame("Name: hi");
     await app.showing('Press "i" to hide game info');
-  });
+  }, WHOLE_GAME_TIMEOUT_MS);
 });
