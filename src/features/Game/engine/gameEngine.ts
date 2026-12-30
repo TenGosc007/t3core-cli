@@ -24,7 +24,7 @@ import type {
 
 import { summarizeGame, TicTacToe } from "t3core";
 
-import { getHistoryEntries } from "./history";
+import { toGameSnapshot } from "./gameSnapshot";
 import { getRankedAI, getRankedCategory } from "./rankedLevels";
 import { GAME_MODE, RANKED_MODE } from "./types";
 
@@ -181,32 +181,6 @@ const toAivsAiOptions = ({
   ],
 });
 
-const toGameSnapshot = (
-  { mode, ranked }: SnapshotContext,
-  session: SessionSnapshot,
-  rankedSummary: RankedSummary | null,
-): GameSnapshot => ({
-  mode,
-  ranked,
-  phase: session.phase,
-  timed: session.timing !== null,
-  variant: session.variant,
-  board: session.board,
-  vanishing: session.vanishing,
-  ultimate: session.ultimate,
-  legalMoves: session.legalMoves,
-  currentPlayer: session.currentPlayer,
-  gameStatus: session.gameStatus,
-  humanSymbol: session.humanSymbol,
-  players: session.players,
-  canPlay: session.canPlay,
-  movesCount: session.movesCount,
-  moves: session.moves,
-  error: session.error,
-  history: getHistoryEntries(session),
-  rankedSummary,
-});
-
 type SnapshotSource = {
   getSnapshot: () => SessionSnapshot;
 };
@@ -226,22 +200,29 @@ const createSnapshotReader = (
     return toRankedSummary(context.rankedContext, next);
   };
 
+  const toSnapshot = (next: SessionSnapshot, previous: GameSnapshot | null) =>
+    toGameSnapshot(next, {
+      mode: context.mode,
+      ranked: context.ranked,
+      rankedSummary: summarize(next, previous),
+    });
+
   let source = session.getSnapshot();
-  let snapshot = toGameSnapshot(context, source, summarize(source, null));
+  let snapshot = toSnapshot(source, null);
 
   return (): GameSnapshot => {
     const next = session.getSnapshot();
     if (next === source) return snapshot;
 
     source = next;
-    snapshot = toGameSnapshot(context, next, summarize(next, snapshot));
+    snapshot = toSnapshot(next, snapshot);
     return snapshot;
   };
 };
 
 const NOT_HUMAN_TURN: PlayMoveResult = {
   status: "rejected",
-  reason: "illegal_move",
+  reason: "wrong_turn",
 };
 
 const START_OK: StartResult = { status: "success", value: undefined };

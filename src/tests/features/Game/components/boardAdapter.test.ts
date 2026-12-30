@@ -24,7 +24,7 @@ const board = ["O", "O", "O", "X", "X", 6, 7, 8, 9] as const;
 
 describe("getWinningLines", () => {
   const lines = [[0, 1, 2]];
-  const won = { board, gameStatus: { status: "win", winner: "O", lines } } as const;
+  const won = { board, gameStatus: { status: "win", winner: "O", reason: "line", lines } } as const;
 
   it("returns the lines of a win on the current board", () => {
     expect(getWinningLines(won, board)).toBe(lines);
@@ -44,7 +44,7 @@ describe("getWinningLines", () => {
 
     expect(running).toEqual([]);
     expect(
-      getWinningLines({ board, gameStatus: { status: "draw" } }, board),
+      getWinningLines({ board, gameStatus: { status: "draw", reason: "position" } }, board),
     ).toBe(running);
   });
 });

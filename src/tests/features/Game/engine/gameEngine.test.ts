@@ -276,6 +276,7 @@ describe("gameEngine — PvP", () => {
     expect(snapshot.gameStatus).toEqual({
       status: "win",
       winner: "O",
+      reason: "line",
       lines: [[0, 1, 2]],
     });
     expect(await engine.playMove(5)).toEqual({
@@ -451,7 +452,7 @@ describe("gameEngine — AI vs AI", () => {
 
     expect(await engine.playMove(0)).toEqual({
       status: "rejected",
-      reason: "illegal_move",
+      reason: "wrong_turn",
     });
   });
 
@@ -657,7 +658,7 @@ describe("small boards", () => {
     await playMoves(engine, [30]);
     expect(engine.getSnapshot().ultimate?.activeBoard).toBe(0);
     expect(engine.getSnapshot().legalMoves).toEqual([0, 1, 2, 9, 10, 11, 18, 19, 20]);
-    expect(await engine.playMove(80)).toEqual({ status: "rejected", reason: "illegal_move" });
+    expect(await engine.playMove(80)).toEqual({ status: "rejected", reason: "wrong_small_board" });
   });
 
   it("closes a won board and then allows any open one", async () => {
@@ -667,7 +668,7 @@ describe("small boards", () => {
     expect(ultimate?.activeBoard).toBeNull();
     expect(ultimate?.boards[4]).toBe("O");
     expect(legalMoves).not.toContain(39);
-    expect(await engine.playMove(39)).toEqual({ status: "rejected", reason: "illegal_move" });
+    expect(await engine.playMove(39)).toEqual({ status: "rejected", reason: "small_board_closed" });
 
     expect(engine.undoTo(4).status).toBe("success");
     expect(engine.getSnapshot().ultimate).toMatchObject({ activeBoard: 4 });

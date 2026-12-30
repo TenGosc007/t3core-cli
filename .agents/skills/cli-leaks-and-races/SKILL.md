@@ -20,6 +20,7 @@ For every resource a change creates, name the line that releases it:
 | Created | Released by | Check |
 | --- | --- | --- |
 | Engine and its t3core session (`useGameEngine`) | [`createEngineLifecycle`](../../../src/features/Game/hooks/useGameEngine/createEngineLifecycle.ts): unmount stops the game and disposes it on the next tick | A `StrictMode` remount in development cancels the pending disposal and resumes the same game; a real unmount disposes it. |
+| Online engine's session and its subscription to the room ([`onlineEngine.ts`](../../../src/features/Game/engine/onlineEngine.ts)) | Each change of the game disposes the previous session; `dispose()` releases the last one and the subscription | The subscription starts in `start()`, never while the engine is created. The room itself belongs to `activeRoom.ts`. |
 | `useSyncExternalStore` subscription (`useGameStore`) | React, through the function `engine.subscribe` returns | `subscribe` and `getSnapshot` are stable for the engine's lifetime; never wrap them in a new function per render. |
 | AI vs AI pacing | t3core's `session.run({ moveDelayMs })`, cancelled by `stop()` and `dispose()` | The adapter's `isPlaying` flag is cleared before `stop()` and `dispose()`, so `restart()` and `undoTo()` do not start a new run afterwards. |
 | Timers in hooks (`useShowAfterDelay`) | The effect cleanup | Cleared on every key change and on unmount. |

@@ -37,22 +37,28 @@ describe("getMoveError", () => {
 
   it("names the small board to play in, or says that the field's has ended", () => {
     const boards = Array.from({ length: 9 }, () => null);
-    const result = rejected("illegal_move");
-
     expect(
-      getMoveError(result, 80, { ...GAME, ultimate: { activeBoard: 1, boards } }),
+      getMoveError(rejected("wrong_small_board"), 80, {
+        ...GAME,
+        ultimate: { activeBoard: 1, boards },
+      }),
     ).toBe("Field 81 is not in the top center board");
     expect(
-      getMoveError(result, 80, { ...GAME, ultimate: { activeBoard: null, boards } }),
+      getMoveError(rejected("small_board_closed"), 80, {
+        ...GAME,
+        ultimate: { activeBoard: null, boards },
+      }),
     ).toBe("Field 81 is in a finished board");
   });
 
   it.each([
-    ["illegal_move", "Field 5 cannot be selected"],
     ["invalid_index", "Field 5 does not exist"],
     ["not_started", "The game has not started yet"],
     ["paused", "The game is paused"],
     ["game_finished", "The game is over"],
+    ["wrong_turn", "It is not your turn"],
+    ["not_connected", "Not connected — wait for the connection"],
+    ["move_limit", "The game is too long to go on online"],
     ["session_error", "The AI failed — restart the game"],
   ] as const)("describes %s", (reason, message) => {
     expect(getMoveError(rejected(reason), 4, GAME)).toBe(message);

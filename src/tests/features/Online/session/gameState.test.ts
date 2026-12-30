@@ -1,6 +1,6 @@
+import type { OnlineEnding } from "@/features/Game/engine";
 import type {
   GameContext,
-  GameEnding,
   GameState,
 } from "@/features/Online/session/gameState";
 
@@ -19,11 +19,11 @@ const asX: GameContext = { ...asO, localSymbol: "X" };
 
 const game = (
   moves: number[],
-  ending: GameEnding | null = null,
+  ending: OnlineEnding | null = null,
 ): GameState => ({ moves, ending });
 
-const resigned = (player: "O" | "X"): GameEnding => ({ reason: "resigned", player });
-const absent = (player: "O" | "X"): GameEnding => ({ reason: "absent", player });
+const resigned = (player: "O" | "X"): OnlineEnding => ({ reason: "resigned", player });
+const absent = (player: "O" | "X"): OnlineEnding => ({ reason: "absent", player });
 
 describe("mergeGames", () => {
   it("adds the opponent's next move", () => {

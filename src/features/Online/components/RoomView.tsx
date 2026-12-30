@@ -68,7 +68,7 @@ const Invitation = ({ code, brokerUrl }: InvitationProps) => (
   </Box>
 );
 
-/** Until the board is shown here: the game itself comes with t3core 5. */
+/** Until the game screen can show an online game. */
 const Joined = ({ game }: { game: RoomGame }) => (
   <Box flexDirection="column">
     <Text color="green">

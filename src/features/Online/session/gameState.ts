@@ -1,18 +1,13 @@
+import type { OnlineEnding } from "@/features/Game/engine";
 import type { CliVariant, PlayerSymbol } from "@/features/Game/engine/types";
 
 import { PLAYER_SYMBOLS } from "@/features/Game/engine/types";
-
-/** How a game ended without a last move, and the player who lost by it. */
-export type GameEnding = {
-  readonly reason: "resigned" | "absent";
-  readonly player: PlayerSymbol;
-};
 
 /** What both players must agree on. */
 export type GameState = {
   /** Zero-based cells, oldest first. */
   readonly moves: readonly number[];
-  readonly ending: GameEnding | null;
+  readonly ending: OnlineEnding | null;
 };
 
 /** What the rules say about a list of moves from an empty board. */
@@ -43,7 +38,7 @@ export const isGameOver = (
   { variant, judge }: GameContext,
 ): boolean => ending !== null || judge(variant, moves) === "finished";
 
-const isSameEnding = (a: GameEnding | null, b: GameEnding | null): boolean =>
+const isSameEnding = (a: OnlineEnding | null, b: OnlineEnding | null): boolean =>
   a === b || (a?.reason === b?.reason && a?.player === b?.player);
 
 /**
@@ -51,9 +46,9 @@ const isSameEnding = (a: GameEnding | null, b: GameEnding | null): boolean =>
  * learned first: a resignation before an absence, then the one O lost by.
  */
 const pickEnding = (
-  a: GameEnding | null,
-  b: GameEnding | null,
-): GameEnding | null => {
+  a: OnlineEnding | null,
+  b: OnlineEnding | null,
+): OnlineEnding | null => {
   if (a === null || b === null) return a ?? b;
   if (a.reason !== b.reason) return a.reason === "resigned" ? a : b;
   return a.player === OPENING_SYMBOL ? a : b;
@@ -64,10 +59,10 @@ const pickEnding = (
  * the one we already have. Any other would let them end the game for us.
  */
 const getCredibleEnding = (
-  remote: GameEnding | null,
-  local: GameEnding | null,
+  remote: OnlineEnding | null,
+  local: OnlineEnding | null,
   localSymbol: PlayerSymbol,
-): GameEnding | null => {
+): OnlineEnding | null => {
   if (remote === null || isSameEnding(remote, local)) return remote;
   const loser =
     remote.reason === "absent" ? localSymbol : getOtherSymbol(localSymbol);

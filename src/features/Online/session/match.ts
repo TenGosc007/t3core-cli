@@ -1,7 +1,8 @@
 import type { RoomMessage } from "../protocol/messages";
 import type { OutgoingMessage } from "./channel";
-import type { GameContext, GameEnding, GameState } from "./gameState";
-import type { OpponentStatus, RoomGame } from "./types";
+import type { GameContext, GameState } from "./gameState";
+import type { RoomGame } from "./types";
+import type { OnlineEnding, OpponentStatus } from "@/features/Game/engine";
 
 import { getOtherSymbol, isGameOver, mergeGames, NEW_GAME } from "./gameState";
 
@@ -62,7 +63,7 @@ export const addMove = (match: Match, cell: number): Match =>
   withState(match, { ...match.state, moves: [...match.state.moves, cell] });
 
 /** Ends a running game without a move; a finished one stays as it is. */
-export const endMatch = (match: Match, ending: GameEnding): Match =>
+export const endMatch = (match: Match, ending: OnlineEnding): Match =>
   match.isOver ? match : withState(match, { ...match.state, ending });
 
 export const offerRematch = (match: Match): Match =>
