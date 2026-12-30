@@ -24,33 +24,15 @@ last choice.
 
 ## Online rooms
 
-- **Create a room** — choose the board and who starts. The room shows its code
-  and a command for your friend; `c` asks the terminal to copy the command.
-  Some terminals ignore that, so you can also select it. The bell rings when
-  your friend joins.
-- **Join a room** — type or paste the code and press `Enter`. Here only `Esc`
-  goes back, because `q` can be part of a code.
+**🌐 Online** has two options:
 
-The game starts as soon as both players are in the room:
+- **Create a room** — choose the board and who starts, then send your friend the
+  code or the command on the screen.
+- **Join a room** — type or paste a code, or start the command with `--join`.
 
-- The prompt shows whose turn it is, **You** or **Opponent**, and the bell rings
-  when your opponent moves. Their latest move is marked with `‹ ›`.
-- `q` or `Esc` asks whether to give up; `y` ends the game and `n` returns to it.
-  After that you are still in the room.
-- When the game has ended, `Enter` offers a rematch, which starts once both
-  players want it. The players swap symbols, so the other one starts.
-- If a connection breaks, the game waits and goes on when it is back. When your
-  opponent has been away for a minute, you can end the game as your win: answer
-  `y`, or `n` to go on waiting. `Esc` asks again.
-- If your window becomes too narrow for the board, the game only hides it until
-  the window is wide enough.
-- There is no move history and no undo.
-
-A room exists only while the host keeps it open. `q` or `Esc` leaves it.
-Everyone who has the code can join, so send it privately. Messages are
-encrypted with keys made from the code, but the broker that passes them on
-sees the players' IP addresses and when they play. See `--broker` in
-[Command-line options](command-line-options.md#cli-flags) to use another one.
+The game starts when both players are in the room. It has no move history or
+undo, and `q` or `Esc` asks whether to give up. See [Play online](play-online.md)
+for rematches, broken connections, other brokers and privacy.
 
 ## Game mode
 

@@ -72,5 +72,6 @@ home screen asks whether to quit.
 ## Next steps
 
 - [Play a game](play-a-game.md): every game mode, difficulty level and key.
+- [Play online](play-online.md): a private room for you and a friend.
 - [Command-line options](command-line-options.md): flags and settings.
 - [Troubleshooting](troubleshooting.md): common problems and their fixes.

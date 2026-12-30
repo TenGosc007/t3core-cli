@@ -46,8 +46,8 @@ show history, even when it is enabled.
 to `home`.
 
 **Fix.** Use one of `home`, `settings`, `gameType`, `gameMode`, `board`,
-`difficulty`, `firstPlayer`, `level`, `game`, `records` or `about`. Case and separators
-are ignored, so `game-mode` also works.
+`difficulty`, `firstPlayer`, `level`, `online`, `joinRoom`, `room`, `game`,
+`records` or `about`. Case and separators are ignored, so `game-mode` also works.
 
 ## There is no sound
 
@@ -97,12 +97,49 @@ while it is shown, more in a narrower window.
 ## 15×15 or 9×9 does not start, or the game stopped
 
 **Cause.** The 15×15 board needs a terminal at least 97 columns wide, and
-9×9 Ultimate at least 52. The game refuses the board in a narrower window and stops a running game when
-the window becomes narrower than that.
+9×9 Ultimate at least 52. The game refuses the board in a narrower window and
+stops a running game when the window becomes narrower than that. An online game
+is not stopped: its board returns when the window is wide enough.
 
 **Fix.** Widen the window or reduce the font size, then go back with `q` and
 start the game again. A stopped game cannot continue. See
 [Play a game](play-a-game.md#board).
+
+## An online room does not connect
+
+**Cause.** `Connecting…` stays when the broker does not answer. The public broker
+can take a few seconds or be down, and some company, school and hotel networks
+block its port 8883.
+
+**Fix.** Wait about ten seconds. Then try the same broker over a WebSocket. The
+other player can keep the default address:
+
+```bash
+t3core-cli --broker wss://broker.hivemq.com:8884/mqtt
+```
+
+If that does not connect either, both of you can use
+[another broker](play-online.md#use-another-broker). SOCKS proxies are not
+supported; with `MQTTJS_SOCKS_PROXY` set, online rooms do not connect.
+
+## `No answer yet` when joining a room
+
+**Cause.** You are connected to the broker, but no host answers for this code:
+it has a typing mistake, the host has closed the room, or the host uses another
+broker.
+
+**Fix.** Ask the host whether the room is still open and copy the whole command
+from their screen, including `--broker` if it is there. Joining goes on by
+itself, so you do not have to start again when the host was only late.
+
+## `c` does not copy the command
+
+**Cause.** The game asks the terminal to copy (OSC 52) and gets no answer. Some
+terminals ignore the request or allow it only in their settings, and `tmux` and
+`screen` can hold it back.
+
+**Fix.** Select the command on the screen and copy it, or allow programs to use
+the clipboard in your terminal's settings.
 
 ## Report a bug
 

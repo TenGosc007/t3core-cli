@@ -311,9 +311,9 @@ describes.
 
 ## Navigation
 
-[`ROUTES`](src/navigation/types.ts) lists the eleven screens: home,
+[`ROUTES`](src/navigation/types.ts) lists the fourteen screens: home,
 settings, game type, game mode, board, difficulty, first player, level,
-game, records and about. The typed
+online, room code, room, game, records and about. The typed
 [`useNavigate`](src/navigation/useNavigate.ts) requires route state where a
 route declares it and rings the bell when enabled; `useNavigateTo` takes a
 `RouteTarget` chosen at runtime.
