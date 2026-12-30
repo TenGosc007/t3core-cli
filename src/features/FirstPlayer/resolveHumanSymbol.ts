@@ -15,6 +15,6 @@ export const resolveHumanSymbol = (
   random: () => number = Math.random,
 ): PlayerSymbol => {
   if (firstPlayer === "human") return OPENING_SYMBOL;
-  if (firstPlayer === "ai") return SECOND_SYMBOL;
+  if (firstPlayer === "opponent") return SECOND_SYMBOL;
   return random() < 0.5 ? OPENING_SYMBOL : SECOND_SYMBOL;
 };

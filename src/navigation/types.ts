@@ -4,6 +4,7 @@ import type {
   FirstPlayerRouteState,
   GameRouteState,
   LevelRouteState,
+  RoomRouteState,
 } from "./routeState";
 
 export const ROUTES = {
@@ -15,6 +16,9 @@ export const ROUTES = {
   difficulty: "/difficulty",
   firstPlayer: "/first-player",
   level: "/level",
+  online: "/online",
+  joinRoom: "/join-room",
+  room: "/room",
   game: "/game",
   records: "/records",
   about: "/about",
@@ -28,6 +32,7 @@ export type RouteState = {
   [ROUTES.difficulty]: DifficultyRouteState;
   [ROUTES.firstPlayer]: FirstPlayerRouteState;
   [ROUTES.level]: LevelRouteState;
+  [ROUTES.room]: RoomRouteState;
   [ROUTES.game]: GameRouteState;
 };
 

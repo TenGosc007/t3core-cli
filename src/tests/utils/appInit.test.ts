@@ -16,11 +16,14 @@ vi.mock("@/services/settings", () => {
 
 vi.mock("@/utils/cli", () => ({
   getCliFlags: vi.fn(),
+  getBrokerUrl: vi.fn(() => null),
 }));
 
+import { DEFAULT_BROKER_URL } from "@/services/network/brokerUrl";
+import { useBrokerStore } from "@/services/network/useBrokerStore";
 import { useSettingsStore } from "@/services/settings";
 import { appInit } from "@/utils/appInit";
-import { getCliFlags } from "@/utils/cli";
+import { getBrokerUrl, getCliFlags } from "@/utils/cli";
 
 describe("appInit", () => {
   beforeEach(() => {
@@ -38,6 +41,20 @@ describe("appInit", () => {
     appInit();
     // load() is called internally via useSettingsStore.getState().load()
     // since we mock the store, we just verify no crash
+  });
+
+  it("uses the broker flag, and the default broker without it", () => {
+    vi.mocked(getCliFlags).mockReturnValue({
+      sound: undefined,
+      arrowNav: undefined,
+      showHistory: undefined,
+      mobile: undefined,
+    });
+    appInit();
+    expect(useBrokerStore.getState().url).toBe(DEFAULT_BROKER_URL);
+    vi.mocked(getBrokerUrl).mockReturnValueOnce("wss://broker.example/mqtt");
+    appInit();
+    expect(useBrokerStore.getState().url).toBe("wss://broker.example/mqtt");
   });
 
   it("applies sound flag", () => {

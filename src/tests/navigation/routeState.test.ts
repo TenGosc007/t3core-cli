@@ -29,7 +29,7 @@ describe("parseGameRouteState", () => {
   it.each([
     ["missing state", null],
     ["state without a mode", {}],
-    ["an unknown mode", { mode: "online", variant: CLASSIC }],
+    ["an unknown mode", { mode: "unknown", variant: CLASSIC }],
     ["a non-object state", "ai"],
     ["PvP without a variant", { mode: "pvp" }],
     ["an unknown variant", { mode: "pvp", variant: "nine-in-row-15x15" }],
@@ -59,7 +59,7 @@ describe("parseBoardRouteState", () => {
     expect(parseBoardRouteState({ mode })).toEqual({ mode });
   });
 
-  it.each([null, { mode: "online" }])(
+  it.each([null, { mode: "unknown" }])(
     "falls back to the AI mode for %j",
     (state) => {
       expect(parseBoardRouteState(state)).toEqual({ mode: "ai" });

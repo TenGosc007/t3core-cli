@@ -1,3 +1,4 @@
+import type { OnlineGame, OnlineLinkState } from "./onlineLink";
 import type {
   AIDifficulty,
   BoardSnapshot,
@@ -6,6 +7,7 @@ import type {
   GamePlayers,
   GameStatus,
   PlayerSymbol,
+  PlayMoveResult as SessionMoveResult,
   SessionPhase,
   UltimateState,
   VanishingState,
@@ -25,7 +27,6 @@ export type {
   GamePlayers,
   GameStatus,
   PlayerSymbol,
-  PlayMoveResult,
   RestartResult,
   SessionSnapshot,
   StartResult,
@@ -36,6 +37,17 @@ export type {
   VariantDescriptor,
   VariantId,
 } from "t3core";
+
+/**
+ * The outcome of a move. An online game adds two refusals: the connection is
+ * down, or the game has as many moves as the players can exchange.
+ */
+export type PlayMoveResult =
+  | SessionMoveResult
+  | {
+      readonly status: "rejected";
+      readonly reason: "not_connected" | "move_limit";
+    };
 
 /** Game modes offered by the CLI; the adapter maps them to t3core modes. */
 export const GAME_MODE = {
@@ -87,6 +99,9 @@ export const DEFAULT_VARIANT: CliVariant = "classic-3x3";
  * adapter plays it as an AI game, and the snapshot marks it as ranked.
  */
 export const RANKED_MODE = "ranked";
+
+/** A game against a player on another computer. Not a `GameMode` either. */
+export const ONLINE_MODE = "online";
 
 /** Boards offered in Ranked, smallest first; 3×3 always ends in a draw. */
 export const RANKED_VARIANTS = [
@@ -164,6 +179,13 @@ export type GameConfig =
       level: RankedLevel;
     };
 
+/** What an online game adds to a game of two people. */
+export type OnlineState = Pick<
+  OnlineGame,
+  "gameId" | "localSymbol" | "opponent" | "canClaimAbsence" | "rematch"
+> &
+  Pick<OnlineLinkState, "connection" | "isOpen">;
+
 /** Session lifecycle phase reported by t3core. */
 export type GamePhase = SessionPhase;
 
@@ -177,10 +199,12 @@ export type HistoryEntry = {
 
 /** Render state exposed to the UI; stable until the game changes. */
 export type GameSnapshot = {
-  /** A ranked game plays in the AI mode; see `ranked`. */
+  /** A ranked game plays in the AI mode, an online one in PvP. */
   readonly mode: GameMode;
   /** The ranked level, or null outside Ranked. */
   readonly ranked: RankedGame | null;
+  /** The room's part of an online game, or null in other games. */
+  readonly online: OnlineState | null;
   readonly phase: GamePhase;
   /**
    * Whether t3core measures the game's time, which only a ranked game does.
@@ -215,6 +239,7 @@ export type GameSnapshot = {
    * object for the whole game.
    */
   readonly players: GamePlayers;
+  /** Whether the user may move now; false online without a connection. */
   readonly canPlay: boolean;
   readonly movesCount: number;
   /** Moves that led to `board`, oldest first; the same array until it changes. */

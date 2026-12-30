@@ -5,6 +5,7 @@ import type {
   PlayerSymbol,
   VanishingState,
 } from "../../engine/gameEngine";
+import type { LocalPlayer } from "../../utils/localSymbol";
 
 import {
   NO_SELECTION,
@@ -12,6 +13,7 @@ import {
 } from "@/features/Game/constants/gameConstants";
 
 import { getHistoryBoard } from "../../engine/gameEngine";
+import { getLocalSymbol } from "../../utils/localSymbol";
 import { getSmallBoardIndex } from "../../utils/smallBoards";
 
 export type CellViewModel = {
@@ -28,10 +30,10 @@ export type CellViewModel = {
   /** Part of a line that won the game. */
   isWinning: boolean;
   /**
-   * The AI's latest move, marked with `‹ ›` unless the cursor's brackets or
+   * The opponent's latest move, marked with `‹ ›` unless the cursor's brackets or
    * a winning line already mark the cell.
    */
-  isLastAIMove: boolean;
+  isLastOpponentMove: boolean;
   /**
    * The symbol its player's next move removes, marked with `( )` unless the
    * cursor's brackets already mark the cell.
@@ -57,7 +59,7 @@ export const isSameCell = (a: CellViewModel, b: CellViewModel): boolean =>
   a.isSelected === b.isSelected &&
   a.isHighlighted === b.isHighlighted &&
   a.isWinning === b.isWinning &&
-  a.isLastAIMove === b.isLastAIMove &&
+  a.isLastOpponentMove === b.isLastOpponentMove &&
   a.isVanishing === b.isVanishing &&
   a.isPlayable === b.isPlayable &&
   a.isDrawn === b.isDrawn;
@@ -93,20 +95,22 @@ export const getWinningLines = (
     : NO_LINES;
 
 /**
- * The cell of the AI's latest move, so the user sees at once where it
- * played: in a game against the AI, its last move, which stays marked while
- * it thinks about the next one; in AI vs AI, the latest move. Null in Player
- * vs Player, before the AI has moved, and in a history preview, which shows
- * an earlier position.
+ * The cell of the opponent's latest move, so the user sees at once where it
+ * was played: against the AI or online, the opponent's last move, which stays
+ * marked until the next one; in AI vs AI, the latest move. Null when both
+ * players share the terminal, before the opponent has moved, and in a history
+ * preview, which shows an earlier position.
  */
-export const getLastAIMove = (
-  game: Pick<GameSnapshot, "mode" | "humanSymbol" | "moves" | "board">,
+export const getLastOpponentMove = (
+  game: Pick<GameSnapshot, "mode" | "moves" | "board"> & LocalPlayer,
   board: BoardSnapshot,
 ): number | null => {
-  if (board !== game.board || game.mode === "pvp") return null;
+  const localSymbol = getLocalSymbol(game);
+  const isShared = game.mode === "pvp" && localSymbol === null;
+  if (board !== game.board || isShared) return null;
   for (let i = game.moves.length - 1; i >= 0; i--) {
     const move = game.moves[i];
-    if (move && move.player !== game.humanSymbol) return move.position;
+    if (move && move.player !== localSymbol) return move.position;
   }
   return null;
 };
@@ -195,19 +199,19 @@ const NOT_PLAYABLE = "·";
 
 /**
  * A cell's label, padded to `width`: bracketed when selected, between `( )`
- * when its symbol vanishes next, and between `‹ ›` when it is the AI's latest
- * move.
+ * when its symbol vanishes next, and between `‹ ›` when it is the opponent's
+ * latest move.
  */
 export const formatCell = (
   {
     value,
     isSelected,
-    isLastAIMove = false,
+    isLastOpponentMove = false,
     isVanishing = false,
     isPlayable = true,
   }: Pick<CellViewModel, "value" | "isSelected"> &
     Partial<
-      Pick<CellViewModel, "isLastAIMove" | "isVanishing" | "isPlayable">
+      Pick<CellViewModel, "isLastOpponentMove" | "isVanishing" | "isPlayable">
     >,
   width: number,
 ): string => {
@@ -217,7 +221,7 @@ export const formatCell = (
       : padLabel(value, width);
   if (isSelected) return `[${label}]`;
   if (isVanishing) return `(${label})`;
-  return isLastAIMove ? `‹${label}›` : ` ${label} `;
+  return isLastOpponentMove ? `‹${label}›` : ` ${label} `;
 };
 
 /** How a cell's label is drawn. */
@@ -264,8 +268,8 @@ export type BoardMarks = {
    * cursor color.
    */
   highlightSelection?: boolean;
-  /** The cell of the AI's latest move; see `getLastAIMove`. */
-  lastAIMove?: number | null;
+  /** The cell of the opponent's latest move; see `getLastOpponentMove`. */
+  lastOpponentMove?: number | null;
   /** The symbols that vanish next; see `getVanishing`. */
   vanishing?: VanishingState | null;
   /** The small boards of Ultimate, cell by cell; see `getUltimateCells`. */
@@ -282,7 +286,7 @@ export const toGrid = (
   {
     winningLines = NO_LINES,
     highlightSelection = true,
-    lastAIMove = null,
+    lastOpponentMove = null,
     vanishing = null,
     ultimateCells = null,
   }: BoardMarks = {},
@@ -301,8 +305,8 @@ export const toGrid = (
         isHighlighted: isSelected && highlightSelection && !isWinning,
         isWinning,
         // Once the user wins the small board, the cell shows their symbol.
-        isLastAIMove:
-          index === lastAIMove &&
+        isLastOpponentMove:
+          index === lastOpponentMove &&
           !isSelected &&
           !isWinning &&
           value === board[index],

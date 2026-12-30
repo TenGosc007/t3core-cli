@@ -23,10 +23,12 @@ const loadCli = async (args: string[]) => {
   return import("@/utils/cli");
 };
 
-/** Every flag the parser reads: the boolean flags and `--screen`. */
+/** Every flag the parser reads: the boolean flags and those with a text. */
 const parsedFlags = async () => [
   ...Object.keys((await loadCli([])).getCliFlags()),
   "screen",
+  "join",
+  "broker",
 ];
 
 const helpText = async () => {

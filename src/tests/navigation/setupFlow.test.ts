@@ -6,6 +6,7 @@ import {
   parseFirstPlayerRouteState,
   parseGameRouteState,
   parseLevelRouteState,
+  parseRoomRouteState,
 } from "@/navigation/routeState";
 import {
   getBoardGameType,
@@ -14,8 +15,10 @@ import {
   getFirstPlayerTarget,
   getGameTypeTarget,
   getInitialEntries,
+  getJoinEntries,
   getLevelTarget,
   getModeTarget,
+  getOnlineTarget,
   getSetupStepTitle,
 } from "@/navigation/setupFlow";
 import { ROUTES } from "@/navigation/types";
@@ -119,6 +122,53 @@ describe("ranked setup flow", () => {
   });
 });
 
+describe("online setup flow", () => {
+  it("asks for the board and who starts before it creates a room", () => {
+    expect(getGameTypeTarget("online")).toEqual({ path: ROUTES.online });
+    expect(getOnlineTarget("create")).toEqual({
+      path: ROUTES.board,
+      state: { mode: "online" },
+    });
+    expect(getBoardTarget({ mode: "online" }, "ultimate-9x9")).toEqual({
+      path: ROUTES.firstPlayer,
+      state: { mode: "online", variant: "ultimate-9x9" },
+    });
+    expect(
+      getFirstPlayerTarget({ mode: "online", variant: "ultimate-9x9" }, "X"),
+    ).toEqual({
+      path: ROUTES.room,
+      state: { role: "host", variant: "ultimate-9x9", hostSymbol: "X" },
+    });
+  });
+
+  it("asks for the code before it joins a room", () => {
+    expect(getOnlineTarget("join")).toEqual({ path: ROUTES.joinRoom });
+  });
+
+  it("walks back from a room opened with --screen", () => {
+    expect(getInitialEntries(ROUTES.room).map((entry) => entry.pathname)).toEqual([
+      ROUTES.home,
+      ROUTES.gameType,
+      ROUTES.online,
+      ROUTES.board,
+      ROUTES.firstPlayer,
+      ROUTES.room,
+    ]);
+  });
+
+  it("walks back from --join through the code to home", () => {
+    const entries = getJoinEntries("ABCDEFGHJKMNPQRS");
+    expect(entries.map((entry) => entry.pathname)).toEqual([
+      ROUTES.home,
+      ROUTES.gameType,
+      ROUTES.online,
+      ROUTES.joinRoom,
+      ROUTES.room,
+    ]);
+    expect(entries.at(-1)?.state).toEqual({ role: "guest", code: "ABCDEFGHJKMNPQRS" });
+  });
+});
+
 describe("getSetupStepTitle", () => {
   it.each([
     [ROUTES.gameType, "Game Type"],
@@ -127,6 +177,9 @@ describe("getSetupStepTitle", () => {
     [ROUTES.difficulty, "Difficulty"],
     [ROUTES.firstPlayer, "Who Starts"],
     [ROUTES.level, "Level"],
+    [ROUTES.online, "Private Room"],
+    [ROUTES.joinRoom, "Room Code"],
+    [ROUTES.room, "Room"],
   ] as const)("names %s %s", (path, title) => {
     expect(getSetupStepTitle(path)).toBe(title);
   });
@@ -196,6 +249,7 @@ describe("getInitialEntries", () => {
     [ROUTES.difficulty, parseDifficultyRouteState],
     [ROUTES.firstPlayer, parseFirstPlayerRouteState],
     [ROUTES.level, parseLevelRouteState],
+    [ROUTES.room, parseRoomRouteState],
     [ROUTES.game, parseGameRouteState],
   ] as const)("gives %s the state it falls back to", (screen, parse) => {
     expect(getInitialEntries(screen).slice(-1)[0]?.state).toEqual(parse(undefined));

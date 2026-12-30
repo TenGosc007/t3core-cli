@@ -2,14 +2,15 @@
 
 ## Supported versions
 
-Security fixes target the most recent release on each npm dist-tag:
+Security fixes target only the most recent release on npm:
 
-| Tag | Line | Status |
-| --- | --- | --- |
-| `canary` | 2.x prereleases | Supported |
-| `latest` | 1.x | Supported until 2.0.0 is released as `latest` |
+| Version | Status |
+| --- | --- |
+| The newest release under the `latest` dist-tag | Supported |
+| Every older release | Not supported |
 
-Upgrade to the most recent version of your line before reporting an issue.
+Upgrade to the newest version before reporting an issue. `npx t3core-cli@latest`
+runs it without an installation.
 
 ## Reporting a vulnerability
 
@@ -30,12 +31,16 @@ Do not include secrets, credentials or personal data in a report.
 
 ## Scope
 
-t3core-cli runs locally in the user's terminal. It has no network access and
-stores only its settings in the user's configuration directory. Relevant
+t3core-cli runs locally in the user's terminal and stores its settings and
+records in the user's configuration directory. It uses the network only for
+online rooms, through an MQTT broker; the messages are encrypted with keys
+derived from the room code, while the broker sees IP addresses, timing and sizes. Relevant
 reports include:
 
 - command-line flags or a modified settings file that crash the command,
   corrupt saved settings or run unintended code;
+- messages from a broker or an opponent that crash the command, reveal a room
+  code or key, or change a game against its rules;
 - output that injects unexpected terminal control sequences;
 - vulnerable runtime dependencies or package contents that affect users;
 - release tooling issues that could publish a tampered package.

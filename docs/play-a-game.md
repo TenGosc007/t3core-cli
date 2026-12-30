@@ -17,8 +17,22 @@ last choice.
   when it is enabled. The game mode screen comes next.
 - **🏆 Ranked** — a timed game against the AI on a larger board; see
   [Ranked games](#ranked-games).
+- **🌐 Online** — a private room for you and a friend on another computer; see
+  [Online rooms](#online-rooms).
 
 ![Game type screen with Casual selected](img/game-type.png)
+
+## Online rooms
+
+**🌐 Online** has two options:
+
+- **Create a room** — choose the board and who starts, then send your friend the
+  code or the command on the screen.
+- **Join a room** — type or paste a code, or start the command with `--join`.
+
+The game starts when both players are in the room. It has no move history or
+undo, and `q` or `Esc` asks whether to give up. See [Play online](play-online.md)
+for rematches, broken connections, other brokers and privacy.
 
 ## Game mode
 
@@ -146,7 +160,7 @@ whole line.
 - When it is disabled, enter a field number to place a move: `1`–`9` on 3×3, `1`–`25` on 5×5, `1`–`49` on 7×7, `1`–`81` on 9×9 or `1`–`225` on 15×15. Fields are numbered row by row from the top left. In AI vs AI, the board only shows the game.
 - With arrow keys, the selection starts in the center of the board and wraps around at its edges.
 - Empty fields show their number dimmed, so `O` and `X` stand out; the selection stays bright yellow.
-- In a game against the AI, including ranked games, the AI's latest move is marked with `‹ ›`, for example `‹ X›` on 7×7, until it moves again. In AI vs AI the latest move is marked. The selection's brackets and the winning line take precedence on the same field, and a history preview shows no mark.
+- In a game against the AI, including ranked games, and online the opponent's latest move is marked with `‹ ›`, for example `‹ X›` on 7×7, until the next one. In AI vs AI the latest move is marked. The selection's brackets and the winning line take precedence on the same field, and a history preview shows no mark.
 - On [9×9 Ultimate](#ultimate-tic-tac-toe), only the fields where the next move may go show their numbers.
 - On a [vanishing board](#vanishing-boards), the symbol each player loses next is shown in parentheses.
 - Press `h` to show or hide move history after at least one move; with typed input, type `h` and press `Enter` during the game, or press `h` alone once it has ended; to close history again, type `h` and press `Enter` (only when Show Game History is enabled, and never in a ranked game). In AI vs AI, history opens once the game has ended, and continuing from an earlier position lets the AI players play on from there.

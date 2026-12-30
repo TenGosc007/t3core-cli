@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.0.0](https://github.com/TenGosc007/t3core-cli/compare/v4.0.0...v5.0.0) (2026-12-30)
+
+### Features
+
+* **online:** create and join encrypted private rooms ([#75](https://github.com/TenGosc007/t3core-cli/issues/75)) ([48cd4d5](https://github.com/TenGosc007/t3core-cli/commit/48cd4d50671ee4d770629ad6e884c675087715dc))
+* **online:** play games in private rooms ([#76](https://github.com/TenGosc007/t3core-cli/issues/76)) ([367b0bf](https://github.com/TenGosc007/t3core-cli/commit/367b0bf96c08d48a56e562ffd2032232326fc9e8))
+
 ## [4.0.0](https://github.com/TenGosc007/t3core-cli/compare/v3.2.1...v4.0.0) (2026-12-29)
 
 ### Features

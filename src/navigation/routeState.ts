@@ -5,6 +5,7 @@ import {
   DEFAULT_RANKED_VARIANT,
   DEFAULT_VARIANT,
   GAME_MODE,
+  ONLINE_MODE,
   PLAYER_SYMBOLS,
   RANKED_LEVELS,
   RANKED_MODE,
@@ -17,7 +18,13 @@ const variantSchema = z.enum(CLI_VARIANTS);
 const rankedVariantSchema = z.enum(RANKED_VARIANTS);
 
 const boardRouteStateSchema = z.object({
-  mode: z.enum([GAME_MODE.pvp, GAME_MODE.ai, GAME_MODE.aivsai, RANKED_MODE]),
+  mode: z.enum([
+    GAME_MODE.pvp,
+    GAME_MODE.ai,
+    GAME_MODE.aivsai,
+    RANKED_MODE,
+    ONLINE_MODE,
+  ]),
 });
 
 const difficultyRouteStateSchema = z.object({
@@ -25,11 +32,30 @@ const difficultyRouteStateSchema = z.object({
   variant: variantSchema,
 });
 
-const firstPlayerRouteStateSchema = z.object({
+const aiFirstPlayerSchema = z.object({
   mode: z.literal(GAME_MODE.ai),
   variant: variantSchema,
   difficulty: difficultySchema,
 });
+
+const firstPlayerRouteStateSchema = z.discriminatedUnion("mode", [
+  aiFirstPlayerSchema,
+  z.object({ mode: z.literal(ONLINE_MODE), variant: variantSchema }),
+]);
+
+const roomRouteStateSchema = z.discriminatedUnion("role", [
+  z.object({
+    role: z.literal("host"),
+    variant: variantSchema,
+    /** The host's symbol in the first game. */
+    hostSymbol: z.enum(PLAYER_SYMBOLS),
+  }),
+  z.object({
+    role: z.literal("guest"),
+    /** A code as `parseRoomCode` returns it. */
+    code: z.string(),
+  }),
+]);
 
 const levelRouteStateSchema = z.object({
   mode: z.literal(RANKED_MODE),
@@ -38,7 +64,7 @@ const levelRouteStateSchema = z.object({
 
 const gameRouteStateSchema = z.discriminatedUnion("mode", [
   z.object({ mode: z.literal(GAME_MODE.pvp), variant: variantSchema }),
-  z.extend(firstPlayerRouteStateSchema, {
+  z.extend(aiFirstPlayerSchema, {
     humanSymbol: z.enum(PLAYER_SYMBOLS),
   }),
   z.object({
@@ -57,6 +83,8 @@ export type DifficultyRouteState = z.infer<typeof difficultyRouteStateSchema>;
 export type FirstPlayerRouteState = z.infer<typeof firstPlayerRouteStateSchema>;
 /** Choices made before the ranked level screen. */
 export type LevelRouteState = z.infer<typeof levelRouteStateSchema>;
+/** The room to open or to join. */
+export type RoomRouteState = z.infer<typeof roomRouteStateSchema>;
 /** Complete game setup; a `GameConfig` without a seed. */
 export type GameRouteState = z.infer<typeof gameRouteStateSchema>;
 
@@ -70,7 +98,8 @@ const parseOr =
 /**
  * Validates navigation state. A missing or invalid state, for example after
  * `--screen`, falls back to the AI mode on setup screens and to PvP in game,
- * on the classic board; the level screen falls back to Ranked on 7×7.
+ * on the classic board; the level screen falls back to Ranked on 7×7, and
+ * the room screen to a new room on the classic board.
  */
 export const parseBoardRouteState = parseOr<BoardRouteState>(
   boardRouteStateSchema,
@@ -94,6 +123,11 @@ export const parseFirstPlayerRouteState = parseOr<FirstPlayerRouteState>(
 export const parseLevelRouteState = parseOr<LevelRouteState>(
   levelRouteStateSchema,
   { mode: RANKED_MODE, variant: DEFAULT_RANKED_VARIANT },
+);
+
+export const parseRoomRouteState = parseOr<RoomRouteState>(
+  roomRouteStateSchema,
+  { role: "host", variant: DEFAULT_VARIANT, hostSymbol: PLAYER_SYMBOLS[0] },
 );
 
 export const parseGameRouteState = parseOr<GameRouteState>(

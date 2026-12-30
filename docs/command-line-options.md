@@ -10,7 +10,9 @@ settings are stored. `t3core-cli --help` prints the same flags.
 t3core-cli [options]
 ```
 
-- `--screen` — initial screen to show (`home`, `settings`, `gameType`, `gameMode`, `board`, `difficulty`, `firstPlayer`, `level`, `game`, `records`, `about`). Case and separators are ignored, so `game-mode` also works. Unknown values open `home`. Casual setup screens opened this way assume Player vs AI on the 3×3 board at normal difficulty, `level` assumes a ranked game on 7×7, and `game` starts Player vs Player on 3×3. `q` or `Esc` then goes back through the screens that lead there, as if you had chosen those options, to the home screen. Defaults to `home`.
+- `--screen` — initial screen to show (`home`, `settings`, `gameType`, `gameMode`, `board`, `difficulty`, `firstPlayer`, `level`, `online`, `joinRoom`, `room`, `game`, `records`, `about`). Case and separators are ignored, so `game-mode` also works. Unknown values open `home`. Casual setup screens opened this way assume Player vs AI on the 3×3 board at normal difficulty, `level` assumes a ranked game on 7×7, `room` creates an online room for 3×3 in which you play `O`, and `game` starts Player vs Player on 3×3. `q` or `Esc` then goes back through the screens that lead there, as if you had chosen those options, to the home screen. Defaults to `home`.
+- `--join` — code of an online room to join at once, such as `ABCD-EFGH-JKMN-PQRS`. Case, spaces and dashes in the code are ignored. Something else than a code ends the command with an error.
+- `--broker` — address of the MQTT broker for online rooms in this run, `mqtts://` or `wss://`; unencrypted `mqtt://` and `ws://` work only for a broker on the same computer. Both players need the same broker. Defaults to the public test broker `mqtts://broker.hivemq.com:8883`, which has no availability guarantee. A refused address ends the command with an error, so a typing mistake never leads to the public broker. See [Use another broker](play-online.md#use-another-broker).
 - `--sound` — enable or disable sound (`true`/`false`). Without it, the saved **Sound** setting applies.
 - `--arrowNav` — enable or disable arrow-key navigation (`true`/`false`). Without it, the saved **Use Arrow Keys** setting applies.
 - `--showHistory` — enable or disable the game history feature (`true`/`false`). Without it, the saved **Show Game History** setting applies.
@@ -24,6 +26,8 @@ t3core-cli --screen=gameMode
 t3core-cli --screen=settings
 t3core-cli --sound=false --arrowNav=false --showHistory=true
 t3core-cli --mobile
+t3core-cli --join ABCD-EFGH-JKMN-PQRS
+t3core-cli --broker wss://broker.example.com:8084/mqtt
 ```
 
 ## Settings
@@ -79,5 +83,6 @@ older version shows no records and keeps new ones until it quits.
 ## Next steps
 
 - [Play a game](play-a-game.md): the keys each setting affects.
+- [Play online](play-online.md): rooms, `--join` and `--broker` in use.
 - [Troubleshooting](troubleshooting.md): reset the settings and fix input
   problems.

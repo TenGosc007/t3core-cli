@@ -35,7 +35,7 @@ export const useGameCommands = ({
   }, [engine, dispatch]);
 
   const toggleHistory = useCallback(() => {
-    const { history, phase, mode, ranked } = engine.getSnapshot();
+    const { history, phase, mode, ranked, online } = engine.getSnapshot();
     const toggle = getHistoryToggle({
       showHistory: useSettingsStore.getState().showHistory,
       isHistoryModeOn: ui.historyMode,
@@ -43,6 +43,7 @@ export const useGameCommands = ({
       historyLength: history.length,
       isAutoPlay: mode === "aivsai",
       isRanked: ranked !== null,
+      isOnline: online !== null,
     });
 
     if (toggle.type === "error") {

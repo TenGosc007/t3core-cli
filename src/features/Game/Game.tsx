@@ -13,7 +13,7 @@ import { Board } from "./components/Board";
 import {
   getBoardHeight,
   getDisplayedBoard,
-  getLastAIMove,
+  getLastOpponentMove,
   getSelectedCell,
   getUltimateCells,
   getVanishing,
@@ -46,6 +46,8 @@ type GameProps = {
   afterGameContent?: ReactNode;
   /** Shown instead of the board, such as when the window is too narrow. */
   boardNotice?: string | null;
+  /** Shown below the board while something stops a running game. */
+  notice?: string | null;
 };
 
 type GameBoardProps = Pick<GameProps, "gameState" | "ui"> & {
@@ -82,7 +84,7 @@ const GameBoard = ({
       selectedCell={getSelectedCell(gameState, ui.selectedCell)}
       winningLines={getWinningLines(gameState, board)}
       highlightSelection={!ui.historyMode}
-      lastAIMove={getLastAIMove(gameState, board)}
+      lastOpponentMove={getLastOpponentMove(gameState, board)}
       vanishing={getVanishing(gameState, board)}
       ultimateCells={ultimateCells}
       dimColor={ui.historyMode || isAIThinking}
@@ -98,6 +100,7 @@ export const Game = ({
   afterGameView = null,
   afterGameContent,
   boardNotice = null,
+  notice = null,
 }: GameProps) => {
   const arrowNav = useSettingsArrowNav();
   const isAIThinking = useAIThinkingIndicator(gameState);
@@ -159,6 +162,7 @@ export const Game = ({
           roles={gameState}
           engineError={gameState.error}
           inputError={ui.inputError}
+          notice={notice}
           history={gameState.history}
           isInHistoryMode={ui.historyMode}
           historySelectedIndex={ui.historySelectedIndex}
