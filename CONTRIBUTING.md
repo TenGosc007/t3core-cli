@@ -406,9 +406,10 @@ The published package declares its minimum Node.js version in `engines.node`.
 That declaration describes users of the installed command. CI builds the
 command with the pinned version, then runs
 [`scripts/check-min-node.mjs`](scripts/check-min-node.mjs) on the
-`engines.node` minimum: it runs the built `dist/index.js` with `--help` and
-`--version`, which load the whole bundle, without the development tools, so a
-bundled package that needs a newer Node.js fails there. Locally, run
+`engines.node` minimum. It runs the built `dist/index.js` with `--help` and
+`--version`, then starts an online game between two commands through a local
+broker, which also loads the MQTT client. A bundled package that needs a newer
+Node.js fails there. Locally, run
 `yarn build`, then `nvm exec 22.22.0 node scripts/check-min-node.mjs`. Raise
 `engines.node` only in a major release, and describe the change as breaking. The pinned Node.js and
 Yarn versions above describe contributors, CI, and release tooling; users do
