@@ -9,7 +9,8 @@
 #   --no-build     use the current dist/ instead of running `yarn build`
 #   scene          menu game-type game-mode who-starts game history
 #                  ranked-summary ranked-records records settings board
-#                  ultimate vanishing promo; default: the docs scenes
+#                  ultimate vanishing online-room online-game promo;
+#                  default: the docs scenes
 #
 # PNG, HTML and JSON files are written to .cache/screenshots/. See
 # ../SKILL.md for requirements and how to add a scene.
@@ -25,7 +26,7 @@ OUT="$ROOT/.cache/screenshots"
 DOCS_FILES="menu:menuv2 game-type:game-type game-mode:game-mode who-starts:who-starts \
 game:gamev2 history:history ranked-summary:ranked-summary ranked-records:ranked-records \
 records:records settings:settings board:board ultimate:ultimate vanishing:vanishing \
-promo:promo"
+online-room:online-room online-game:online-game promo:promo"
 
 APP_VERSION="" COPY_DOCS=0 BUILD=1 SCENES=()
 while (($#)); do
@@ -34,7 +35,7 @@ while (($#)); do
     --app-version=*) APP_VERSION="${1#*=}" ;;
     --docs) COPY_DOCS=1 ;;
     --no-build) BUILD=0 ;;
-    -h|--help) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     -*) echo "unknown option: $1" >&2; exit 2 ;;
     *) SCENES+=("$1") ;;
   esac

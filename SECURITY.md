@@ -2,14 +2,15 @@
 
 ## Supported versions
 
-Security fixes target the most recent release on each npm dist-tag:
+Security fixes target only the most recent release on npm:
 
-| Tag | Line | Status |
-| --- | --- | --- |
-| `canary` | 2.x prereleases | Supported |
-| `latest` | 1.x | Supported until 2.0.0 is released as `latest` |
+| Version | Status |
+| --- | --- |
+| The newest release under the `latest` dist-tag | Supported |
+| Every older release | Not supported |
 
-Upgrade to the most recent version of your line before reporting an issue.
+Upgrade to the newest version before reporting an issue. `npx t3core-cli@latest`
+runs it without an installation.
 
 ## Reporting a vulnerability
 

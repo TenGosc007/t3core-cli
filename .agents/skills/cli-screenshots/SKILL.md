@@ -58,7 +58,7 @@ fits on one line.
 | Scene | Screen | File in `docs/img/` |
 | --- | --- | --- |
 | `menu` | Home menu | `menuv2.png` |
-| `game-type` | Casual or Ranked | `game-type.png` |
+| `game-type` | Casual, Ranked or Online | `game-type.png` |
 | `game-mode` | Casual game mode, Player vs AI selected | `game-mode.png` |
 | `who-starts` | Who starts, after Player vs AI, 3×3, Hard | `who-starts.png` |
 | `game` | A 3×3 game lost to the Hard AI, winning line highlighted | `gamev2.png` |
@@ -70,6 +70,8 @@ fits on one line.
 | `board` | Casual board list, 3×3 selected | `board.png` |
 | `ultimate` | A 9×9 Ultimate game, one small board won by each player | `ultimate.png` |
 | `vanishing` | A 3×3 Vanishing game, both next symbols marked | `vanishing.png` |
+| `online-room` | A 5×5 room that waits for the opponent | `online-room.png` |
+| `online-game` | An online 5×5 game after six moves, the opponent's last one marked | `online-game.png` |
 | `promo` | Animation for the README: menu → a casual 7×7 game won against the Easy AI | `promo.gif` |
 
 Scenes in one group share one run of the command, in the order of
@@ -88,6 +90,9 @@ looks poor, with the same `--app-version`, for example
   and 250 KB.
 - **Fixed games:** `ultimate` and `vanishing` play listed moves in Player vs
   Player (`play_fields`), so they show the same position on every run.
+- **Online:** `online-room` and `online-game` run two commands that meet through
+  the default public broker, so they need an internet connection. The room
+  closes with the scene, so the code in the image leads nowhere.
 - **Example records:** `ranked-records` and `records` write example tables
   (`SAMPLE_RECORDS` in `capture.py`) to `rankings.json` in the throwaway
   `HOME` before the command starts. The names make it clear they are

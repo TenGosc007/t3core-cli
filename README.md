@@ -21,6 +21,9 @@ Interactive Tic Tac Toe game for your terminal, powered by [t3core](https://gith
   time of each turn, a summary with a score follows each game, and the best wins enter a local top 10.
 - **Three game modes**: Player vs Player on one terminal, Player vs AI with
   three difficulty levels and a choice of who starts, or AI vs AI to watch.
+- **Online with a friend**: a private room for two computers, joined with a code
+  and encrypted with keys made from it, on every casual board, with rematches.
+  No account is needed.
 - **Eight boards**: classic 3×3, four in a row on 5×5, five in a row on 7×7,
   or Gomoku on 15×15. The larger boards end in a draw as soon as nobody can
   complete a line. **Ultimate** on 9×9 is made of nine small boards, and each
@@ -35,7 +38,8 @@ Interactive Tic Tac Toe game for your terminal, powered by [t3core](https://gith
 - **Settings**: sound, navigation and history toggles with reset to
   defaults, and clearing the records; flags override them for a single run.
 - **Menus and prompts**: home menu, records, settings and About screens,
-  play-again and exit confirmations, and a give-up question in ranked games.
+  play-again and exit confirmations, and a give-up question in ranked and
+  online games.
 - **CLI flags**: override settings and choose the initial screen.
 
 ## Documentation
@@ -43,6 +47,7 @@ Interactive Tic Tac Toe game for your terminal, powered by [t3core](https://gith
 - [Documentation index](docs/README.md): all guides and references.
 - [Getting started](docs/getting-started.md): requirements, running the game and a first game.
 - [Play a game](docs/play-a-game.md): casual and ranked games, records, game modes, boards, difficulty, keys and move history.
+- [Play online](docs/play-online.md): private rooms for a friend on another computer.
 - [Command-line options](docs/command-line-options.md): flags, settings and where they are saved.
 - [Troubleshooting](docs/troubleshooting.md): common problems and their fixes.
 - [Changelog](CHANGELOG.md): release notes generated from commit messages.
@@ -76,6 +81,9 @@ Requires Node.js 22.22.0 or newer and an interactive terminal.
    number instead: `1`–`9` on 3×3, `1`–`25` on 5×5, `1`–`49` on 7×7,
    `1`–`81` on 9×9 or `1`–`225` on 15×15.
 
+To play with a friend on another computer, choose **🌐 Online** and
+**Create a room**, then send them the command on the screen.
+
 Continue with [Getting started](docs/getting-started.md) for the full walkthrough.
 
 ## Controls
@@ -84,11 +92,11 @@ Continue with [Getting started](docs/getting-started.md) for the full walkthroug
   navigation disabled, enter a field number, from `1` up to the number of
   fields on the board (`9`, `25`, `49`, `81` or `225`).
 - `h` shows or hides move history (when Show Game History is enabled; never
-  in ranked games), and `i` shows or hides game info. With typed input, type
+  in ranked or online games), and `i` shows or hides game info. With typed input, type
   the letter and press `Enter` during a game or while move history is open;
   otherwise, after a game, the letter alone works.
-- `q` or `Esc` returns to the previous screen; in a running ranked game it
-  asks whether to give up, and `q` on the home screen asks whether to quit.
+- `q` or `Esc` returns to the previous screen; in a running ranked or
+  online game it asks whether to give up, and `q` on the home screen asks whether to quit.
 - After a ranked game, `←` and `→` (or `1`, `2` and `3`) switch between the
   board, the summary and the records; a top-10 win asks for your name.
 

@@ -48,6 +48,10 @@ class DimScreen(pyte.Screen):
 class Session:
     """One run of the command in a pseudo-terminal of a fixed size."""
 
+    # Every running session: a command stops when nobody reads its terminal, so
+    # waiting for one session also reads the others.
+    running = []
+
     def __init__(self, cols, rows, *args):
         self.cols, self.rows = cols, rows
         self.screen = DimScreen(cols, rows)
@@ -60,17 +64,20 @@ class Session:
                    "TERM": "xterm-256color", "FORCE_COLOR": "3", "NODE_ENV": "production"}
             os.execvpe("node", ["node", os.path.join(APP, "dist", "index.js"), *args], env)
         fcntl.ioctl(self.fd, termios.TIOCSWINSZ, size)
+        Session.running.append(self)
 
     def pump(self, seconds):
         end = time.time() + seconds
         while time.time() < end:
-            ready, _, _ = select.select([self.fd], [], [], 0.05)
-            if ready:
+            ready, _, _ = select.select([s.fd for s in Session.running], [], [], 0.05)
+            for session in Session.running:
+                if session.fd not in ready:
+                    continue
                 try:
-                    data = os.read(self.fd, 65536)
+                    data = os.read(session.fd, 65536)
                 except OSError:
                     return
-                self.stream.feed(data)
+                session.stream.feed(data)
 
     def text(self):
         return "\n".join(self.screen.display)
@@ -131,6 +138,7 @@ class Session:
         print(self.text().rstrip())
 
     def close(self):
+        Session.running.remove(self)
         os.kill(self.pid, signal.SIGKILL)
         os.waitpid(self.pid, 0)
 
@@ -432,6 +440,45 @@ def new_rules(wanted):
             s.close()
 
 
+def online(wanted):
+    """Home → Online → Create a room → 5×5 → You, then a second command joins.
+
+    It uses the default public broker, so the invitation looks as players see
+    it. The room closes with the scene, so the code in the image leads nowhere.
+    """
+    host, guest = Session(65, 36, "--arrowNav=true"), None
+    try:
+        host.wait_for("New Game")
+        host.send(ENTER)
+        host.wait_for("Game Type")
+        host.choose("🌐 Online")
+        host.wait_for("Create a room")
+        host.choose("Create a room")
+        host.wait_for("/ Board")
+        host.choose("5×5")
+        host.wait_for("Who Starts")
+        host.choose("You")
+        host.wait_for("Waiting for the opponent", timeout=30)
+        if "online-room" in wanted:
+            host.save("online-room")
+        if "online-game" not in wanted:
+            return
+        code = re.search(r"--join ((?:\w{4}-){3}\w{4})", host.text()).group(1)
+        guest = Session(65, 36, "--join", code, "--arrowNav=true")
+        guest.wait_for("Opponent: O", timeout=30)
+        for number, field in enumerate((13, 8, 14, 12, 9, 17)):
+            mover, other = (host, guest) if number % 2 == 0 else (guest, host)
+            mover.wait_for("You: ")
+            _, selected, size = mover.board()
+            mover.send(*path(selected, field - 1, size), ENTER, wait=0.2)
+            other.wait_for("You: ")
+        host.save("online-game")
+    finally:
+        host.close()
+        if guest:
+            guest.close()
+
+
 def promo(wanted):
     """The README animation: Home → Casual → Player vs AI → 7×7 → Easy → You
     → a game the player wins, with the AI's last move marked."""
@@ -478,6 +525,7 @@ SCENE_GROUPS = [
     ({"records", "settings"}, screens),
     ({"board"}, boards),
     ({"ultimate", "vanishing"}, new_rules),
+    ({"online-room", "online-game"}, online),
     ({"promo"}, promo),
 ]
 
