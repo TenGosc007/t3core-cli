@@ -29,6 +29,8 @@ const state = {
   gameId: 1,
   moves: [4, 0, 8],
   ending: null,
+  rematch: false,
+  left: false,
 } as const;
 
 const MESSAGES: RoomMessage[] = [
@@ -42,13 +44,12 @@ const MESSAGES: RoomMessage[] = [
     hostSymbol: "X",
   },
   { ...header, type: "full", to },
-  { ...header, type: "ready", gameId: 1 },
   { ...header, type: "decline", reason: "terminal-too-narrow" },
   { ...state, moves: [4, 0, 8] },
   { ...state, moves: [], ending: { reason: "resigned", player: "O" } },
-  { ...header, type: "rematch", gameId: 2 },
   { ...header, type: "leave" },
-  { ...header, type: "presence", status: "offline" },
+  { ...header, type: "offline" },
+  { ...header, type: "version" },
 ];
 
 /** Encrypts any payload with the right keys, as a faulty opponent could. */

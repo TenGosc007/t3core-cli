@@ -54,8 +54,6 @@ const messageSchema = z.discriminatedUnion("type", [
   }),
   /** The host already has a guest, so `to` cannot join. */
   z.object({ ...header, type: z.literal("full"), to: playerIdSchema }),
-  /** The guest can show the board: the game starts. */
-  z.object({ ...header, type: z.literal("ready"), gameId }),
   /** The guest cannot play the game it was offered. */
   z.object({
     ...header,
@@ -63,8 +61,9 @@ const messageSchema = z.discriminatedUnion("type", [
     reason: z.literal("terminal-too-narrow"),
   }),
   /**
-   * The whole game as the sender knows it, so a lost, repeated or late message
-   * needs no repair: the next one replaces it.
+   * The whole game as the sender knows it, sent after every change and again
+   * every few seconds. A lost, repeated or late message needs no repair: the
+   * next one replaces it. The guest's first one accepts the offered game.
    */
   z.object({
     ...header,
@@ -81,20 +80,23 @@ const messageSchema = z.discriminatedUnion("type", [
         player: symbolSchema,
       }),
     ),
+    /** The game is over and the sender wants the next one. */
+    rematch: z.boolean(),
+    /** The sender leaves; no other message follows. */
+    left: z.boolean(),
   }),
-  /** Offers the game `gameId`, or accepts it when the opponent offered it. */
-  z.object({ ...header, type: z.literal("rematch"), gameId }),
-  /** The player left the room on purpose. */
+  /** The player left before a game started. */
   z.object({ ...header, type: z.literal("leave") }),
   /**
-   * `check` asks for an `online` answer. The broker sends `offline` when the
-   * connection breaks; it is only a hint, because the player may be back.
+   * Sent by the broker when the sender's connection breaks. It is only a
+   * hint: the player may be back already.
    */
-  z.object({
-    ...header,
-    type: z.literal("presence"),
-    status: z.enum(["check", "online", "offline"]),
-  }),
+  z.object({ ...header, type: z.literal("offline") }),
+  /**
+   * The host's answer to another protocol version. Its envelope tells the
+   * guest which version the host speaks.
+   */
+  z.object({ ...header, type: z.literal("version") }),
 ]);
 
 export type RoomMessage = z.infer<typeof messageSchema>;
