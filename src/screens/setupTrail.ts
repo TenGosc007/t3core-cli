@@ -66,3 +66,13 @@ export const getGameSetupLabel = (config: GameRouteState): string => {
   if ("humanSymbol" in config) labels.push(`You play ${config.humanSymbol}`);
   return labels.join(" · ");
 };
+
+/** The same line for an online game, such as "🌐 Online · 5×5 · You play X". */
+export const getOnlineSetupLabel = (
+  variant: CliVariant,
+  localSymbol: PlayerSymbol | undefined,
+): string => {
+  const labels = getChoiceLabels({ gameType: "online", variant });
+  if (localSymbol) labels.push(`You play ${localSymbol}`);
+  return labels.join(" · ");
+};

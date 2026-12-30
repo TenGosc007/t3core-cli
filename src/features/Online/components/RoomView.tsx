@@ -1,5 +1,5 @@
 import type { ActiveRoom } from "../session/activeRoom";
-import type { RoomGame, RoomState } from "../session/types";
+import type { RoomState } from "../session/types";
 import type { ConnectionState } from "@/services/network/transport";
 import type { ReactNode } from "react";
 
@@ -68,18 +68,6 @@ const Invitation = ({ code, brokerUrl }: InvitationProps) => (
   </Box>
 );
 
-/** Until the game screen can show an online game. */
-const Joined = ({ game }: { game: RoomGame }) => (
-  <Box flexDirection="column">
-    <Text color="green">
-      {game.opponent === "left"
-        ? "The opponent left."
-        : `The opponent is here. You play ${game.localSymbol}.`}
-    </Text>
-    <Text dimColor>This development version cannot show online games yet.</Text>
-  </Box>
-);
-
 const JoinStatus = ({ noAnswer, brokerUrl }: { noAnswer: boolean; brokerUrl: string }) => (
   <>
     <Progress>Looking for the host…</Progress>
@@ -106,7 +94,7 @@ const OpenRoom = ({ room, brokerUrl }: { room: RoomState; brokerUrl: string }) =
     case "joining":
       return <JoinStatus noAnswer={room.noAnswer} brokerUrl={brokerUrl} />;
     case "playing":
-      return <Joined game={room.game} />;
+      return null; // The game screen has replaced this view.
     case "closed":
       return <Text color="red">{CLOSE_TEXTS[room.reason]}</Text>;
   }

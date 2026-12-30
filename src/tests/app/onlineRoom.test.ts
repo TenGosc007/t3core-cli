@@ -103,7 +103,7 @@ describe("creating a room", () => {
     expect(app.frame()).toMatch(/npx t3core-cli --join (\w{4}-){3}\w{4}/);
 
     const guest = joinAsFriend();
-    await app.showing("The opponent is here. You play X.");
+    await app.showing("You play X");
     expect(guest.getSnapshot().room).toMatchObject({
       phase: "playing",
       game: { variant: "four-in-row-5x5", localSymbol: "O" },
@@ -115,11 +115,11 @@ describe("creating a room", () => {
     await app.showing("Waiting for the opponent…");
     const before = app.bells();
     joinAsFriend();
-    await app.showing("The opponent is here.");
+    await app.showing("You play O");
     line.disconnect();
     await app.showing("Connection lost. Reconnecting…");
     line.reconnect();
-    await app.showing("The opponent is here.");
+    await app.showing("You play O");
     expect(app.bells()).toBe(before + 1);
   });
 
@@ -127,7 +127,7 @@ describe("creating a room", () => {
     app = renderApp("/room");
     await app.showing("Waiting for the opponent…");
     joinAsFriend();
-    await app.showing("The opponent is here.");
+    await app.showing("You play O");
     expect(app.bells()).toBe(0);
   });
 
@@ -167,7 +167,7 @@ describe("joining a room", () => {
     await app.press(..."abcd-efgh-jkmn-pqrs");
     await app.showing("ABCD-EFGH-JKMN-PQRS");
     await app.press(KEYS.enter);
-    await app.showing("The opponent is here. You play X.");
+    await app.showing("You play X");
   });
 
   it("explains a wrong code and stays on the screen", async () => {
@@ -197,7 +197,13 @@ describe("leaving", () => {
     app = renderApp("/room");
     await app.showing("Waiting for the opponent…");
     const guest = joinAsFriend();
-    await app.showing("The opponent is here.");
+    await app.showing("You play O");
+    // A running game asks first; answering ends it and stays in the room.
+    await app.press(key);
+    await app.showing("Give up this game?");
+    await app.press("y");
+    await app.showing("you gave up");
+    expect(line.isClosed()).toBe(false);
     await app.press(key);
     await app.showing("Who Starts");
     await vi.waitFor(() => {

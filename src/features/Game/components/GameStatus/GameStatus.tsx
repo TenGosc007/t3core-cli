@@ -27,6 +27,7 @@ export const GameStatus = ({ gameStatus, roles }: GameStatusProps) => {
   const { label, player, symbol, verb, ending } = getWinnerText(
     gameStatus.winner,
     roles,
+    gameStatus.reason,
   );
 
   return (

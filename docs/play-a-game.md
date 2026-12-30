@@ -24,15 +24,27 @@ last choice.
 
 ## Online rooms
 
-> In preparation for 5.0: both players can meet in a room, but the game itself
-> is not shown yet.
-
 - **Create a room** — choose the board and who starts. The room shows its code
   and a command for your friend; `c` asks the terminal to copy the command.
   Some terminals ignore that, so you can also select it. The bell rings when
   your friend joins.
 - **Join a room** — type or paste the code and press `Enter`. Here only `Esc`
   goes back, because `q` can be part of a code.
+
+The game starts as soon as both players are in the room:
+
+- The prompt shows whose turn it is, **You** or **Opponent**, and the bell rings
+  when your opponent moves. Their latest move is marked with `‹ ›`.
+- `q` or `Esc` asks whether to give up; `y` ends the game and `n` returns to it.
+  After that you are still in the room.
+- When the game has ended, `Enter` offers a rematch, which starts once both
+  players want it. The players swap symbols, so the other one starts.
+- If a connection breaks, the game waits and goes on when it is back. When your
+  opponent has been away for a minute, you can end the game as your win: answer
+  `y`, or `n` to go on waiting. `Esc` asks again.
+- If your window becomes too narrow for the board, the game only hides it until
+  the window is wide enough.
+- There is no move history and no undo.
 
 A room exists only while the host keeps it open. `q` or `Esc` leaves it.
 Everyone who has the code can join, so send it privately. Messages are
@@ -166,7 +178,7 @@ whole line.
 - When it is disabled, enter a field number to place a move: `1`–`9` on 3×3, `1`–`25` on 5×5, `1`–`49` on 7×7, `1`–`81` on 9×9 or `1`–`225` on 15×15. Fields are numbered row by row from the top left. In AI vs AI, the board only shows the game.
 - With arrow keys, the selection starts in the center of the board and wraps around at its edges.
 - Empty fields show their number dimmed, so `O` and `X` stand out; the selection stays bright yellow.
-- In a game against the AI, including ranked games, the AI's latest move is marked with `‹ ›`, for example `‹ X›` on 7×7, until it moves again. In AI vs AI the latest move is marked. The selection's brackets and the winning line take precedence on the same field, and a history preview shows no mark.
+- In a game against the AI, including ranked games, and online the opponent's latest move is marked with `‹ ›`, for example `‹ X›` on 7×7, until the next one. In AI vs AI the latest move is marked. The selection's brackets and the winning line take precedence on the same field, and a history preview shows no mark.
 - On [9×9 Ultimate](#ultimate-tic-tac-toe), only the fields where the next move may go show their numbers.
 - On a [vanishing board](#vanishing-boards), the symbol each player loses next is shown in parentheses.
 - Press `h` to show or hide move history after at least one move; with typed input, type `h` and press `Enter` during the game, or press `h` alone once it has ended; to close history again, type `h` and press `Enter` (only when Show Game History is enabled, and never in a ranked game). In AI vs AI, history opens once the game has ended, and continuing from an earlier position lets the AI players play on from there.
