@@ -21,6 +21,8 @@ vi.mock("t3core", async (importOriginal) =>
 
 let app: RenderedApp;
 
+// A loaded test run can start the game, and so ask the AI, a moment after the
+// key was pressed; wait for it instead of expecting it at once.
 const waitForAIRequest = () =>
   vi.waitFor(() => expect(controlledAI.pendingCount()).toBe(1), { timeout: 2000 });
 
@@ -41,13 +43,27 @@ const observe = () => ({
 const openGameWithAIOpening = async () => {
   app = renderApp("/first-player", { sound: true });
   await app.press(KEYS.down, KEYS.enter);
-  expect(controlledAI.pendingCount()).toBe(1);
+  await waitForAIRequest();
+};
+
+/** Opens a game where the user starts, and plays in the center. */
+const playFirstMove = async () => {
+  await app.press(KEYS.enter);
+  await controlledAI.waitForUserTurn();
+  await app.press(KEYS.enter);
+  await waitForAIRequest();
 };
 
 /** Game mode → AI vs AI → 3×3 → Normal. */
 const openAIvsAI = async () => {
   app = renderApp("/game-mode", { sound: true });
-  await app.press(KEYS.down, KEYS.down, KEYS.enter, KEYS.enter, KEYS.enter);
+  await app.press(KEYS.down, KEYS.down, KEYS.enter);
+  await app.showing("AI vs AI / Board");
+  await app.press(KEYS.enter);
+  await app.showing("3×3 / Difficulty");
+  await app.press(KEYS.enter);
+  await app.showing("AI vs AI · 3×3 · Normal");
+  await flush();
 };
 
 afterEach(() => {
@@ -61,7 +77,7 @@ describe("leaving the game while the AI is thinking", () => {
     await openGameWithAIOpening();
     await app.press("q");
 
-    expect(controlledAI.stats().aborted).toBe(1);
+    await vi.waitFor(() => expect(controlledAI.stats().aborted).toBe(1));
     expect(controlledAI.pendingCount()).toBe(0);
     await app.showing("Who Starts");
   });
@@ -85,8 +101,7 @@ describe("moving while the AI is thinking", () => {
   it("ignores the key without an error and keeps one AI request", async () => {
     // Who starts → "You".
     app = renderApp("/first-player", { sound: true });
-    await app.press(KEYS.enter, KEYS.enter);
-    expect(controlledAI.pendingCount()).toBe(1);
+    await playFirstMove();
     const bells = app.bells();
 
     await app.press(KEYS.right, KEYS.enter);
@@ -104,7 +119,7 @@ describe("an error shown while the AI is thinking", () => {
   it("disappears when the move completes with the AI reply", async () => {
     // Who starts → "You"; the move waits for the AI reply.
     app = renderApp("/first-player");
-    await app.press(KEYS.enter, KEYS.enter);
+    await playFirstMove();
     await app.press("h");
     await app.showing("History is disabled");
 
@@ -161,9 +176,7 @@ describe("giving up a ranked game while the AI is thinking", () => {
   it("ignores the AI answer that arrives after giving up", async () => {
     // Ranked 7×7 Challenger; the user's first move waits for the AI.
     app = renderApp("/level", { sound: true });
-    await app.press(KEYS.enter);
-    await app.press(KEYS.enter);
-    expect(controlledAI.pendingCount()).toBe(1);
+    await playFirstMove();
 
     // A ranked game cannot pause, so leaving alone would not cancel the
     // request. Giving up disposes the game at once, so the late answer
