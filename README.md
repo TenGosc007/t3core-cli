@@ -1,6 +1,6 @@
 # t3core-cli
 
-[![npm](https://img.shields.io/npm/v/t3core-cli?label=npm)](https://www.npmjs.com/package/t3core-cli) [![npm canary](https://img.shields.io/npm/v/t3core-cli/canary?label=canary)](https://www.npmjs.com/package/t3core-cli?activeTab=versions) [![CI](https://github.com/TenGosc007/t3core-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/TenGosc007/t3core-cli/actions/workflows/ci.yml) [![License: ISC](https://img.shields.io/badge/License-ISC-blue.svg)](LICENSE)
+[![npm](https://img.shields.io/npm/v/t3core-cli?label=npm)](https://www.npmjs.com/package/t3core-cli) [![CI](https://github.com/TenGosc007/t3core-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/TenGosc007/t3core-cli/actions/workflows/ci.yml) [![License: ISC](https://img.shields.io/badge/License-ISC-blue.svg)](LICENSE)
 
 Interactive Tic Tac Toe game for your terminal, powered by [t3core](https://github.com/TenGosc007/t3core).
 
