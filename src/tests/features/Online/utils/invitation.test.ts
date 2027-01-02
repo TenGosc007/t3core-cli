@@ -4,7 +4,7 @@ import { getInvitation } from "@/features/Online/utils/invitation";
 import { DEFAULT_BROKER_URL } from "@/services/network/brokerUrl";
 
 const CODE = "ABCDEFGH";
-const JOIN = "npx t3core-cli --join ABCD-EFGH";
+const JOIN = "npx t3core-cli@latest --join ABCD-EFGH";
 
 describe("getInvitation", () => {
   it("is short with the default broker", () => {

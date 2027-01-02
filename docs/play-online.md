@@ -23,7 +23,7 @@ new code.
 Run the command your friend sent, for example:
 
 ```bash
-npx t3core-cli --join ABCD-EFGH
+npx t3core-cli@latest --join ABCD-EFGH
 ```
 
 Or choose **New Game**, **🌐 Online**, **Join a room**, type or paste the code

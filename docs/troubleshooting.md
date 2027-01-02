@@ -140,8 +140,8 @@ itself, so you do not have to start again when the host was only late.
 host's: 5.0.0 knows only codes of 16 characters, and newer versions create codes
 of 8.
 
-**Fix.** Copy the whole command from the host's screen. If it is still refused,
-run it with the newest version:
+**Fix.** Copy the whole command from the host's screen. Version 5.1.0 shows it
+without `@latest`, so `npx` can run an older version it has kept; add it then:
 
 ```bash
 npx t3core-cli@latest --join ABCD-EFGH
