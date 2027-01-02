@@ -8,7 +8,6 @@ import {
   getLastOpponentMove,
   getSelectedCell,
   getUltimateCells,
-  getVanishing,
   getWinningLines,
   isSameCell,
   toGrid,
@@ -32,27 +31,17 @@ const board = ["O", "O", "O", "X", "X", 6, 7, 8, 9] as const;
 
 describe("getWinningLines", () => {
   const lines = [[0, 1, 2]];
-  const won = { board, gameStatus: { status: "win", winner: "O", reason: "line", lines } } as const;
-
-  it("returns the lines of a win on the current board", () => {
-    expect(getWinningLines(won, board)).toBe(lines);
-  });
-
-  it("returns no lines for an earlier position previewed from history", () => {
-    const earlier = ["O", "O", 3, "X", "X", 6, 7, 8, 9] as const;
-
-    expect(getWinningLines(won, earlier)).toEqual([]);
+  it("returns the lines of a win", () => {
+    const gameStatus = { status: "win", winner: "O", reason: "line", lines } as const;
+    expect(getWinningLines({ gameStatus })).toBe(lines);
   });
 
   it("returns the same empty list for a running game and a draw", () => {
-    const running = getWinningLines(
-      { board, gameStatus: { status: "running" } },
-      board,
-    );
+    const running = getWinningLines({ gameStatus: { status: "running" } });
 
     expect(running).toEqual([]);
     expect(
-      getWinningLines({ board, gameStatus: { status: "draw", reason: "position" } }, board),
+      getWinningLines({ gameStatus: { status: "draw", reason: "position" } }),
     ).toBe(running);
   });
 });
@@ -196,47 +185,38 @@ describe("getLastOpponentMove", () => {
     { player: "O", position: 1 },
     { player: "X", position: 8 },
   ] as const;
-  const position = ["O", "O", 3, 4, "X", 6, 7, 8, "X"] as const;
   const game = (overrides: Partial<Parameters<typeof getLastOpponentMove>[0]> = {}) => ({
     mode: "ai" as const,
     humanSymbol: "O" as const,
-    moves,
-    board: position,
     ...overrides,
   });
 
   it("marks the AI's latest move in a game against the AI", () => {
-    const current = game();
-    expect(getLastOpponentMove(current, current.board)).toBe(8);
+    expect(getLastOpponentMove(game(), moves)).toBe(8);
   });
 
   it("keeps the AI's move marked after the user's reply", () => {
-    const current = game({ moves: [...moves, { player: "O", position: 2 }] });
-    expect(getLastOpponentMove(current, current.board)).toBe(8);
+    expect(getLastOpponentMove(game(), [...moves, { player: "O", position: 2 }])).toBe(8);
   });
 
   it("marks the AI's move when the user plays X", () => {
-    const current = game({ humanSymbol: "X" });
-    expect(getLastOpponentMove(current, current.board)).toBe(1);
+    expect(getLastOpponentMove(game({ humanSymbol: "X" }), moves)).toBe(1);
   });
 
   it("marks the latest move in AI vs AI", () => {
-    const current = game({ mode: "aivsai", humanSymbol: null });
-    expect(getLastOpponentMove(current, current.board)).toBe(8);
+    expect(getLastOpponentMove(game({ mode: "aivsai", humanSymbol: null }), moves)).toBe(8);
   });
 
   it("marks nothing in Player vs Player", () => {
-    const current = game({ mode: "pvp", humanSymbol: null });
-    expect(getLastOpponentMove(current, current.board)).toBeNull();
+    expect(getLastOpponentMove(game({ mode: "pvp", humanSymbol: null }), moves)).toBeNull();
   });
 
   it("marks nothing before the AI has moved", () => {
-    const current = game({ moves: [moves[0]] });
-    expect(getLastOpponentMove(current, current.board)).toBeNull();
+    expect(getLastOpponentMove(game(), [moves[0]])).toBeNull();
   });
 
-  it("marks nothing in a history preview", () => {
-    expect(getLastOpponentMove(game(), ["O", 2, 3, 4, "X", 6, 7, 8, 9])).toBeNull();
+  it("marks the latest move of an earlier position", () => {
+    expect(getLastOpponentMove(game(), moves.slice(0, 2))).toBe(4);
   });
 });
 
@@ -271,11 +251,6 @@ describe("the AI's latest move on the grid", () => {
 describe("symbols that vanish next", () => {
   const vanishing = { O: 0, X: 3 };
   const cells = (grid: ReturnType<typeof toGrid>) => grid.flat();
-
-  it("shows them on the current board, not in a history preview", () => {
-    expect(getVanishing({ board, vanishing }, board)).toBe(vanishing);
-    expect(getVanishing({ board, vanishing }, [...board])).toBeNull();
-  });
 
   it("marks the symbol of each player, between ( )", () => {
     const marked = cells(numberedGrid(board, 3, -1, { vanishing })).filter(
@@ -321,7 +296,7 @@ describe("small boards of Ultimate", () => {
     legalMoves: [0, 1, 2, 9, 10, 11, 18, 19, 20],
   } as const;
   const cellsOf = () =>
-    numberedGrid(position, 9, -1, { ultimateCells: getUltimateCells(game, position) }).flat();
+    numberedGrid(position, 9, -1, { ultimateCells: getUltimateCells(game, game.variant) }).flat();
 
   it("numbers only the fields where the next move may go", () => {
     const cells = cellsOf();
@@ -340,14 +315,13 @@ describe("small boards of Ultimate", () => {
 
   it("drops the AI's mark once the user has won its small board", () => {
     const played = position.map((field, index) => (index === 4 ? "O" : field));
-    const ultimateCells = getUltimateCells({ ...game, board: played }, played);
+    const ultimateCells = getUltimateCells({ ...game, board: played }, game.variant);
     const grid = numberedGrid(played, 9, -1, { ultimateCells, lastOpponentMove: 4 });
     expect(grid.flat()[4]).toMatchObject({ value: "X", isLastOpponentMove: false });
   });
 
-  it("adds nothing to a history preview or to another board", () => {
-    expect(getUltimateCells(game, [...position])).toBeNull();
-    expect(getUltimateCells({ ...game, ultimate: null }, position)).toBeNull();
+  it("adds nothing to another board", () => {
+    expect(getUltimateCells({ ...game, ultimate: null }, game.variant)).toBeNull();
   });
 });
 

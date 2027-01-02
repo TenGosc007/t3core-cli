@@ -1,4 +1,4 @@
-import type { GameSnapshot } from "./engine/gameEngine";
+import type { GamePosition, GameSnapshot } from "./engine/gameEngine";
 import type { AfterGameView, UIState } from "./reducers/gameReducer";
 import type { ReactNode } from "react";
 
@@ -12,11 +12,10 @@ import { AfterGameTabs } from "./components/AfterGameTabs";
 import { Board } from "./components/Board";
 import {
   getBoardHeight,
-  getDisplayedBoard,
+  getDisplayedPosition,
   getLastOpponentMove,
   getSelectedCell,
   getUltimateCells,
-  getVanishing,
   getWinningLines,
 } from "./components/Board/boardAdapter";
 import { GameInfo } from "./components/GameInfo";
@@ -52,43 +51,36 @@ type GameProps = {
 };
 
 type GameBoardProps = Pick<GameProps, "gameState" | "ui"> & {
-  arrowNav: boolean;
+  /** The game's position, or the one previewed from history. */
+  position: GamePosition;
   isAIThinking: boolean;
 };
 
-/** The game's position, or the one previewed from history, with its marks. */
+/** The board of a position, with its marks. */
 const GameBoard = ({
   gameState,
   ui,
-  arrowNav,
+  position,
   isAIThinking,
 }: GameBoardProps) => {
   const showNumbers = useShowFieldNumbers(gameState.mode);
-  // Typed input selects an entry directly, so only arrow navigation previews.
-  const previewIndex =
-    ui.historyMode && arrowNav ? ui.historySelectedIndex : null;
-  // A preview replays its moves; rebuild it only when the game or the
-  // selected entry changes, so other renders keep the same board.
-  const board = useMemo(
-    () => getDisplayedBoard(gameState, previewIndex),
-    [gameState, previewIndex],
-  );
+  const { variant } = gameState;
   const ultimateCells = useMemo(
-    () => getUltimateCells(gameState, board),
-    [gameState, board],
+    () => getUltimateCells(position, variant),
+    [position, variant],
   );
 
   return (
     <Board
-      board={board}
-      columns={gameState.variant.columns}
-      smallBoards={gameState.variant.smallBoards}
+      board={position.board}
+      columns={variant.columns}
+      smallBoards={variant.smallBoards}
       showNumbers={showNumbers}
       selectedCell={getSelectedCell(gameState, ui.selectedCell)}
-      winningLines={getWinningLines(gameState, board)}
+      winningLines={getWinningLines(position)}
       highlightSelection={!ui.historyMode}
-      lastOpponentMove={getLastOpponentMove(gameState, board)}
-      vanishing={getVanishing(gameState, board)}
+      lastOpponentMove={getLastOpponentMove(gameState, position.moves)}
+      vanishing={position.vanishing}
       ultimateCells={ultimateCells}
       dimColor={ui.historyMode || isAIThinking}
     />
@@ -107,7 +99,20 @@ export const Game = ({
 }: GameProps) => {
   const arrowNav = useSettingsArrowNav();
   const isAIThinking = useAIThinkingIndicator(gameState);
-  const promptedPlayer = getPromptedPlayer(gameState, isAIThinking);
+  // Typed input selects an entry directly, so only arrow navigation previews.
+  const previewIndex =
+    ui.historyMode && arrowNav ? ui.historySelectedIndex : null;
+  // A preview replays its moves; rebuild it only when the game or the
+  // selected entry changes, so other renders keep the same position.
+  const position = useMemo(
+    () => getDisplayedPosition(gameState, previewIndex),
+    [gameState, previewIndex],
+  );
+  // A preview names the player who would move next from there.
+  const promptedPlayer =
+    position === gameState
+      ? getPromptedPlayer(gameState, isAIThinking)
+      : position.currentPlayer;
   // The board, or the notice that replaces it; the views after a ranked
   // game take its place otherwise.
   const showsBoard = afterGameView === null || afterGameView === "board";
@@ -127,7 +132,7 @@ export const Game = ({
             player={promptedPlayer}
             roles={gameState}
             isAIThinking={isAIThinking}
-            place={getPromptedBoardLabel(gameState, promptedPlayer)}
+            place={getPromptedBoardLabel(position, promptedPlayer)}
             clock={
               <CurrentTurnClock
                 game={gameState}
@@ -143,7 +148,7 @@ export const Game = ({
           <GameBoard
             gameState={gameState}
             ui={ui}
-            arrowNav={arrowNav}
+            position={position}
             isAIThinking={isAIThinking}
           />
         ) : (

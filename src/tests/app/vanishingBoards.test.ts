@@ -50,9 +50,12 @@ describe("a game with vanishing symbols", () => {
     expect(app.frame()).toContain("This field is taken until your move ends");
   });
 
-  it("shows no marks in a history preview", async () => {
+  it("marks the symbols that vanished next in a history preview", async () => {
     await openGame();
     await app.press(...FILL_HANDS, "h", up);
-    expect(app.frame()).not.toMatch(/\([OX]\)/);
+    // After five moves only O has as many symbols as it may keep.
+    await app.showing("❯ Move 5");
+    expect(app.frame()).toContain("(O)");
+    expect(app.frame()).not.toContain("(X)");
   });
 });

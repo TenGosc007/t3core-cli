@@ -29,7 +29,7 @@ import { getRankedAI, getRankedCategory } from "./rankedLevels";
 import { GAME_MODE, RANKED_MODE } from "./types";
 
 export * from "./types";
-export { getHistoryBoard } from "./history";
+export { getHistoryPosition } from "./history";
 export { getRankedCategory } from "./rankedLevels";
 
 /**
