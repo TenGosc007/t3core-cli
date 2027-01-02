@@ -144,6 +144,8 @@ Otherwise the next refresh replaces the screenshots of older releases.
 - `render.py` stops on a color that is not in `PALETTE`; add it there.
 
 When `wait_for` times out, it prints the screen it last saw.
+A screen is saved only once its whole frame is drawn, so every scene needs the
+frame on its screen; otherwise the script stops and prints what it saw.
 
 ## 5. Finish
 
