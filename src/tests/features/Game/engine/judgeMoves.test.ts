@@ -15,6 +15,11 @@ describe("judgeMoves", () => {
     expect(judgeMoves("classic-3x3", [9])).toBe("illegal");
   });
 
+  it("does not report an unknown board as an illegal game", () => {
+    // @ts-expect-error The command does not offer this board.
+    expect(() => judgeMoves("classic-4x4", [])).toThrow("classic-4x4");
+  });
+
   it.each(CLI_VARIANTS)("agrees with a t3core game on %s", async (variant) => {
     const random = createRandom(7);
     const game = new TicTacToe({ mode: "pvp", variant });

@@ -4037,10 +4037,10 @@ supports-color@^7.1.0:
   dependencies:
     has-flag "^4.0.0"
 
-t3core@5.0.0:
-  version "5.0.0"
-  resolved "https://registry.yarnpkg.com/t3core/-/t3core-5.0.0.tgz#e80d810d484b48f3ac4f0b8dc58e5624d82789ae"
-  integrity sha512-yHDW7yok6WDyhE8ef1oReIsVT75/Y72En6BjrFZ9k6noE2uFPpFr2sIqCMLHI/yQELCCkuQUsWjlP96fcsoChw==
+t3core@5.1.0:
+  version "5.1.0"
+  resolved "https://registry.yarnpkg.com/t3core/-/t3core-5.1.0.tgz#fca8de9487d04bb68b29631a5a360c1f96c565ae"
+  integrity sha512-flJis5ule8Sdr1HxcDlIl4vVrKoecIrRMWqjNfqIATLqNhUvbf6VnLrR1NCzmP5S7Io40xWoqkqS1qFv775t+g==
   dependencies:
     eventemitter3 "^5.0.4"
 
