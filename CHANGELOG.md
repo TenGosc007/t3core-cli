@@ -1,5 +1,11 @@
 # Changelog
 
+## [5.1.1](https://github.com/TenGosc007/t3core-cli/compare/v5.1.0...v5.1.1) (2027-01-02)
+
+### Bug Fixes
+
+* **online:** invite friends with the newest version ([#94](https://github.com/TenGosc007/t3core-cli/issues/94)) ([fc19671](https://github.com/TenGosc007/t3core-cli/commit/fc19671205c9fb7046c7a39103455d1e43426a5a))
+
 ## [5.1.0](https://github.com/TenGosc007/t3core-cli/compare/v5.0.0...v5.1.0) (2027-01-02)
 
 ### Features
