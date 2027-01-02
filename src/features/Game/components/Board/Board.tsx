@@ -24,6 +24,7 @@ export const Board = ({
   columns,
   selectedCell,
   smallBoards = null,
+  showNumbers,
   winningLines,
   highlightSelection,
   lastOpponentMove,
@@ -34,6 +35,7 @@ export const Board = ({
   const grid = useMemo(
     () =>
       toGrid(board, columns, selectedCell, {
+        showNumbers,
         winningLines,
         highlightSelection,
         lastOpponentMove,
@@ -44,6 +46,7 @@ export const Board = ({
       board,
       columns,
       selectedCell,
+      showNumbers,
       winningLines,
       highlightSelection,
       lastOpponentMove,
@@ -51,7 +54,7 @@ export const Board = ({
       ultimateCells,
     ],
   );
-  const labelWidth = getCellLabelWidth(board.length);
+  const labelWidth = getCellLabelWidth(board.length, showNumbers);
   const smallBoardCols = smallBoards?.columns ?? null;
   const smallBoardRows = smallBoards?.rows ?? null;
   const border = { cols: columns, labelWidth, smallBoardCols };

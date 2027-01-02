@@ -12,29 +12,42 @@ import {
   getTooNarrowLines,
 } from "@/features/Game/utils/terminalWidth";
 
-const GOMOKU = { rows: 15, columns: 15 };
+const GOMOKU = { rows: 15, columns: 15, showNumbers: true };
 
 describe("getBoardWidth", () => {
-  it.each([3, 5, 7, 9, 15])("matches the rendered %i×%i board", (size) => {
+  it.each(
+    [3, 5, 7, 9, 15].flatMap((size) => [
+      { size, showNumbers: true },
+      { size, showNumbers: false },
+    ]),
+  )("matches the rendered board: $size, numbers: $showNumbers", ({ size, showNumbers }) => {
     const board = Array.from({ length: size * size }, (_, index) => index + 1);
     const [firstLine = ""] = renderToString(
-      createElement(Board, { board, columns: size, selectedCell: -1, smallBoards: size === 9 ? { rows: 3, columns: 3 } : null }),
+      createElement(Board, { board, columns: size, showNumbers, selectedCell: -1, smallBoards: size === 9 ? { rows: 3, columns: 3 } : null }),
       { columns: 200 },
     ).split("\n");
 
-    expect(firstLine.trim()).toHaveLength(getBoardWidth(size, size * size));
+    expect(firstLine.trim()).toHaveLength(getBoardWidth(size, size * size, showNumbers));
   });
 });
 
 describe("getRequiredColumns", () => {
-  it("needs 97 columns for 15×15 and fits the others in 80", () => {
-    const required = CLI_VARIANTS.map((variant) => getRequiredColumns(getVariantDescriptor(variant)));
-    expect(required).toEqual([19, 32, 42, 97, 52, 19, 32, 42]);
+  const required = (showNumbers: boolean) =>
+    CLI_VARIANTS.map((variant) =>
+      getRequiredColumns({ ...getVariantDescriptor(variant), showNumbers }),
+    );
+
+  it("needs 97 columns for 15×15 with field numbers and fits the others in 80", () => {
+    expect(required(true)).toEqual([19, 32, 42, 97, 52, 19, 32, 42]);
+  });
+
+  it("fits every board in 80 columns without field numbers", () => {
+    expect(required(false)).toEqual([19, 27, 35, 67, 43, 19, 27, 35]);
   });
 });
 
 describe("a 9×9 board", () => {
-  const board = { rows: 9, columns: 9 };
+  const board = { rows: 9, columns: 9, showNumbers: true };
 
   it("is refused in a terminal narrower than 52 columns, like 15×15 below 97", () => {
     expect(getRequiredColumns(board)).toBe(52);

@@ -14,6 +14,14 @@ import {
   toGrid,
 } from "@/features/Game/components/Board/boardAdapter";
 
+/** A board for typed input, with a number in every empty cell. */
+const numberedGrid = (
+  cells: Parameters<typeof toGrid>[0],
+  columns: number,
+  selectedCell: number,
+  marks: Partial<Parameters<typeof toGrid>[3]> = {},
+) => toGrid(cells, columns, selectedCell, { showNumbers: true, ...marks });
+
 const winningIndices = (grid: ReturnType<typeof toGrid>) =>
   grid
     .reduce((cells, row) => cells.concat(row), [])
@@ -51,11 +59,11 @@ describe("getWinningLines", () => {
 
 describe("toGrid", () => {
   it("marks no cell as winning by default", () => {
-    expect(winningIndices(toGrid(board, 3, 4))).toEqual([]);
+    expect(winningIndices(numberedGrid(board, 3, 4))).toEqual([]);
   });
 
   it("marks the cells of the winning line", () => {
-    expect(winningIndices(toGrid(board, 3, 4, { winningLines: [[0, 1, 2]] }))).toEqual([0, 1, 2]);
+    expect(winningIndices(numberedGrid(board, 3, 4, { winningLines: [[0, 1, 2]] }))).toEqual([0, 1, 2]);
   });
 
   it("marks every cell of two lines completed at once", () => {
@@ -64,14 +72,14 @@ describe("toGrid", () => {
       [0, 4, 8],
     ];
 
-    expect(winningIndices(toGrid(board, 3, 4, { winningLines: lines }))).toEqual([0, 1, 2, 4, 8]);
+    expect(winningIndices(numberedGrid(board, 3, 4, { winningLines: lines }))).toEqual([0, 1, 2, 4, 8]);
   });
 });
 
 describe("toGrid on larger boards", () => {
   it.each([5, 7])("lays out %i rows of %i cells", (size) => {
     const cells = Array.from({ length: size * size }, (_, i) => i + 1);
-    const grid = toGrid(cells, size, -1);
+    const grid = numberedGrid(cells, size, -1);
 
     expect(grid).toHaveLength(size);
     expect(grid.every((row) => row.length === size)).toBe(true);
@@ -87,11 +95,12 @@ describe("formatCell", () => {
     [49, 2],
     [225, 3],
   ])("sizes labels of a board with %i cells to %i characters", (cells, width) => {
-    expect(getCellLabelWidth(cells)).toBe(width);
+    expect(getCellLabelWidth(cells, true)).toBe(width);
+    expect(getCellLabelWidth(cells, false)).toBe(1);
   });
 
   it("gives every cell of a board the same width", () => {
-    const width = getCellLabelWidth(25);
+    const width = getCellLabelWidth(25, true);
     const contents = [
       formatCell({ value: 7, isSelected: false }, width),
       formatCell({ value: 25, isSelected: true }, width),
@@ -108,7 +117,7 @@ describe("formatCell", () => {
   });
 
   it("centers symbols in the 3-character labels of 15x15", () => {
-    const width = getCellLabelWidth(225);
+    const width = getCellLabelWidth(225, true);
     const contents = [
       formatCell({ value: 123, isSelected: false }, width),
       formatCell({ value: 7, isSelected: true }, width),
@@ -117,6 +126,25 @@ describe("formatCell", () => {
     ];
 
     expect(contents).toEqual([" 123 ", "[  7]", "  X  ", "[ O ]"]);
+  });
+});
+
+describe("a board without field numbers", () => {
+  const position = ["O", 2, 3, "X"] as const;
+  const labels = (marks: Partial<Parameters<typeof toGrid>[3]>, selected = -1) =>
+    toGrid(position, 2, selected, { showNumbers: false, ...marks })
+      .flat()
+      .map((cell) => formatCell(cell, getCellLabelWidth(225, false)));
+
+  it("shows a dot in every empty cell and centers every label", () => {
+    expect(labels({}, 1)).toEqual([" O ", "[·]", " · ", " X "]);
+  });
+
+  it("leaves the cells blank where the next move is not allowed", () => {
+    const cell = { isDrawn: false, wonBy: null };
+    const ultimateCells = [false, true, false, false].map((isPlayable) => ({ ...cell, isPlayable }));
+    expect(labels({ ultimateCells })).toEqual([" O ", " · ", "   ", " X "]);
+    expect(labels({ ultimateCells }, 2)[2]).toBe("[ ]");
   });
 });
 
@@ -135,25 +163,25 @@ describe("toGrid selection", () => {
     grid[Math.floor(index / 3)][index % 3];
 
   it("highlights the selected cell", () => {
-    const selected = cell(toGrid(board, 3, 5), 5);
+    const selected = cell(numberedGrid(board, 3, 5), 5);
     expect(selected.isSelected).toBe(true);
     expect(selected.isHighlighted).toBe(true);
   });
 
   it("keeps only the brackets in history mode", () => {
-    const selected = cell(toGrid(board, 3, 5, { highlightSelection: false }), 5);
+    const selected = cell(numberedGrid(board, 3, 5, { highlightSelection: false }), 5);
     expect(selected.isSelected).toBe(true);
     expect(selected.isHighlighted).toBe(false);
   });
 
   it("keeps the line color on a selected winning cell", () => {
-    const selected = cell(toGrid(board, 3, 1, { winningLines: [[0, 1, 2]] }), 1);
+    const selected = cell(numberedGrid(board, 3, 1, { winningLines: [[0, 1, 2]] }), 1);
     expect(selected.isSelected).toBe(true);
     expect(selected.isHighlighted).toBe(false);
   });
 
   it("highlights no other cell", () => {
-    const highlighted = toGrid(board, 3, 5)
+    const highlighted = numberedGrid(board, 3, 5)
       .reduce((cells, row) => cells.concat(row), [])
       .filter((item) => item.isHighlighted);
     expect(highlighted.map((item) => item.index)).toEqual([5]);
@@ -217,7 +245,7 @@ describe("the AI's latest move on the grid", () => {
     grid[Math.floor(index / 3)][index % 3];
 
   it("marks only that cell, between ‹ ›", () => {
-    const grid = toGrid(board, 3, -1, { lastOpponentMove: 4 });
+    const grid = numberedGrid(board, 3, -1, { lastOpponentMove: 4 });
     const marked = grid
       .reduce((cells, row) => cells.concat(row), [])
       .filter((item) => item.isLastOpponentMove);
@@ -226,13 +254,13 @@ describe("the AI's latest move on the grid", () => {
   });
 
   it("gives way to the cursor's brackets", () => {
-    const selected = cell(toGrid(board, 3, 4, { lastOpponentMove: 4 }), 4);
+    const selected = cell(numberedGrid(board, 3, 4, { lastOpponentMove: 4 }), 4);
     expect(selected.isLastOpponentMove).toBe(false);
     expect(formatCell(selected, 1)).toBe("[X]");
   });
 
   it("gives way to a winning line", () => {
-    expect(cell(toGrid(board, 3, -1, { winningLines: [[0, 1, 2]], lastOpponentMove: 2 }), 2).isLastOpponentMove).toBe(false);
+    expect(cell(numberedGrid(board, 3, -1, { winningLines: [[0, 1, 2]], lastOpponentMove: 2 }), 2).isLastOpponentMove).toBe(false);
   });
 
   it("keeps the cell width", () => {
@@ -250,7 +278,7 @@ describe("symbols that vanish next", () => {
   });
 
   it("marks the symbol of each player, between ( )", () => {
-    const marked = cells(toGrid(board, 3, -1, { vanishing })).filter(
+    const marked = cells(numberedGrid(board, 3, -1, { vanishing })).filter(
       (cell) => cell.isVanishing,
     );
     expect(marked.map((cell) => cell.index)).toEqual([0, 3]);
@@ -263,18 +291,18 @@ describe("symbols that vanish next", () => {
   });
 
   it("marks nothing while both players are below the limit", () => {
-    const grid = toGrid(board, 3, -1, { vanishing: { O: null, X: null } });
+    const grid = numberedGrid(board, 3, -1, { vanishing: { O: null, X: null } });
     expect(cells(grid).some((cell) => cell.isVanishing)).toBe(false);
   });
 
   it("gives way to the cursor's brackets", () => {
-    const [selected] = cells(toGrid(board, 3, 0, { vanishing }));
+    const [selected] = cells(numberedGrid(board, 3, 0, { vanishing }));
     expect(formatCell(selected, 1)).toBe("[O]");
   });
 
   it("redraws a cell whose symbol becomes the next to vanish", () => {
-    const [before] = cells(toGrid(board, 3, -1));
-    const [after] = cells(toGrid(board, 3, -1, { vanishing }));
+    const [before] = cells(numberedGrid(board, 3, -1));
+    const [after] = cells(numberedGrid(board, 3, -1, { vanishing }));
     expect(isSameCell(before, after)).toBe(false);
   });
 });
@@ -293,7 +321,7 @@ describe("small boards of Ultimate", () => {
     legalMoves: [0, 1, 2, 9, 10, 11, 18, 19, 20],
   } as const;
   const cellsOf = () =>
-    toGrid(position, 9, -1, { ultimateCells: getUltimateCells(game, position) }).flat();
+    numberedGrid(position, 9, -1, { ultimateCells: getUltimateCells(game, position) }).flat();
 
   it("numbers only the fields where the next move may go", () => {
     const cells = cellsOf();
@@ -313,7 +341,7 @@ describe("small boards of Ultimate", () => {
   it("drops the AI's mark once the user has won its small board", () => {
     const played = position.map((field, index) => (index === 4 ? "O" : field));
     const ultimateCells = getUltimateCells({ ...game, board: played }, played);
-    const grid = toGrid(played, 9, -1, { ultimateCells, lastOpponentMove: 4 });
+    const grid = numberedGrid(played, 9, -1, { ultimateCells, lastOpponentMove: 4 });
     expect(grid.flat()[4]).toMatchObject({ value: "X", isLastOpponentMove: false });
   });
 

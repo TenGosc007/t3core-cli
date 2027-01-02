@@ -63,7 +63,7 @@ home screen asks whether to quit.
 - **Input modes.** With arrow-key navigation enabled (the default), you move
   the selection with `↑`/`↓` or the arrow keys and confirm with `Enter`. With
   it disabled, a text prompt at the bottom of the screen accepts option and
-  field numbers. To switch to typed input, turn off **Use Arrow Keys** in
+  field numbers, and the board shows the number of every field. To switch to typed input, turn off **Use Arrow Keys** in
   Settings, or use `--arrowNav=false` or `--mobile`.
 - **Settings.** Sound, arrow-key navigation and move history are settings.
   Changes made in the Settings screen are saved to a settings file; flags

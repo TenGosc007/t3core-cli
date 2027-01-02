@@ -147,19 +147,20 @@ class Session:
     def board(self):
         """Return (cells, selected, size) of the board on screen, or (None, None, 0).
 
-        A cell renders as ` 5 `, `[5]`, `‹ X›`, `[ O]` or `( O)`; values are
-        X, O, a field number, or `·` for a field that is not allowed now.
+        A cell renders as ` · `, `[·]`, `‹X›`, `[O]` or `(O)`, and as ` 5 ` or
+        `[ 5]` with typed input; values are X, O, a field number, or `·` for
+        any other empty field, blank ones included.
         """
         cells, selected = [], None
         for line in self.screen.display:
             parts = re.split("[│║]", line)[1:-1]
-            tokens = [p for p in parts if re.fullmatch(r"[ \[‹(] *(\d+|X|O|·) *[ \]›)]", p)]
+            tokens = [p for p in parts if re.fullmatch(r"[ \[‹(] *(\d+|X|O|·) *[ \]›)]|[ \[] [ \]]", p)]
             if len(tokens) < 3:
                 continue
             for token in tokens:
                 if token.startswith("["):
                     selected = len(cells)
-                cells.append(token.strip(" []‹›()"))
+                cells.append(token.strip(" []‹›()") or "·")
         size = int(len(cells) ** 0.5)
         if size < 3 or size * size != len(cells):
             return None, None, 0

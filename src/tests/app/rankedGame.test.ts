@@ -70,10 +70,10 @@ describe("a ranked game", () => {
     await openRanked5x5Master();
     await playAndAnswer();
     // The AI answers in the first free cell.
-    await app.showing("│‹ X›│");
+    await app.showing("│‹X›│");
 
     await playAndAnswer(KEYS.right);
-    await app.showing("│  X │‹ X›│");
+    await app.showing("│ X │‹X›│");
   });
 
   it("refuses move history, even when the setting is on", async () => {

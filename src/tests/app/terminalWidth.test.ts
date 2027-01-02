@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { SUMMARY_DELAY_MS } from "@/features/Records/constants/recordsConstants";
+import { useSettingsStore } from "@/services/settings/useSettingsStore";
 
 import { controlledAI } from "../helpers/controlledAI";
 import { memoryRankings } from "../helpers/memoryRankings";
@@ -18,8 +19,9 @@ vi.mock("t3core", async (importOriginal) =>
   (await import("../helpers/controlledAI")).withControlledAI(await importOriginal()),
 );
 
-const NARROW = 80;
-const ENOUGH = 97;
+// Arrow keys need no field numbers, so 15×15 is 67 columns wide, not 97.
+const NARROW = 66;
+const ENOUGH = 67;
 
 let app: RenderedApp;
 
@@ -86,8 +88,8 @@ describe("a board too wide for the terminal", () => {
 
     await app.press(KEYS.down, KEYS.down, KEYS.down, KEYS.enter);
 
-    // The message wraps at 80 columns.
-    await app.showing("Terminal too narrow for 15×15: needs 97 columns, has 80.");
+    // The message wraps at 66 columns.
+    await app.showing("Terminal too narrow for 15×15: needs 67 columns, has 66.");
     await app.showing("or choose a smaller board.");
     expect(app.frame()).not.toContain("Difficulty");
 
@@ -96,11 +98,22 @@ describe("a board too wide for the terminal", () => {
     await app.showing("Difficulty");
   });
 
-  it("fits at exactly 97 columns, frame and all", async () => {
+  it("needs 97 columns with typed input, whose field numbers take more space", async () => {
+    app = renderApp("/board", { columns: 96 });
+    useSettingsStore.setState({ arrowNav: false });
+    await app.press("4", KEYS.enter);
+    await app.showing("Terminal too narrow for 15×15: needs 97 columns, has 96.");
+
+    await app.resize(97);
+    await app.press("4", KEYS.enter);
+    await app.showing("Difficulty");
+  });
+
+  it("fits at exactly 67 columns, frame and all", async () => {
     await openCasual15x15();
 
     const lines = app.frame().split("\n");
-    expect(lines.some((line) => line.includes("┌─────┬") && line.includes("─────┐"))).toBe(true);
+    expect(lines.some((line) => line.includes("┌───┬") && line.includes("───┐"))).toBe(true);
     expect(lines.every((line) => [...line].length <= ENOUGH)).toBe(true);
   });
 
@@ -116,7 +129,7 @@ describe("a board too wide for the terminal", () => {
     await waitForFrame("The game cannot start");
 
     await app.showing("The game cannot start: the terminal is too narrow for 15×15.");
-    await app.showing("It needs 97 columns; it has 80.");
+    await app.showing("It needs 67 columns; it has 66.");
     expect(controlledAI.latestSnapshot()?.movesCount).toBe(0);
     expect(controlledAI.stats().requests).toBe(0);
   });
@@ -126,15 +139,15 @@ describe("9×9 Ultimate in a small terminal", () => {
   const chooseUltimate = () =>
     app.press(KEYS.down, KEYS.down, KEYS.down, KEYS.down, KEYS.enter);
 
-  it("is refused below 52 columns", async () => {
-    app = renderApp("/board", { columns: 51 });
+  it("is refused below 43 columns", async () => {
+    app = renderApp("/board", { columns: 42 });
     await chooseUltimate();
     await app.showing("Terminal too narrow for 9×9");
     expect(app.frame()).not.toContain("Difficulty");
   });
 
-  it("fits at exactly 52 columns and stops when the window narrows", async () => {
-    app = renderApp("/board", { columns: 52 });
+  it("fits at exactly 43 columns and stops when the window narrows", async () => {
+    app = renderApp("/board", { columns: 43 });
     await chooseUltimate();
     await app.showing("Difficulty");
     await app.press(KEYS.enter);
@@ -142,9 +155,9 @@ describe("9×9 Ultimate in a small terminal", () => {
     await app.press(KEYS.enter);
     await app.showing("You: O · any open board");
     await controlledAI.waitForUserTurn();
-    expect(app.frame().split("\n").every((line) => [...line].length <= 52)).toBe(true);
+    expect(app.frame().split("\n").every((line) => [...line].length <= 43)).toBe(true);
 
-    await app.resize(51);
+    await app.resize(42);
     await app.showing("The game was stopped");
     expect(app.frame()).not.toContain("╬");
     expect(controlledAI.latestSnapshot()?.phase).toBe("disposed");
@@ -161,7 +174,7 @@ describe("a running game in a window that narrows", () => {
     await app.resize(NARROW);
 
     await waitForFrame("The game was stopped: the terminal is too narrow for 15×15.");
-    await app.showing("It needs 97 columns; it had 80.");
+    await app.showing("It needs 67 columns; it had 66.");
     await app.showing("q / Esc Back");
     expect(controlledAI.latestSnapshot()?.phase).toBe("disposed");
     // No AI move arrives after the stop.
@@ -221,7 +234,7 @@ describe("a finished game in a window that narrows", () => {
     await win();
 
     await app.resize(NARROW);
-    await app.showing("Widen the terminal to 97 columns to see the 15×15 board.");
+    await app.showing("Widen the terminal to 67 columns to see the 15×15 board.");
     await app.showing("You (O) win!");
     expect(app.frame()).not.toContain("The game was stopped");
 
@@ -234,7 +247,7 @@ describe("a finished game in a window that narrows", () => {
     await vi.waitFor(() => expect(app.frame()).not.toContain("Name:"));
     await app.press(KEYS.left);
     await app.showing("[ Board ]");
-    await app.showing("┌─────┬");
+    await app.showing("┌───┬");
   });
 
   it("does not start the next game while the window is too narrow", async () => {

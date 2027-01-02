@@ -11,12 +11,12 @@ type MoveRejection = Extract<PlayMoveResult, { status: "rejected" }>["reason"];
 /** Message for each refusal; null means the refusal needs no feedback. */
 const REJECTION_MESSAGES: Record<
   MoveRejection,
-  ((field: number) => string) | null
+  ((field: string) => string) | null
 > = {
-  already_selected: (field) => `Field ${field} already selected`,
-  wrong_small_board: (field) => `Field ${field} is in another small board`,
-  small_board_closed: (field) => `Field ${field} is in a finished board`,
-  invalid_index: (field) => `Field ${field} does not exist`,
+  already_selected: (field) => `${field} is already selected`,
+  wrong_small_board: (field) => `${field} is in another small board`,
+  small_board_closed: (field) => `${field} is in a finished board`,
+  invalid_index: (field) => `${field} does not exist`,
   not_started: () => "The game has not started yet",
   paused: () => "The game is paused",
   game_finished: () => "The game is over",
@@ -44,24 +44,28 @@ const isOwnVanishingField = (
 /**
  * Maps a failed move to a message for the player, or null when none.
  * @param game - The game after the refusal, which leaves it unchanged.
+ * @param showNumbers - Whether the board numbers its fields, so a message can
+ *   name one; otherwise the field is the one under the cursor.
  */
 export const getMoveError = (
   result: PlayMoveResult,
   index: number,
   game: Pick<GameSnapshot, "vanishing" | "ultimate" | "currentPlayer">,
+  showNumbers: boolean,
 ): string | null => {
+  const field = showNumbers ? `Field ${index + 1}` : "This field";
   switch (result.status) {
     case "rejected":
       if (
         result.reason === "already_selected" &&
         isOwnVanishingField(game, index)
       ) {
-        return `Field ${index + 1} is taken until your move ends`;
+        return `${field} is taken until your move ends`;
       }
       if (result.reason === "wrong_small_board" && game.ultimate !== null) {
-        return `Field ${index + 1} is not in the ${getActiveBoardLabel(game.ultimate)}`;
+        return `${field} is not in the ${getActiveBoardLabel(game.ultimate)}`;
       }
-      return REJECTION_MESSAGES[result.reason]?.(index + 1) ?? null;
+      return REJECTION_MESSAGES[result.reason]?.(field) ?? null;
     case "error":
       return formatEngineError(result.error);
     default:

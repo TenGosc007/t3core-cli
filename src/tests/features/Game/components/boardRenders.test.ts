@@ -49,7 +49,7 @@ describe("Board renders on 15x15", () => {
   beforeEach(async () => {
     board = emptyBoard();
     await countCellRenders(() => {
-      view = renderBoard({ board, columns: COLUMNS, selectedCell: 0 });
+      view = renderBoard({ board, columns: COLUMNS, showNumbers: true, selectedCell: 0 });
     });
   });
 
@@ -61,7 +61,7 @@ describe("Board renders on 15x15", () => {
     view.unmount();
     expect(
       await countCellRenders(() => {
-        view = renderBoard({ board, columns: COLUMNS, selectedCell: 0 });
+        view = renderBoard({ board, columns: COLUMNS, showNumbers: true, selectedCell: 0 });
       }),
     ).toBe(COLUMNS * COLUMNS);
   });
@@ -69,7 +69,7 @@ describe("Board renders on 15x15", () => {
   it("re-renders only the two cells the cursor leaves and enters", async () => {
     expect(
       await countCellRenders(() =>
-        view.rerender({ board, columns: COLUMNS, selectedCell: COLUMNS + 1 }),
+        view.rerender({ board, columns: COLUMNS, showNumbers: true, selectedCell: COLUMNS + 1 }),
       ),
     ).toBe(2);
   });
@@ -78,7 +78,7 @@ describe("Board renders on 15x15", () => {
     const next = board.map((field, index) => (index === 7 ? "O" : field));
     expect(
       await countCellRenders(() =>
-        view.rerender({ board: next, columns: COLUMNS, selectedCell: 0 }),
+        view.rerender({ board: next, columns: COLUMNS, showNumbers: true, selectedCell: 0 }),
       ),
     ).toBe(1);
   });
@@ -86,12 +86,12 @@ describe("Board renders on 15x15", () => {
   it("re-renders only the cells the AI's latest move leaves and enters", async () => {
     const afterFirst = board.map((field, index) => (index === 7 ? "X" : field));
     await countCellRenders(() =>
-      view.rerender({ board: afterFirst, columns: COLUMNS, selectedCell: 0, lastOpponentMove: 7 }),
+      view.rerender({ board: afterFirst, columns: COLUMNS, showNumbers: true, selectedCell: 0, lastOpponentMove: 7 }),
     );
     const afterSecond = afterFirst.map((field, index) => (index === 8 ? "X" : field));
     expect(
       await countCellRenders(() =>
-        view.rerender({ board: afterSecond, columns: COLUMNS, selectedCell: 0, lastOpponentMove: 8 }),
+        view.rerender({ board: afterSecond, columns: COLUMNS, showNumbers: true, selectedCell: 0, lastOpponentMove: 8 }),
       ),
     ).toBe(2);
   });
@@ -100,7 +100,7 @@ describe("Board renders on 15x15", () => {
     const winningLines = [[0, 1, 2, 3, 4]];
     expect(
       await countCellRenders(() =>
-        view.rerender({ board, columns: COLUMNS, selectedCell: 0, winningLines }),
+        view.rerender({ board, columns: COLUMNS, showNumbers: true, selectedCell: 0, winningLines }),
       ),
     ).toBe(5);
   });
@@ -108,7 +108,7 @@ describe("Board renders on 15x15", () => {
   it("re-renders every cell when they dim", async () => {
     expect(
       await countCellRenders(() =>
-        view.rerender({ board, columns: COLUMNS, selectedCell: 0, dimColor: true }),
+        view.rerender({ board, columns: COLUMNS, showNumbers: true, selectedCell: 0, dimColor: true }),
       ),
     ).toBe(COLUMNS * COLUMNS);
   });
@@ -130,6 +130,7 @@ describe("Board renders on 9x9 Ultimate", () => {
     const props = {
       board,
       columns: 9,
+      showNumbers: false,
       selectedCell: -1,
       smallBoards: { rows: 3, columns: 3 },
     };

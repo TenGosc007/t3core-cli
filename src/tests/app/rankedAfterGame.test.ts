@@ -206,7 +206,7 @@ describe("after a ranked game", () => {
 
     await app.press(KEYS.left, KEYS.left, KEYS.left);
     await app.showing("[ Board ]");
-    await app.showing("┌────┬");
+    await app.showing("┌───┬");
   });
 
   it("switches views with numbers or arrows with typed input", async () => {

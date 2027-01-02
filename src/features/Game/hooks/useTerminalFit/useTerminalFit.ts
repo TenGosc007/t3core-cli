@@ -1,5 +1,5 @@
-import type { GameEngine, GamePhase, VariantDescriptor } from "../../engine/gameEngine";
-import type { TooNarrow } from "../../utils/terminalWidth";
+import type { GameEngine, GamePhase } from "../../engine/gameEngine";
+import type { BoardSize, TooNarrow } from "../../utils/terminalWidth";
 
 import { useStdout } from "ink";
 import { useCallback, useState } from "react";
@@ -8,8 +8,6 @@ import { useTerminalColumns } from "@/hooks/useTerminalColumns";
 import { terminalColumns } from "@/utils/terminalSize";
 
 import { getRequiredColumns } from "../../utils/terminalWidth";
-
-type BoardSize = Pick<VariantDescriptor, "rows" | "columns">;
 
 const DEFAULT_COLUMNS = 80;
 
