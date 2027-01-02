@@ -73,7 +73,7 @@ const joinAsFriend = (options: Partial<GuestOptions> = {}) => {
   return friend;
 };
 
-const CODE = "ABCDEFGHJKMNPQRS";
+const CODE = "ABCDEFGH";
 
 const hostAsFriend = () => {
   friend = createRoom({
@@ -100,7 +100,7 @@ describe("creating a room", () => {
     await app.press(KEYS.down, KEYS.enter);
     await app.showing("🌐 Online / 5×5 / Room");
     await app.showing("Waiting for the opponent…");
-    expect(app.frame()).toMatch(/npx t3core-cli --join (\w{4}-){3}\w{4}/);
+    expect(app.frame()).toMatch(/npx t3core-cli --join \w{4}-\w{4}/);
 
     const guest = joinAsFriend();
     await app.showing("You play X");
@@ -164,8 +164,8 @@ describe("joining a room", () => {
     hostAsFriend();
     app = renderApp("/join-room");
     await app.showing("Room code:");
-    await app.press(..."abcd-efgh-jkmn-pqrs");
-    await app.showing("ABCD-EFGH-JKMN-PQRS");
+    await app.press(..."abcd-efgh");
+    await app.showing("ABCD-EFGH");
     await app.press(KEYS.enter);
     await app.showing("You play X");
   });
@@ -173,9 +173,9 @@ describe("joining a room", () => {
   it("explains a wrong code and stays on the screen", async () => {
     app = renderApp("/join-room");
     await app.press("abc", KEYS.enter);
-    await app.showing("it has 16 characters");
+    await app.showing("it has 8 characters");
     await app.press("d");
-    await vi.waitFor(() => expect(app.frame()).not.toContain("16 characters"));
+    await vi.waitFor(() => expect(app.frame()).not.toContain("8 characters"));
     await app.press(KEYS.escape);
     await app.showing("Create a room");
   });

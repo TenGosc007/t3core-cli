@@ -134,6 +134,19 @@ broker.
 from their screen, including `--broker` if it is there. Joining goes on by
 itself, so you do not have to start again when the host was only late.
 
+## A room code is refused
+
+**Cause.** The code has a typing mistake, or your version is older than the
+host's: 5.0.0 knows only codes of 16 characters, and newer versions create codes
+of 8.
+
+**Fix.** Copy the whole command from the host's screen. If it is still refused,
+run it with the newest version:
+
+```bash
+npx t3core-cli@latest --join ABCD-EFGH
+```
+
 ## `c` does not copy the command
 
 **Cause.** The game asks the terminal to copy (OSC 52) and gets no answer. Some

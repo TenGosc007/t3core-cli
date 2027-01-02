@@ -121,14 +121,15 @@ describe("getInfoOutput", () => {
 });
 
 describe("online flags", () => {
-  const CODE = "ABCDEFGHJKMNPQRS";
+  const CODE = "ABCDEFGH";
 
   it.each([
-    [["--join", "ABCD-EFGH-JKMN-PQRS"]],
-    [["--join=abcd-efgh-jkmn-pqrs"]],
-  ])("reads the room code from %j", async (args) => {
+    [["--join", "ABCD-EFGH"], CODE],
+    [["--join=abcd-efgh"], CODE],
+    [["--join=abcd-efgh-jkmn-pqrs"], "ABCDEFGHJKMNPQRS"],
+  ])("reads the room code from %j", async (args, code) => {
     const cli = await loadCli(args);
-    expect(cli.getJoinCode()).toBe(CODE);
+    expect(cli.getJoinCode()).toBe(code);
     expect(cli.getArgsError()).toBeNull();
   });
 
@@ -146,7 +147,7 @@ describe("online flags", () => {
   });
 
   it.each([
-    [["--join=my-secret"], "--join needs"],
+    [["--join=my-secrets"], "--join needs"],
     [["--join="], "--join needs"],
     [["--broker=mqtt://me:my-secret@broker.example"], "--broker needs"],
   ])("refuses %j without repeating the value", async (args, message) => {

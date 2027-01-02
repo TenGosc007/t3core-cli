@@ -2,12 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import { cleanCodeInput, submitCode } from "@/features/Online/utils/codeInput";
 
-const CODE = "ABCDEFGHJKMNPQRS";
-const FORMATTED = "ABCD-EFGH-JKMN-PQRS";
+const CODE = "ABCDEFGH";
+const FORMATTED = "ABCD-EFGH";
 
 describe("cleanCodeInput", () => {
   it.each([
-    ["a typed code", "abcd-efgh", "ABCD-EFGH"],
+    ["a typed code", "abcd-ef", "ABCD-EF"],
     ["a pasted line", `${FORMATTED}\r\n`, FORMATTED],
     ["the whole invitation", `npx t3core-cli --join ${FORMATTED}`, FORMATTED],
     ["control sequences", "\u001b[2JAB", "2JAB"],
@@ -27,6 +27,6 @@ describe("submitCode", () => {
 
   it("explains what is wrong", () => {
     expect(submitCode(" ").error).toBe("Enter the room code");
-    expect(submitCode("ABC").error).toContain("16 characters");
+    expect(submitCode("ABC").error).toContain("8 characters");
   });
 });

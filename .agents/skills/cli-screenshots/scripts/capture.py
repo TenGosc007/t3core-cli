@@ -464,7 +464,7 @@ def online(wanted):
             host.save("online-room")
         if "online-game" not in wanted:
             return
-        code = re.search(r"--join ((?:\w{4}-){3}\w{4})", host.text()).group(1)
+        code = re.search(r"--join (\w{4}-\w{4})", host.text()).group(1)
         guest = Session(65, 36, "--join", code, "--arrowNav=true")
         guest.wait_for("Opponent: O", timeout=30)
         for number, field in enumerate((13, 8, 14, 12, 9, 17)):

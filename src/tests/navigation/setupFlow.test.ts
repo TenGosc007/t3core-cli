@@ -157,7 +157,7 @@ describe("online setup flow", () => {
   });
 
   it("walks back from --join through the code to home", () => {
-    const entries = getJoinEntries("ABCDEFGHJKMNPQRS");
+    const entries = getJoinEntries("ABCDEFGH");
     expect(entries.map((entry) => entry.pathname)).toEqual([
       ROUTES.home,
       ROUTES.gameType,
@@ -165,7 +165,7 @@ describe("online setup flow", () => {
       ROUTES.joinRoom,
       ROUTES.room,
     ]);
-    expect(entries.at(-1)?.state).toEqual({ role: "guest", code: "ABCDEFGHJKMNPQRS" });
+    expect(entries.at(-1)?.state).toEqual({ role: "guest", code: "ABCDEFGH" });
   });
 });
 

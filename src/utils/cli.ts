@@ -33,7 +33,7 @@ const HELP = `
     $ t3core-cli --screen=settings
     $ t3core-cli --sound=false --arrowNav=false --showHistory=true
     $ t3core-cli --mobile
-    $ t3core-cli --join ABCD-EFGH-JKMN-PQRS
+    $ t3core-cli --join ABCD-EFGH
 `;
 
 const BOOLEAN_FLAGS = ["sound", "arrowNav", "showHistory", "mobile"] as const;
@@ -187,7 +187,7 @@ export const getBrokerUrl = (): string | null =>
 export const getArgsError = (): string | null => {
   const { join, broker } = parsed.texts;
   if (join !== undefined && getJoinCode() === null) {
-    return "--join needs a room code, such as ABCD-EFGH-JKMN-PQRS.";
+    return "--join needs a room code, such as ABCD-EFGH.";
   }
   if (broker !== undefined && getBrokerUrl() === null) {
     return "--broker needs an mqtts:// or wss:// address.";
