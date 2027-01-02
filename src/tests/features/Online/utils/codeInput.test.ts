@@ -9,7 +9,7 @@ describe("cleanCodeInput", () => {
   it.each([
     ["a typed code", "abcd-ef", "ABCD-EF"],
     ["a pasted line", `${FORMATTED}\r\n`, FORMATTED],
-    ["the whole invitation", `npx t3core-cli --join ${FORMATTED}`, FORMATTED],
+    ["the whole invitation", `npx t3core-cli@latest --join ${FORMATTED}`, FORMATTED],
     ["control sequences", "\u001b[2JAB", "2JAB"],
   ])("keeps the code of %s", (_, input, expected) => {
     expect(cleanCodeInput(input)).toBe(expected);

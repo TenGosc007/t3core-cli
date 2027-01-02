@@ -100,7 +100,7 @@ describe("creating a room", () => {
     await app.press(KEYS.down, KEYS.enter);
     await app.showing("🌐 Online / 5×5 / Room");
     await app.showing("Waiting for the opponent…");
-    expect(app.frame()).toMatch(/npx t3core-cli --join \w{4}-\w{4}/);
+    expect(app.frame()).toMatch(/npx t3core-cli@latest --join \w{4}-\w{4}/);
 
     const guest = joinAsFriend();
     await app.showing("You play X");
@@ -152,7 +152,7 @@ describe("creating a room", () => {
     const encoded = sequence.split("\u001b]52;c;")[1]?.split("\u0007")[0] ?? "";
     const code = getCode().match(/.{4}/g)?.join("-");
     expect(Buffer.from(encoded, "base64").toString()).toBe(
-      `npx t3core-cli --join ${code} --broker wss://broker.example/mqtt`,
+      `npx t3core-cli@latest --join ${code} --broker wss://broker.example/mqtt`,
     );
     expect(app.frame()).not.toContain("secret");
     expect(transport.brokers).toEqual(["wss://me:secret@broker.example/mqtt"]);
