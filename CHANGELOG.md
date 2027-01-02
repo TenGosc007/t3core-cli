@@ -1,5 +1,13 @@
 # Changelog
 
+## [5.1.0](https://github.com/TenGosc007/t3core-cli/compare/v5.0.0...v5.1.0) (2027-01-02)
+
+### Features
+
+* **game:** show dots instead of field numbers with arrow keys ([#90](https://github.com/TenGosc007/t3core-cli/issues/90)) ([06e91f7](https://github.com/TenGosc007/t3core-cli/commit/06e91f76738d12f504d205bce8f8cb825b62df85))
+* **game:** show earlier positions in history as they looked ([#91](https://github.com/TenGosc007/t3core-cli/issues/91)) ([e3fc8e1](https://github.com/TenGosc007/t3core-cli/commit/e3fc8e17b8c1c079b4281e43ed29d03140b44358))
+* **online:** shorten room codes to 8 characters ([#92](https://github.com/TenGosc007/t3core-cli/issues/92)) ([660c2ef](https://github.com/TenGosc007/t3core-cli/commit/660c2efa21953f235b28e99b96f85a023570ba01))
+
 ## [5.0.0](https://github.com/TenGosc007/t3core-cli/compare/v4.0.0...v5.0.0) (2026-12-30)
 
 ### Features
