@@ -108,7 +108,7 @@ See [Play a game](docs/play-a-game.md) for every mode and key.
 t3core-cli --screen=gameMode
 t3core-cli --sound=false --arrowNav=false --showHistory=true
 t3core-cli --mobile
-t3core-cli --join ABCD-EFGH-JKMN-PQRS
+t3core-cli --join ABCD-EFGH
 ```
 
 Flags: `--screen`, `--join`, `--broker`, `--sound`, `--arrowNav`,

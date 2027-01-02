@@ -26,6 +26,6 @@ export const submitCode = (input: string): CodeSubmission => {
     error:
       input.trim() === ""
         ? "Enter the room code"
-        : "Not a room code: it has 16 characters, such as ABCD-EFGH-JKMN-PQRS",
+        : "Not a room code: it has 8 characters, such as ABCD-EFGH",
   };
 };

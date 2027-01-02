@@ -23,12 +23,15 @@ new code.
 Run the command your friend sent, for example:
 
 ```bash
-npx t3core-cli --join ABCD-EFGH-JKMN-PQRS
+npx t3core-cli --join ABCD-EFGH
 ```
 
 Or choose **New Game**, **🌐 Online**, **Join a room**, type or paste the code
 and press `Enter`. Case, spaces and dashes in the code do not matter. On this
 screen only `Esc` goes back, because `q` can be part of a code.
+
+Room codes have 8 characters. Version 5.0.0 made codes of 16 characters: you can
+still join its rooms, but a friend with 5.0.0 has to update to join yours.
 
 Your terminal must be wide enough for the board your friend chose: 67 columns
 for 15×15 and 43 for 9×9 Ultimate, or 97 and 52 with typed input.
@@ -99,7 +102,8 @@ can stay in your shell's history.
 ## Privacy
 
 - Messages are encrypted and authenticated with AES-256-GCM. The keys come from
-  the room code, which is never sent to the broker.
+  the room code, which is never sent to the broker. Deriving them takes about
+  0.1 s on purpose, which makes trying every code impractical.
 - Everyone who has the code can join while you wait, or read and disturb the
   game. Send it privately.
 - The broker sees both players' IP addresses, when they play and how large the

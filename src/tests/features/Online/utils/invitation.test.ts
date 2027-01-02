@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import { getInvitation } from "@/features/Online/utils/invitation";
 import { DEFAULT_BROKER_URL } from "@/services/network/brokerUrl";
 
-const CODE = "ABCDEFGHJKMNPQRS";
-const JOIN = "npx t3core-cli --join ABCD-EFGH-JKMN-PQRS";
+const CODE = "ABCDEFGH";
+const JOIN = "npx t3core-cli --join ABCD-EFGH";
 
 describe("getInvitation", () => {
   it("is short with the default broker", () => {

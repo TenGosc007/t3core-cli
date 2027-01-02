@@ -123,7 +123,7 @@ export const checkOnlineRoom = async (cli, env) => {
     await host.press(ENTER);
     await host.see(/❯.*You/);
     await host.press(ENTER);
-    const [, code] = await host.see(/Room code: ([\dA-Z-]{19})/);
+    const [, code] = await host.see(/Room code: ([\dA-Z]{4}-[\dA-Z]{4})/);
     await host.see(/Waiting for the opponent/);
 
     const guest = start("guest", ["--join", code, "--broker", broker.wsUrl]);

@@ -35,7 +35,7 @@ export const JoinRoomPrompt = ({ onJoin }: Props) => {
           value={value}
           onChange={change}
           onSubmit={submit}
-          placeholder="ABCD-EFGH-JKMN-PQRS"
+          placeholder="ABCD-EFGH"
         />
       </Box>
       <Box marginTop={1}>
