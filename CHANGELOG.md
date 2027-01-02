@@ -1,5 +1,7 @@
 # Changelog
 
+## [5.1.2](https://github.com/TenGosc007/t3core-cli/compare/v5.1.1...v5.1.2) (2027-01-02)
+
 ## [5.1.1](https://github.com/TenGosc007/t3core-cli/compare/v5.1.0...v5.1.1) (2027-01-02)
 
 ### Bug Fixes
