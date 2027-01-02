@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { getDisplayedBoard } from "@/features/Game/components/Board/boardAdapter";
+import { getDisplayedPosition } from "@/features/Game/components/Board/boardAdapter";
 import { getWinnerText } from "@/features/Game/components/GameStatus/getWinnerText";
 import { getHistoryEntryLabel } from "@/features/Game/components/HistoryList/getHistoryEntryLabel";
 import { getPlayerLabel } from "@/features/Game/components/PlayerPrompt/getPlayerLabel";
@@ -83,7 +83,7 @@ describe("getHistoryEntryLabel", () => {
   });
 });
 
-describe("getDisplayedBoard", () => {
+describe("getDisplayedPosition", () => {
   // A PvP game after O took the first cell, through the engine adapter.
   const playFirstMove = async () => {
     const engine = createGameEngine({ mode: "pvp", variant: "classic-3x3" });
@@ -96,22 +96,22 @@ describe("getDisplayedBoard", () => {
 
   it("shows the game board outside history", async () => {
     const game = await playFirstMove();
-    expect(getDisplayedBoard(game, null)).toBe(game.board);
+    expect(getDisplayedPosition(game, null)).toBe(game);
   });
 
   it("previews the selected history position", async () => {
     const game = await playFirstMove();
-    expect(getDisplayedBoard(game, 0)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    expect(getDisplayedPosition(game, 0).board).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
   });
 
   it("shows the game board for the current position", async () => {
     const game = await playFirstMove();
-    expect(getDisplayedBoard(game, game.history.length - 1)).toBe(game.board);
+    expect(getDisplayedPosition(game, game.history.length - 1)).toBe(game);
   });
 
   it("falls back to the game board for a missing position", async () => {
     const game = await playFirstMove();
-    expect(getDisplayedBoard(game, 5)).toBe(game.board);
+    expect(getDisplayedPosition(game, 5)).toBe(game);
   });
 });
 

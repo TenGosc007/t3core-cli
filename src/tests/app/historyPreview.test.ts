@@ -40,6 +40,25 @@ describe("history preview", () => {
     expect(middleRow()).toContain("│·│O│[X]│");
   });
 
+  it("names the player to move in the previewed position, also after the game", async () => {
+    app = renderApp("/game", { showHistory: true });
+    await app.press(KEYS.enter, KEYS.right, KEYS.enter, "h");
+    await app.showing("Player: O");
+    await app.press(KEYS.up);
+    await app.showing("Player: X");
+    await app.press("h");
+    await app.showing("Player: O");
+
+    // O wins the middle column.
+    for (const keys of [[KEYS.left, KEYS.up], [KEYS.right], [KEYS.left, KEYS.down, KEYS.down]]) {
+      await app.press(...keys, KEYS.enter);
+    }
+    await app.showing("Game over");
+    await app.press("h", KEYS.up);
+    await app.showing("Player: O");
+    expect(app.frame()).not.toContain("Game over");
+  });
+
   it("scrolls a long history and keeps its height", async () => {
     // A 5×5 PvP game: 9 moves from the center down, without four in a row.
     app = renderApp("/game-mode", { showHistory: true });

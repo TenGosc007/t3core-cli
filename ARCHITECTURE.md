@@ -125,12 +125,10 @@ t3core `TicTacToe` session and exposes `GameEngine`: `subscribe`,
   [`smallBoards.ts`](src/features/Game/utils/smallBoards.ts) holds the board
   names and the cursor rule. `useGameViewModel` moves the cursor during the
   render of a new position, once the user can play, so it costs no extra
-  redraw. The double lines come from `variant.smallBoards` and stay in history
-  previews; the rest describes only the current position.
+  redraw. The double lines come from `variant.smallBoards`.
 - **Vanishing symbols.** On the `vanishing-*` boards a move also removes the
   player's oldest symbol, and `vanishing` names the cell each player loses
-  next. The board marks both, but not in a history preview, because the
-  snapshot describes only the current position. Count moves with
+  next. The board marks both. Count moves with
   `movesCount`, never by the symbols on the board.
 - **AI engines.** The snapshot passes on t3core's `players`, the same object
   for the whole game. Game info names each AI player's engine with
@@ -149,9 +147,11 @@ t3core `TicTacToe` session and exposes `GameEngine`: `subscribe`,
   lists the positions t3core can restore (`undoTargets`), followed by the
   current position. In AI mode only the user's turns are restorable. t3core
   accepts `undoTo` of the current position as a no-op success, so the history
-  can list it last. `getHistoryBoard` builds the board of the previewed
-  position with t3core's `replayBoard`, which validates the moves; the game
-  screen memoizes it, so a long game does not rebuild every earlier board
+  can list it last. `getHistoryPosition` rebuilds the previewed
+  position with t3core's `replayPosition`, which validates the moves, and adds
+  the legal moves. The board and the prompt above it take a `GamePosition`,
+  which a `GameSnapshot` also is, so a preview looks like the game did. The game
+  screen memoizes it, so a long game does not rebuild every earlier position
   after each move.
 
 ### Online games

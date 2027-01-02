@@ -1,11 +1,15 @@
 import type {
-  BoardSnapshot,
+  GamePosition,
   GameSnapshot,
   HistoryEntry,
   SessionSnapshot,
+  VariantDescriptor,
 } from "./types";
+import type { ReplayedPosition } from "t3core";
 
-import { replayBoard } from "t3core";
+import { replayPosition } from "t3core";
+
+import { getSmallBoardIndex } from "../utils/smallBoards";
 
 /**
  * Positions the game can return to, followed by the current position.
@@ -18,14 +22,42 @@ export const getHistoryEntries = (
   [...session.undoTargets, session.movesCount].map((ply) => ({ ply }));
 
 /**
- * Board after the first `ply` moves of the game, in the format of `board`.
- * t3core replays the moves; only the previewed position is built, so a long
- * game does not rebuild every earlier board after each move.
+ * Cells the rules allow next. t3core lists them for a session, but not for
+ * replayed moves; a test compares both.
  */
-export const getHistoryBoard = (
-  game: Pick<GameSnapshot, "board" | "moves" | "movesCount" | "variant">,
+const getLegalMoves = (
+  variant: VariantDescriptor,
+  { board, gameStatus, ultimate }: ReplayedPosition,
+): readonly number[] => {
+  if (gameStatus.status !== "running") return [];
+  const isAllowed = (cell: number) => {
+    const smallBoard = getSmallBoardIndex(cell, variant);
+    if (ultimate === null || smallBoard === null) return true;
+    return ultimate.activeBoard === null
+      ? ultimate.boards[smallBoard] === null
+      : ultimate.activeBoard === smallBoard;
+  };
+  return board.flatMap((field, cell) =>
+    typeof field === "number" && isAllowed(cell) ? [cell] : [],
+  );
+};
+
+/**
+ * The position after the first `ply` moves of the game, with everything the
+ * board shows. t3core replays the moves; only the previewed position is
+ * built, so a long game does not rebuild every earlier one after each move.
+ * The current position is the game itself.
+ */
+export const getHistoryPosition = (
+  game: GamePosition & Pick<GameSnapshot, "movesCount" | "variant">,
   ply: number,
-): BoardSnapshot =>
-  ply === game.movesCount
-    ? game.board
-    : replayBoard(game.variant, game.moves.slice(0, ply));
+): GamePosition => {
+  if (ply === game.movesCount) return game;
+  const moves = game.moves.slice(0, ply);
+  const position = replayPosition(game.variant, moves);
+  return {
+    ...position,
+    moves,
+    legalMoves: getLegalMoves(game.variant, position),
+  };
+};

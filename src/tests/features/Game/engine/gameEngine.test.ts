@@ -15,7 +15,7 @@ import {
   RANKED_LEVELS,
   RANKED_VARIANTS,
   createGameEngine,
-  getHistoryBoard,
+  getHistoryPosition,
 } from "@/features/Game/engine/gameEngine";
 import { getRankedAI } from "@/features/Game/engine/rankedLevels";
 
@@ -224,14 +224,14 @@ describe("gameEngine — PvP", () => {
 
     const snapshot = engine.getSnapshot();
     expect(snapshot.history.map((entry) => entry.ply)).toEqual([0, 1, 2, 3]);
-    expect(getHistoryBoard(snapshot, 1)[0]).toBe("O");
-    expect(getHistoryBoard(snapshot, 2)[4]).toBe("X");
+    expect(getHistoryPosition(snapshot, 1).board[0]).toBe("O");
+    expect(getHistoryPosition(snapshot, 2).board[4]).toBe("X");
   });
 
   it("undoes moves back to a history position", async () => {
     const engine = await createStartedEngine(PVP);
     await playMoves(engine, [0, 4, 8]);
-    const previewed = getHistoryBoard(engine.getSnapshot(), 1);
+    const previewed = getHistoryPosition(engine.getSnapshot(), 1).board;
 
     const result = engine.undoTo(1);
 
@@ -715,10 +715,12 @@ describe("vanishing symbols", () => {
   it("previews and restores a position with a symbol that has vanished", async () => {
     const engine = await createStartedEngine(VANISHING);
     await playMoves(engine, FULL_HANDS);
-    const before = engine.getSnapshot().board;
+    const { board: before, vanishing } = engine.getSnapshot();
     await playMoves(engine, [6]);
 
-    expect(getHistoryBoard(engine.getSnapshot(), 6)).toEqual(before);
+    const preview = getHistoryPosition(engine.getSnapshot(), 6);
+    expect(preview.board).toEqual(before);
+    expect(preview.vanishing).toEqual(vanishing);
     expect(engine.undoTo(6).status).toBe("success");
     expect(engine.getSnapshot().board).toEqual(before);
     expect(engine.getSnapshot().vanishing).toEqual({ O: 0, X: 3 });

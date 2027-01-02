@@ -108,8 +108,8 @@ Three in a row wins a small board; three small boards in a row win the game.
 - A move elsewhere is refused with `This field is not in the top center board`
   or `This field is in a finished board`; with typed input the message names
   the field, such as `Field 12`.
-- A history preview shows the symbols as they were played and marks every
-  empty field, without the small board to play in.
+- A history preview shows the small boards as they were then, with the one to
+  play in next.
 
 ![A 9×9 Ultimate game: O has won the top right small board, X the center one, and O plays next in the bottom right one](img/ultimate.png)
 
@@ -121,7 +121,7 @@ On these boards a player keeps only the latest symbols: 3 on 3×3, 5 on 5×5 and
 8 on 7×7. Once you have that many, each new symbol removes your oldest one.
 
 - The symbol each player loses with their next move is dimmed and shown in
-  parentheses, for example `(O)`. A history preview shows no mark.
+  parentheses, for example `(O)`, also in a history preview.
 - The oldest symbol goes before the win is checked, so a line that needs it
   does not win.
 - Your oldest symbol holds its field until your move ends. Choosing that field
@@ -164,11 +164,11 @@ whole line.
 - When it is disabled, enter a field number to place a move: `1`–`9` on 3×3, `1`–`25` on 5×5, `1`–`49` on 7×7, `1`–`81` on 9×9 or `1`–`225` on 15×15. Fields are numbered row by row from the top left. In AI vs AI, the board only shows the game.
 - With arrow keys, the selection starts in the center of the board and wraps around at its edges.
 - With arrow keys and in AI vs AI, empty fields show a dimmed dot, such as `·`; with typed input they show their dimmed number. `O` and `X` stand out, and the selection stays bright yellow.
-- In a game against the AI, including ranked games, and online the opponent's latest move is marked with `‹ ›`, for example `‹X›`, until the next one. In AI vs AI the latest move is marked. The selection's brackets and the winning line take precedence on the same field, and a history preview shows no mark.
+- In a game against the AI, including ranked games, and online the opponent's latest move is marked with `‹ ›`, for example `‹X›`, until the next one. In AI vs AI the latest move is marked. The selection's brackets and the winning line take precedence on the same field.
 - On [9×9 Ultimate](#ultimate-tic-tac-toe), only the fields where the next move may go show a dot, or their number with typed input.
 - On a [vanishing board](#vanishing-boards), the symbol each player loses next is shown in parentheses.
 - Press `h` to show or hide move history after at least one move; with typed input, type `h` and press `Enter` during the game, or press `h` alone once it has ended; to close history again, type `h` and press `Enter` (only when Show Game History is enabled, and never in a ranked game). In AI vs AI, history opens once the game has ended, and continuing from an earlier position lets the AI players play on from there.
-- History opens on the current position. Use `↑`/`↓` (or type the entry number) to preview earlier positions, and `Enter` to continue the game from the selected one. `0` is the first listed position.
+- History opens on the current position. Use `↑`/`↓` (or type the entry number) to preview earlier positions as they looked then, with the player who was to move, and `Enter` to continue the game from the selected one. `0` is the first listed position.
 - History shows up to seven positions at a time and scrolls with the selection; `↑ 12 more` and `↓ 3 more` count the hidden ones. With typed input these lines also give their numbers, such as `↑ 13 more (0-12)`, and you can enter any of them.
 - Rolling back removes the later moves. Against the AI, only positions where it is your turn are listed, and returning to one also removes the AI's reply.
 - Press `i` to show or hide game info: the rules of the current board and, in a game with the AI, the engine it plays with, such as `AI engine: alpha-beta search`. With typed input, type `i` and press `Enter` during the game, or press `i` alone once it has ended, unless move history is open.

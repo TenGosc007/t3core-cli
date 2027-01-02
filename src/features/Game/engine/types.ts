@@ -191,7 +191,7 @@ export type GamePhase = SessionPhase;
 
 /**
  * A position the game can return to: the number of moves (ply) played to
- * reach it. `getHistoryBoard` builds its board when it is previewed.
+ * reach it. `getHistoryPosition` rebuilds it when it is previewed.
  */
 export type HistoryEntry = {
   readonly ply: number;
@@ -223,8 +223,7 @@ export type GameSnapshot = {
   readonly vanishing: VanishingState | null;
   /**
    * On Ultimate 9×9, the small board to play in and the result of each; null
-   * on the other boards. It describes the current position only. The same
-   * object until the board changes.
+   * on the other boards. The same object until the board changes.
    */
   readonly ultimate: UltimateState | null;
   /** Zero-based cells the rules allow next; empty once the game has ended. */
@@ -253,3 +252,15 @@ export type GameSnapshot = {
    */
   readonly rankedSummary: RankedSummary | null;
 };
+
+/** What the board shows: the game's current position, or an earlier one. */
+export type GamePosition = Pick<
+  GameSnapshot,
+  | "board"
+  | "moves"
+  | "legalMoves"
+  | "currentPlayer"
+  | "gameStatus"
+  | "ultimate"
+  | "vanishing"
+>;

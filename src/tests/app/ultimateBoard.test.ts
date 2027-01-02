@@ -84,8 +84,14 @@ describe("the small board to play in", () => {
     await app.showing("║[·]│ X │ · ║");
 
     await app.press("h", up);
-    // An earlier position shows every field: its small boards are unknown.
-    await app.showing("│ · │ · │ · ║ · │");
+    // The preview shows where that position's next move may go.
+    await app.showing("Player: O · top center board");
+    expect(app.frame()).toContain("│   │   │   ║ · │ · │ · ║   │");
+    await app.press(up, up);
+    await app.showing("Player: O · any open board");
+    expect(app.frame()).toContain("│ · │ · │ · ║ · │ · │ · ║ · │");
+    await app.press(down, down);
+    await app.showing("❯ Move 2");
     await app.press(enter);
     await app.showing("Player: O · top center board");
     expect(app.frame()).toContain("║ · │[·]│ · ║");
@@ -126,5 +132,14 @@ describe("a small board that has ended", () => {
     await app.showing("Player: O · any open board");
     await app.press("40", enter);
     await app.showing("Field 40 is in a finished board");
+
+    // O's 33, move 5, won the center board; two moves earlier it was open.
+    useSettingsStore.setState({ arrowNav: true });
+    await app.press("h", up);
+    await app.showing("Player: X · top right board");
+    expect(app.frame().match(/║ O │ O │ O ║/g)).toHaveLength(3);
+    await app.press(up, up);
+    await app.showing("❯ Move 3");
+    expect(app.frame()).not.toContain("║ O │ O │ O ║");
   });
 });

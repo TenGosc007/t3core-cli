@@ -1,9 +1,10 @@
 import type {
   BoardField,
-  BoardSnapshot,
+  GamePosition,
   GameSnapshot,
   PlayerSymbol,
   VanishingState,
+  VariantDescriptor,
 } from "../../engine/gameEngine";
 import type { LocalPlayer } from "../../utils/localSymbol";
 
@@ -12,7 +13,7 @@ import {
   SYMBOL_COLORS,
 } from "@/features/Game/constants/gameConstants";
 
-import { getHistoryBoard } from "../../engine/gameEngine";
+import { getHistoryPosition } from "../../engine/gameEngine";
 import { getLocalSymbol } from "../../utils/localSymbol";
 import { getSmallBoardIndex } from "../../utils/smallBoards";
 
@@ -81,50 +82,33 @@ export type WinningLines = readonly (readonly number[])[];
 const NO_LINES: WinningLines = [];
 
 /**
- * Lines completed by the winning move, when `board` shows the game's current
- * position; a history preview shows an earlier position without them. One
- * move can complete two lines. t3core keeps the same array for a position,
- * so the result is stable between renders.
+ * Lines completed by the winning move; one move can complete two. t3core
+ * keeps the same array for a position, so the result is stable between renders.
  */
-export const getWinningLines = (
-  game: Pick<GameSnapshot, "board" | "gameStatus">,
-  board: BoardSnapshot,
-): WinningLines =>
-  board === game.board && game.gameStatus.status === "win"
-    ? game.gameStatus.lines
-    : NO_LINES;
+export const getWinningLines = ({
+  gameStatus,
+}: Pick<GamePosition, "gameStatus">): WinningLines =>
+  gameStatus.status === "win" ? gameStatus.lines : NO_LINES;
 
 /**
  * The cell of the opponent's latest move, so the user sees at once where it
  * was played: against the AI or online, the opponent's last move, which stays
  * marked until the next one; in AI vs AI, the latest move. Null when both
- * players share the terminal, before the opponent has moved, and in a history
- * preview, which shows an earlier position.
+ * players share the terminal and before the opponent has moved.
+ * @param moves - The moves of the position on the board.
  */
 export const getLastOpponentMove = (
-  game: Pick<GameSnapshot, "mode" | "moves" | "board"> & LocalPlayer,
-  board: BoardSnapshot,
+  game: Pick<GameSnapshot, "mode"> & LocalPlayer,
+  moves: GamePosition["moves"],
 ): number | null => {
   const localSymbol = getLocalSymbol(game);
-  const isShared = game.mode === "pvp" && localSymbol === null;
-  if (board !== game.board || isShared) return null;
-  for (let i = game.moves.length - 1; i >= 0; i--) {
-    const move = game.moves[i];
+  if (game.mode === "pvp" && localSymbol === null) return null;
+  for (let i = moves.length - 1; i >= 0; i--) {
+    const move = moves[i];
     if (move && move.player !== localSymbol) return move.position;
   }
   return null;
 };
-
-/**
- * The symbols that vanish next, one per player, when `board` shows the game's
- * current position; a history preview shows an earlier one without them. Both
- * players' symbols are marked, so the marks stay the same while the AI replies
- * and the user can plan with the opponent's loss too.
- */
-export const getVanishing = (
-  game: Pick<GameSnapshot, "board" | "vanishing">,
-  board: BoardSnapshot,
-): VanishingState | null => (board === game.board ? game.vanishing : null);
 
 /** What Ultimate adds to a cell; see `CellViewModel`. */
 export type UltimateCell = Pick<CellViewModel, "isDrawn"> & {
@@ -134,18 +118,16 @@ export type UltimateCell = Pick<CellViewModel, "isDrawn"> & {
   wonBy: PlayerSymbol | null;
 };
 
-/**
- * What Ultimate adds to each cell when `board` shows the game's current
- * position. Null on the other boards and in a history preview, which shows an
- * earlier position with every symbol as it was played.
- */
+/** What Ultimate adds to each cell of a position; null on the other boards. */
 export const getUltimateCells = (
-  game: Pick<GameSnapshot, "board" | "variant" | "ultimate" | "legalMoves">,
-  board: BoardSnapshot,
+  { board, ultimate, legalMoves: allowed }: Pick<
+    GamePosition,
+    "board" | "ultimate" | "legalMoves"
+  >,
+  variant: VariantDescriptor,
 ): readonly UltimateCell[] | null => {
-  const { ultimate, variant } = game;
-  if (ultimate === null || board !== game.board) return null;
-  const legalMoves = new Set(game.legalMoves);
+  if (ultimate === null) return null;
+  const legalMoves = new Set(allowed);
   return board.map((_, cell) => {
     const smallBoard = getSmallBoardIndex(cell, variant);
     const result = smallBoard === null ? null : ultimate.boards[smallBoard];
@@ -298,7 +280,7 @@ export type BoardMarks = {
   highlightSelection?: boolean;
   /** The cell of the opponent's latest move; see `getLastOpponentMove`. */
   lastOpponentMove?: number | null;
-  /** The symbols that vanish next; see `getVanishing`. */
+  /** The symbols that vanish next; from the position shown. */
   vanishing?: VanishingState | null;
   /** The small boards of Ultimate, cell by cell; see `getUltimateCells`. */
   ultimateCells?: readonly UltimateCell[] | null;
@@ -346,11 +328,11 @@ export const toGrid = (
     }),
   );
 
-/** Board to render: a history preview when one is selected, else the game. */
-export const getDisplayedBoard = (
-  game: Pick<GameSnapshot, "board" | "history" | "moves" | "movesCount" | "variant">,
+/** Position to show: a history preview when one is selected, else the game. */
+export const getDisplayedPosition = (
+  game: GamePosition & Pick<GameSnapshot, "history" | "movesCount" | "variant">,
   previewIndex: number | null,
-): BoardSnapshot => {
+): GamePosition => {
   const entry = previewIndex === null ? undefined : game.history[previewIndex];
-  return entry === undefined ? game.board : getHistoryBoard(game, entry.ply);
+  return entry === undefined ? game : getHistoryPosition(game, entry.ply);
 };
