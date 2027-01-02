@@ -16,6 +16,7 @@ import { useGameEndKeys } from "@/features/Game/hooks/useGameEndKeys";
 import { useGameEngine } from "@/features/Game/hooks/useGameEngine";
 import { useGameViewModel } from "@/features/Game/hooks/useGameViewModel";
 import { getGameControls } from "@/features/Game/hooks/useGameViewModel/getGameControls";
+import { useShowFieldNumbers } from "@/features/Game/hooks/useShowFieldNumbers";
 import {
   useInitialTerminalFit,
   useStopWhenTooNarrow,
@@ -127,7 +128,8 @@ const useGameScreen = () => {
   // A board wider than the terminal breaks the frame: the game does not
   // start, and a running game stops when the window narrows. The error then
   // stays until the screen is left.
-  const [size] = useState(() => getVariantDescriptor(config.variant));
+  const [variantSize] = useState(() => getVariantDescriptor(config.variant));
+  const size = { ...variantSize, showNumbers: useShowFieldNumbers(config.mode) };
   const { tooNarrow, setTooNarrow } = useInitialTerminalFit(size);
   const engine = useGameEngine(
     () => createGameEngine(config),

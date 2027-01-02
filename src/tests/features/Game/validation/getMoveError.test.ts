@@ -2,9 +2,15 @@ import type { PlayMoveResult } from "@/features/Game/engine/gameEngine";
 
 import { describe, expect, it } from "vitest";
 
-import { getMoveError } from "@/features/Game/validation/getMoveError";
+import { getMoveError as getError } from "@/features/Game/validation/getMoveError";
 
 const GAME = { vanishing: null, ultimate: null, currentPlayer: "O" } as const;
+
+type Game = Parameters<typeof getError>[2];
+
+/** The message on a board with field numbers. */
+const getMoveError = (result: PlayMoveResult, index: number, game: Game) =>
+  getError(result, index, game, true);
 
 const rejected = (
   reason: Extract<PlayMoveResult, { status: "rejected" }>["reason"],
@@ -21,7 +27,7 @@ describe("getMoveError", () => {
 
   it("uses the 1-based field number for an occupied field", () => {
     expect(getMoveError(rejected("already_selected"), 2, GAME)).toBe(
-      "Field 3 already selected",
+      "Field 3 is already selected",
     );
   });
 
@@ -32,7 +38,7 @@ describe("getMoveError", () => {
     expect(getMoveError(result, 2, game)).toBe(
       "Field 3 is taken until your move ends",
     );
-    expect(getMoveError(result, 5, game)).toBe("Field 6 already selected");
+    expect(getMoveError(result, 5, game)).toBe("Field 6 is already selected");
   });
 
   it("names the small board to play in, or says that the field's has ended", () => {
@@ -49,6 +55,21 @@ describe("getMoveError", () => {
         ultimate: { activeBoard: null, boards },
       }),
     ).toBe("Field 81 is in a finished board");
+  });
+
+  it("names no field number on a board without them", () => {
+    const message = (reason: Parameters<typeof rejected>[0], game: Game = GAME) =>
+      getError(rejected(reason), 2, game, false);
+    const ultimate = { activeBoard: 1, boards: Array.from({ length: 9 }, () => null) };
+
+    expect(message("already_selected")).toBe("This field is already selected");
+    expect(message("already_selected", { ...GAME, vanishing: { O: 2, X: 5 } })).toBe(
+      "This field is taken until your move ends",
+    );
+    expect(message("wrong_small_board", { ...GAME, ultimate })).toBe(
+      "This field is not in the top center board",
+    );
+    expect(message("small_board_closed")).toBe("This field is in a finished board");
   });
 
   it.each([

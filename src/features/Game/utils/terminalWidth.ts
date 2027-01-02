@@ -8,14 +8,22 @@ import { getBoardWidth } from "../components/Board/boardAdapter";
  */
 const GAME_FRAME_COLUMNS = 6;
 
-type BoardSize = Pick<VariantDescriptor, "rows" | "columns">;
+/** What a board's width depends on. */
+export type BoardSize = Pick<VariantDescriptor, "rows" | "columns"> & {
+  /** From `useShowFieldNumbers`; numbers make the cells wider. */
+  showNumbers: boolean;
+};
 
 /** Terminal columns the game screen needs to draw a board without breaking. */
-export const getRequiredColumns = ({ rows, columns }: BoardSize): number =>
-  getBoardWidth(columns, rows * columns) + GAME_FRAME_COLUMNS;
+export const getRequiredColumns = ({
+  rows,
+  columns,
+  showNumbers,
+}: BoardSize): number =>
+  getBoardWidth(columns, rows * columns, showNumbers) + GAME_FRAME_COLUMNS;
 
 /** A board's name in messages, such as "15×15". */
-const getBoardLabel = ({ rows, columns }: BoardSize): string =>
+const getBoardLabel = ({ rows, columns }: Pick<BoardSize, "rows" | "columns">): string =>
   `${rows}×${columns}`;
 
 /** Why the game screen shows the narrow-terminal error. */

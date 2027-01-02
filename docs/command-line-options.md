@@ -39,7 +39,7 @@ The Settings screen has three toggles, two commands and **Back to Menu**:
 | Setting | Flag | Default | Effect |
 | --- | --- | --- | --- |
 | **Sound** | `--sound` | on | Rings the terminal bell on screen changes, moves and rejected input. |
-| **Use Arrow Keys** | `--arrowNav`, `--mobile` | on | Arrow keys and `Enter` instead of a typed-number prompt. |
+| **Use Arrow Keys** | `--arrowNav`, `--mobile` | on | Arrow keys and `Enter` instead of a typed-number prompt. The board then shows dots instead of field numbers and is narrower. |
 | **Show Game History** | `--showHistory` | off | Enables the `h` key and the move history on the board. Ranked games never show history. |
 
 **Clear records** asks `Clear all records? Y/N`. `y` deletes every ranked

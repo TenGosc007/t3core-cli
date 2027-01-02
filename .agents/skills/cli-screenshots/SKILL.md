@@ -131,7 +131,8 @@ Otherwise the next refresh replaces the screenshots of older releases.
   plays `O` until `finished()` is true.
 - For a new scene, add a function and its names to `SCENE_GROUPS`, give it a
   `Session(columns, rows, *flags)`, and add it to the table above. A 15×15
-  board needs at least 97 columns and about 47 rows.
+  board needs at least 67 columns, or 97 with `--arrowNav=false`, and about
+  47 rows.
 - For an animation, create `Animation(session, "<scene>")`, call
   `frame(ms)` for every frame with how long it stays on screen, then
   `save()`. `play(s, finished, choose_move, after_move)` plays any

@@ -30,8 +30,8 @@ Or choose **New Game**, **🌐 Online**, **Join a room**, type or paste the code
 and press `Enter`. Case, spaces and dashes in the code do not matter. On this
 screen only `Esc` goes back, because `q` can be part of a code.
 
-Your terminal must be wide enough for the board your friend chose: 97 columns
-for 15×15 and 52 for 9×9 Ultimate.
+Your terminal must be wide enough for the board your friend chose: 67 columns
+for 15×15 and 43 for 9×9 Ultimate, or 97 and 52 with typed input.
 
 ## Play
 
@@ -39,7 +39,8 @@ for 15×15 and 52 for 9×9 Ultimate.
 
 - Above the board you see whose turn it is, **You** or **Opponent**. The bell
   rings when your opponent moves, and their latest move is marked with `‹ ›`.
-- Moves work as in a local game: arrow keys and `Enter`, or field numbers.
+- Moves work as in a local game: arrow keys and `Enter`, or field numbers
+  with typed input.
   `i` shows the game info. There is no move history and no undo.
 - `q` or `Esc` asks whether to give up. `y` ends the game and keeps you in the
   room; `n` returns to the game.

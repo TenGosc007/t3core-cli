@@ -104,7 +104,7 @@ describe("playing online", () => {
     await vi.waitFor(() => expect(friendGame().moves).toEqual([4]));
     await answer(0);
     await app.press("1", KEYS.enter);
-    await app.showing("Field 1 already selected");
+    await app.showing("Field 1 is already selected");
     await app.press(KEYS.escape);
     await app.showing("Give up this game?");
     await app.press("y");

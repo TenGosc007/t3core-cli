@@ -6,7 +6,12 @@ import { useStdout } from "ink";
 import { Container } from "@/components/Container";
 import { Header } from "@/components/Header";
 import { KeyHints } from "@/components/KeyHints";
-import { getVariantDescriptor, judgeMoves } from "@/features/Game/engine";
+import {
+  getVariantDescriptor,
+  judgeMoves,
+  ONLINE_MODE,
+} from "@/features/Game/engine";
+import { useShowFieldNumbers } from "@/features/Game/hooks/useShowFieldNumbers";
 import { getRequiredColumns } from "@/features/Game/utils/terminalWidth";
 import { RoomView } from "@/features/Online/components/RoomView";
 import { useCopyInvitation } from "@/features/Online/hooks/useCopyInvitation";
@@ -61,10 +66,11 @@ const Lobby = ({ active, variant }: LobbyProps) => {
 export const Room = () => {
   const config = useRouteState(ROUTES.room);
   const { stdout } = useStdout();
+  const showNumbers = useShowFieldNumbers(ONLINE_MODE);
 
   const canShowBoard = (variant: CliVariant) =>
     (terminalColumns(stdout) ?? Number.POSITIVE_INFINITY) >=
-    getRequiredColumns(getVariantDescriptor(variant));
+    getRequiredColumns({ ...getVariantDescriptor(variant), showNumbers });
   const active = useRoom({ config, judge: judgeMoves, canShowBoard });
 
   const room = active?.snapshot.room;

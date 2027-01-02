@@ -25,6 +25,7 @@ import { PlayerPrompt } from "./components/PlayerPrompt";
 import { getPromptedPlayer } from "./components/PlayerPrompt/getPromptedPlayer";
 import { CurrentTurnClock } from "./components/TurnClock";
 import { useAIThinkingIndicator } from "./hooks/useAIThinkingIndicator";
+import { useShowFieldNumbers } from "./hooks/useShowFieldNumbers";
 import { getPromptedBoardLabel } from "./utils/smallBoards";
 
 type GameProps = {
@@ -62,6 +63,7 @@ const GameBoard = ({
   arrowNav,
   isAIThinking,
 }: GameBoardProps) => {
+  const showNumbers = useShowFieldNumbers(gameState.mode);
   // Typed input selects an entry directly, so only arrow navigation previews.
   const previewIndex =
     ui.historyMode && arrowNav ? ui.historySelectedIndex : null;
@@ -81,6 +83,7 @@ const GameBoard = ({
       board={board}
       columns={gameState.variant.columns}
       smallBoards={gameState.variant.smallBoards}
+      showNumbers={showNumbers}
       selectedCell={getSelectedCell(gameState, ui.selectedCell)}
       winningLines={getWinningLines(gameState, board)}
       highlightSelection={!ui.historyMode}

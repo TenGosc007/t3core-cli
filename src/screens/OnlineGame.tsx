@@ -1,12 +1,13 @@
 import type { CliVariant } from "@/features/Game/engine";
 import type { CloseReason, Room } from "@/features/Online/session/types";
 
-import { createOnlineEngine } from "@/features/Game/engine";
+import { createOnlineEngine, ONLINE_MODE } from "@/features/Game/engine";
 import { useArrowNavInput } from "@/features/Game/hooks/useArrowNavInput";
 import { useGameEndKeys } from "@/features/Game/hooks/useGameEndKeys";
 import { useGameEngine } from "@/features/Game/hooks/useGameEngine";
 import { useGameViewModel } from "@/features/Game/hooks/useGameViewModel";
 import { getGameControls } from "@/features/Game/hooks/useGameViewModel/getGameControls";
+import { useShowFieldNumbers } from "@/features/Game/hooks/useShowFieldNumbers";
 import {
   getHiddenBoardNotice,
   getRequiredColumns,
@@ -40,7 +41,11 @@ const useOnlineGame = ({ room, variant, closeReason }: Props) => {
   const { isGameOver, canForfeit } = getGameControls(gameState, false);
   const arrowNav = useSettingsArrowNav();
   // A narrow window only hides the board: the opponent is still playing.
-  const fits = useTerminalColumns() >= getRequiredColumns(gameState.variant);
+  const size = {
+    ...gameState.variant,
+    showNumbers: useShowFieldNumbers(ONLINE_MODE),
+  };
+  const fits = useTerminalColumns() >= getRequiredColumns(size);
   const canSelectFields = fits && !isGameOver && (online?.isOpen ?? false);
 
   const question = useEndGameQuestion({
@@ -76,7 +81,7 @@ const useOnlineGame = ({ room, variant, closeReason }: Props) => {
       ui,
       setupLabel: getOnlineSetupLabel(variant, online?.localSymbol),
       getTurnElapsedMs: engine.getTurnElapsedMs,
-      boardNotice: fits ? null : getHiddenBoardNotice(gameState.variant),
+      boardNotice: fits ? null : getHiddenBoardNotice(size),
       notice: online && getOnlineNotice(online, closeReason),
     },
     footer: {

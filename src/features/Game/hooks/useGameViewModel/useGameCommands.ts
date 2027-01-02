@@ -96,7 +96,12 @@ export const useGameCommands = ({
           }
           return;
         }
-        const error = getMoveError(result, index, engine.getSnapshot());
+        const error = getMoveError(
+          result,
+          index,
+          engine.getSnapshot(),
+          !useSettingsStore.getState().arrowNav,
+        );
         if (error) dispatch({ type: "SET_ERROR", error });
       });
     },

@@ -113,6 +113,8 @@ describe("h and i after a game with typed input", () => {
     await app.press("1", KEYS.enter);
     await waitForFrame("AI vs AI / 3×3 / Difficulty");
     await app.press("2", KEYS.enter);
+    // The user only watches, so even typed input shows no field numbers.
+    await waitForFrame("│ · │ · │ · │");
     while (controlledAI.latestSnapshot()?.phase !== "finished") {
       // Skips the pause; waiting it out would take most of the test's time.
       await vi.advanceTimersByTimeAsync(PAST_AI_PAUSE_MS);

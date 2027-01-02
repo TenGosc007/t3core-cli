@@ -41,13 +41,13 @@ describe("a game with vanishing symbols", () => {
     expect(app.frame()).toMatch(/│ O │\(O\)│\(X\)│/);
 
     await app.press(right, enter); // O on 3; its symbol on 5 vanishes.
-    expect(app.frame()).toMatch(/│\(O\)│ 5 │\(X\)│/);
+    expect(app.frame()).toMatch(/│\(O\)│ · │\(X\)│/);
   });
 
   it("explains why the vanishing symbol's own field is taken", async () => {
     await openGame();
     await app.press(...FILL_HANDS, down, enter);
-    expect(app.frame()).toContain("Field 5 is taken until your move ends");
+    expect(app.frame()).toContain("This field is taken until your move ends");
   });
 
   it("shows no marks in a history preview", async () => {

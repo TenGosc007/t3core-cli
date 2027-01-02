@@ -17,7 +17,7 @@ afterEach(() => {
 
 /** The middle row of the 3×3 board in the latest frame, without spaces. */
 const middleRow = () =>
-  app.frame().split("\n").find((line) => line.includes("│ 4 │"))?.replace(/\s/g, "");
+  app.frame().split("\n").filter((line) => /│[ [].[ \]]│[ [].[ \]]│/.test(line))[1]?.replace(/\s/g, "");
 
 // History previews replay the moves of the selected position on demand.
 describe("history preview", () => {
@@ -26,18 +26,18 @@ describe("history preview", () => {
     // O takes the center, X the cell to its right, then h opens the history.
     app = renderApp("/game", { showHistory: true });
     await app.press(KEYS.enter, KEYS.right, KEYS.enter, "h");
-    expect(middleRow()).toContain("│4│O│[X]│");
+    expect(middleRow()).toContain("│·│O│[X]│");
 
     await app.press(KEYS.up);
     await app.showing("❯ Move 1");
-    expect(middleRow()).toContain("│4│O│[6]│");
+    expect(middleRow()).toContain("│·│O│[·]│");
 
     await app.press(KEYS.up);
     await app.showing("❯ Start");
-    expect(middleRow()).toContain("│4│5│[6]│");
+    expect(middleRow()).toContain("│·│·│[·]│");
 
     await app.press(KEYS.down, KEYS.down);
-    expect(middleRow()).toContain("│4│O│[X]│");
+    expect(middleRow()).toContain("│·│O│[X]│");
   });
 
   it("scrolls a long history and keeps its height", async () => {

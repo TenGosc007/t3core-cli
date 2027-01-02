@@ -233,8 +233,10 @@ flowchart LR
   the clock is hidden and redraws nothing.
 - **Terminal width.**
   [`getRequiredColumns`](src/features/Game/utils/terminalWidth.ts) adds the
-  board's width (`getBoardWidth`) to the frame and padding around it: 97
-  columns for 15×15 and 52 for 9×9. The board screen refuses a board that does not fit,
+  board's width (`getBoardWidth`) to the frame and padding around it: 67
+  columns for 15×15 and 43 for 9×9, or 97 and 52 with field numbers.
+  [`useShowFieldNumbers`](src/features/Game/hooks/useShowFieldNumbers/useShowFieldNumbers.ts)
+  shows numbers only for typed input, so the board and every width check agree. The board screen refuses a board that does not fit,
   using `getVariantDescriptor` from the adapter.
   [`useInitialTerminalFit`](src/features/Game/hooks/useTerminalFit/useTerminalFit.ts)
   decides before `useGameEngine` whether the game may start.

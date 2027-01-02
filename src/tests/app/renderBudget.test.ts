@@ -84,7 +84,7 @@ describe("render budget", () => {
     await controlledAI.waitForUserTurn();
     await app.press(KEYS.up);
     expect(await commitsOf(() => app.press(KEYS.enter))).toBeLessThanOrEqual(BUDGET.playMove);
-    expect(app.frame()).toContain("[14]");
+    expect(app.frame()).toContain("║ · │[·]│ · ║");
   });
 
   it("plays against the AI", async () => {

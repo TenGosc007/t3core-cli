@@ -51,44 +51,44 @@ const answerAI = async () => {
 };
 
 describe("the small board to play in", () => {
-  it("is named, shows its field numbers, and takes the cursor", async () => {
+  it("is named, shows its fields, and takes the cursor", async () => {
     await openPvP();
     await app.showing("Player: O · any open board");
-    expect(app.frame()).toContain("│  1 │  2 │  3 ║  4 │");
+    expect(app.frame()).toContain("│ · │ · │ · ║ · │");
 
     await app.press(enter); // O on 41, the center of the center board.
     await app.showing("Player: X · center board");
-    expect(app.frame()).toContain("│  · │  · │  · ║ 31 │ 32 │ 33 ║  · │");
+    expect(app.frame()).toContain("│   │   │   ║ · │ · │ · ║   │");
 
     await app.press(up, enter); // X on 32 sends O to the top center board.
     await app.showing("Player: O · top center board");
-    expect(app.frame()).toContain("║ 13 │[14]│ 15 ║");
+    expect(app.frame()).toContain("║ · │[·]│ · ║");
 
     // O on 14 sends X to the center board, whose center is taken.
     await app.press(enter);
     await app.showing("Player: X · center board");
-    expect(app.frame()).toContain("║[31]│  X │ 33 ║");
+    expect(app.frame()).toContain("║[·]│ X │ · ║");
   });
 
   it("refuses a field outside it and says why", async () => {
     await openPvP();
     await app.press(enter, up, enter);
-    await app.showing("[14]");
+    await app.showing("║ · │[·]│ · ║");
     await app.press(left, left, enter);
-    await app.showing("Field 12 is not in the top center board");
+    await app.showing("This field is not in the top center board");
   });
 
   it("takes the cursor again after a return from history", async () => {
     await openPvP();
     await app.press(enter, up, enter, enter);
-    await app.showing("[31]");
+    await app.showing("║[·]│ X │ · ║");
 
     await app.press("h", up);
-    // An earlier position shows every number: its small boards are unknown.
-    await app.showing("│  1 │  2 │  3 ║  4 │");
+    // An earlier position shows every field: its small boards are unknown.
+    await app.showing("│ · │ · │ · ║ · │");
     await app.press(enter);
     await app.showing("Player: O · top center board");
-    expect(app.frame()).toContain("[14]");
+    expect(app.frame()).toContain("║ · │[·]│ · ║");
   });
 
   it("takes the cursor after the AI's reply, not while the AI plays", async () => {
@@ -96,18 +96,18 @@ describe("the small board to play in", () => {
     await controlledAI.waitForUserTurn();
     await app.press(left, enter); // O on 40 sends the AI to middle left.
     await vi.waitFor(() => expect(controlledAI.pendingCount()).toBe(1));
-    expect(app.frame()).toContain("[ O]");
+    expect(app.frame()).toContain("[O]");
 
     await answerAI(); // X on 28 sends the user to the top left board.
     await app.showing("You: O · top left board");
-    expect(app.frame()).toContain("[11]");
+    expect(app.frame()).toContain("│ · │[·]│ · ║");
   });
 
   it("takes the cursor after the AI's opening move", async () => {
     await openAgainstAI(down);
     await answerAI(); // O on 1.
     await app.showing("You: X · top left board");
-    expect(app.frame()).toContain("[11]");
+    expect(app.frame()).toContain("│ · │[·]│ · ║");
   });
 });
 

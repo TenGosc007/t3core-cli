@@ -16,6 +16,9 @@ import { getHistoryBoard } from "../../engine/gameEngine";
 import { getLocalSymbol } from "../../utils/localSymbol";
 import { getSmallBoardIndex } from "../../utils/smallBoards";
 
+/** What an empty cell shows: its number, a dot or nothing. */
+type EmptyMark = "number" | "dot" | "blank";
+
 export type CellViewModel = {
   index: number;
   /** The cell's label: its number, its symbol, or who won its small board. */
@@ -39,11 +42,8 @@ export type CellViewModel = {
    * cursor's brackets already mark the cell.
    */
   isVanishing: boolean;
-  /**
-   * False on an empty cell where the rules do not allow the next move, which
-   * then shows a dot instead of its number.
-   */
-  isPlayable: boolean;
+  /** What the cell shows while it is empty; see `getEmptyMark`. */
+  emptyMark: EmptyMark;
   /** In a small board that ended in a draw; dimmed. */
   isDrawn: boolean;
 };
@@ -61,7 +61,7 @@ export const isSameCell = (a: CellViewModel, b: CellViewModel): boolean =>
   a.isWinning === b.isWinning &&
   a.isLastOpponentMove === b.isLastOpponentMove &&
   a.isVanishing === b.isVanishing &&
-  a.isPlayable === b.isPlayable &&
+  a.emptyMark === b.emptyMark &&
   a.isDrawn === b.isDrawn;
 
 /** Whether two rows of cells look the same; see `isSameCell`. */
@@ -127,7 +127,9 @@ export const getVanishing = (
 ): VanishingState | null => (board === game.board ? game.vanishing : null);
 
 /** What Ultimate adds to a cell; see `CellViewModel`. */
-export type UltimateCell = Pick<CellViewModel, "isPlayable" | "isDrawn"> & {
+export type UltimateCell = Pick<CellViewModel, "isDrawn"> & {
+  /** False where the rules do not allow the next move. */
+  isPlayable: boolean;
   /** Who won the cell's small board; every cell of it shows this symbol. */
   wonBy: PlayerSymbol | null;
 };
@@ -163,17 +165,24 @@ export const getSelectedCell = (
 
 /**
  * Characters of the widest cell label, so every cell of a board has the same
- * width: 1 on 3×3, 2 on 5×5, 7×7 and 9×9, 3 on 15×15.
+ * width. With field numbers: 1 on 3×3, 2 on 5×5, 7×7 and 9×9, 3 on 15×15.
+ * Without them always 1, which puts every symbol in the middle of its cell.
  */
-export const getCellLabelWidth = (cellCount: number): number =>
-  String(cellCount).length;
+export const getCellLabelWidth = (
+  cellCount: number,
+  showNumbers: boolean,
+): number => (showNumbers ? String(cellCount).length : 1);
 
 /**
  * Characters the rendered board takes across: each cell's label with a space
  * or bracket on both sides, and a border before, after and between cells.
  */
-export const getBoardWidth = (columns: number, cellCount: number): number =>
-  columns * (getCellLabelWidth(cellCount) + 2) + columns + 1;
+export const getBoardWidth = (
+  columns: number,
+  cellCount: number,
+  showNumbers: boolean,
+): number =>
+  columns * (getCellLabelWidth(cellCount, showNumbers) + 2) + columns + 1;
 
 /**
  * Lines the rendered board takes: a border above, below and between rows.
@@ -194,8 +203,25 @@ const padLabel = (value: BoardField, width: number): string => {
   return value.padStart(value.length + left).padEnd(width);
 };
 
-/** Shown on an empty cell where the next move is not allowed. */
-const NOT_PLAYABLE = "·";
+const DOT = "·";
+
+/**
+ * With numbers, a dot marks an empty cell where the next move is not allowed.
+ * Without them, a dot marks the cells to choose from and the others are blank.
+ */
+const getEmptyMark = (showNumbers: boolean, isPlayable: boolean): EmptyMark => {
+  if (showNumbers) return isPlayable ? "number" : "dot";
+  return isPlayable ? "dot" : "blank";
+};
+
+const formatEmptyLabel = (
+  value: number,
+  mark: EmptyMark,
+  width: number,
+): string => {
+  if (mark === "number") return padLabel(value, width);
+  return (mark === "dot" ? DOT : "").padStart(width);
+};
 
 /**
  * A cell's label, padded to `width`: bracketed when selected, between `( )`
@@ -208,16 +234,16 @@ export const formatCell = (
     isSelected,
     isLastOpponentMove = false,
     isVanishing = false,
-    isPlayable = true,
+    emptyMark = "number",
   }: Pick<CellViewModel, "value" | "isSelected"> &
     Partial<
-      Pick<CellViewModel, "isLastOpponentMove" | "isVanishing" | "isPlayable">
+      Pick<CellViewModel, "isLastOpponentMove" | "isVanishing" | "emptyMark">
     >,
   width: number,
 ): string => {
   const label =
-    typeof value === "number" && !isPlayable
-      ? NOT_PLAYABLE.padStart(width)
+    typeof value === "number"
+      ? formatEmptyLabel(value, emptyMark, width)
       : padLabel(value, width);
   if (isSelected) return `[${label}]`;
   if (isVanishing) return `(${label})`;
@@ -234,8 +260,8 @@ export type CellStyle = {
 
 /**
  * The cursor is yellow, O and X take their colors, and empty fields show a
- * dimmed gray number, fainter than the gray board frame, so the symbols
- * stand out. A symbol that vanishes next and a drawn small board are dimmed.
+ * dimmed gray number or dot, fainter than the gray board frame, so the
+ * symbols stand out. A symbol that vanishes next and a drawn small board are dimmed.
  * `isDim` dims the whole board, as while the AI is thinking.
  */
 export const getCellStyle = (
@@ -261,6 +287,8 @@ export const getCellStyle = (
 
 /** What is marked on the board besides the symbols. */
 export type BoardMarks = {
+  /** Numbers the empty cells; see `useShowFieldNumbers`. */
+  showNumbers: boolean;
   /** Lines to highlight; pass them only for the board they belong to. */
   winningLines?: WinningLines;
   /**
@@ -284,12 +312,13 @@ export const toGrid = (
   columns: number,
   selectedCell: number,
   {
+    showNumbers,
     winningLines = NO_LINES,
     highlightSelection = true,
     lastOpponentMove = null,
     vanishing = null,
     ultimateCells = null,
-  }: BoardMarks = {},
+  }: BoardMarks,
 ): CellViewModel[][] =>
   Array.from({ length: Math.ceil(board.length / columns) }, (_, row) =>
     Array.from({ length: columns }, (_, col) => {
@@ -311,7 +340,7 @@ export const toGrid = (
           !isWinning &&
           value === board[index],
         isVanishing: index === vanishing?.O || index === vanishing?.X,
-        isPlayable: ultimate?.isPlayable ?? true,
+        emptyMark: getEmptyMark(showNumbers, ultimate?.isPlayable ?? true),
         isDrawn: ultimate?.isDrawn ?? false,
       };
     }),

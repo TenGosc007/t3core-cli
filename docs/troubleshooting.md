@@ -96,12 +96,14 @@ while it is shown, more in a narrower window.
 
 ## 15×15 or 9×9 does not start, or the game stopped
 
-**Cause.** The 15×15 board needs a terminal at least 97 columns wide, and
-9×9 Ultimate at least 52. The game refuses the board in a narrower window and
+**Cause.** The 15×15 board needs a terminal at least 67 columns wide, and
+9×9 Ultimate at least 43. With typed input, whose field numbers take more
+space, they need 97 and 52. The game refuses the board in a narrower window and
 stops a running game when the window becomes narrower than that. An online game
 is not stopped: its board returns when the window is wide enough.
 
-**Fix.** Widen the window or reduce the font size, then go back with `q` and
+**Fix.** Widen the window, reduce the font size or turn on **Use Arrow Keys**
+in Settings, then go back with `q` and
 start the game again. A stopped game cannot continue. See
 [Play a game](play-a-game.md#board).
 

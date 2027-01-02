@@ -29,10 +29,10 @@ Interactive Tic Tac Toe game for your terminal, powered by [t3core](https://gith
   complete a line. **Ultimate** on 9×9 is made of nine small boards, and each
   move decides where the opponent plays next. On the **Vanishing** 3×3, 5×5 and 7×7 boards each new
   symbol removes your oldest one once you reach the limit.
-- **Keyboard control**: field numbers, or optional arrow-key navigation in
-  interactive terminals.
+- **Keyboard control**: arrow keys, or typed field numbers, which the board
+  then shows.
 - **Move history**: board preview and rollback to an earlier position (opt-in).
-- **Styled board**: colored symbols, dimmed field numbers, the winning line
+- **Styled board**: colored symbols centered in their fields, the winning line
   highlighted, the AI's latest move marked with `‹ ›`, a line with every
   setup choice and an optional game info panel.
 - **Settings**: sound, navigation and history toggles with reset to
