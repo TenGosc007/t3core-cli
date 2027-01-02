@@ -1,6 +1,6 @@
 import type { CliVariant, GameMove } from "./types";
 
-import { replayPosition } from "t3core";
+import { IllegalMoveError, replayPosition } from "t3core";
 
 import { PLAYER_SYMBOLS } from "./types";
 
@@ -20,8 +20,8 @@ export const judgeMoves = (
     const { gameStatus } = replayPosition(variant, toGameMoves(cells));
     return gameStatus.status === "running" ? "running" : "finished";
   } catch (error) {
-    // t3core reports a move that breaks the rules only as a RangeError.
-    if (error instanceof RangeError) return "illegal";
+    // Anything else, such as an unknown variant, is not about the moves.
+    if (error instanceof IllegalMoveError) return "illegal";
     throw error;
   }
 };
