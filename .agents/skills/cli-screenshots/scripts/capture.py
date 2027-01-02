@@ -123,7 +123,21 @@ class Session:
             self.send(DOWN, wait=0.2)
         raise SystemExit(f"option {label!r} not found:\n{self.text()}")
 
-    def grid(self):
+    def is_complete(self):
+        """Whether the whole frame is on the screen, from its top to its bottom line."""
+        lines = [line.strip() for line in self.screen.display if line.strip()]
+        return bool(lines) and lines[0].startswith("╭") and lines[-1].startswith("╰") \
+            and lines[-1].endswith("╯")
+
+    def grid(self, timeout=5):
+        """The characters and colors of a completely drawn screen. Ink clears the
+        screen and draws it again for every change, such as a step of a spinner,
+        and the terminal can deliver that in parts."""
+        end = time.time() + timeout
+        while not self.is_complete():
+            if time.time() > end:
+                raise SystemExit(f"the screen was not drawn completely:\n{self.text()}")
+            self.pump(0.01)
         rows = []
         for y in range(self.rows):
             line = self.screen.buffer[y]
